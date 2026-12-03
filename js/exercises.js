@@ -326,9 +326,11 @@ JP.quiz = (() => {
       JP.S.answer(q.itemId, ok, q.skill, q.src || opts.src || "");
     }
     function head() {
-      return `<div class="q-head"><span class="pill">Câu ${st.i + 1}/${qs.length}</span>${opts.title ? `<span class="muted small">${u.esc(opts.title)}</span>` : ""}<span class="muted small num">Đúng ${st.score}</span></div>
+      return `<div class="q-head"><span class="pill">Câu ${st.i + 1}/${qs.length}</span>${opts.title ? `<span class="muted small">${u.esc(opts.title)}</span>` : ""}<span class="muted small num">Đúng ${st.score}</span><span class="q-pig" id="qPig">${qPig(qs[st.i])}</span></div>
         <div class="progress"><i style="width:${st.i / qs.length * 100}%"></i></div>`;
     }
+    /* Một chú heo nhỏ ở góc: tư thế theo dạng câu khi chưa trả lời, đổi theo kết quả sau khi trả lời */
+    function qPig(q, pose) { return JP.mascot.svg(pose || (q.listenOnly ? "listen" : q.kind === "write" ? "write" : "think"), {size: 56, still: true}); }
     function promptHTML(q) {
       let h = (q.section ? `<p class="eyebrow">${u.esc(q.section)}</p>` : "") + `<p class="q-ask">${u.esc(q.ask)}</p>`;
       if (q.listenOnly) h += `<button class="speak big" data-say aria-label="Nghe lại">${SPK}</button>`;
@@ -385,6 +387,7 @@ JP.quiz = (() => {
     }
     function feedback(q, ok, v, info) {
       record(q, ok);
+      const pig = u.$("#qPig", root); if (pig) pig.innerHTML = qPig(q, ok ? "correct" : "retry");
       const fb = u.$("#fb", root);
       fb.className = "feedback " + (ok ? "ok" : "bad");
       fb.textContent = (ok ? "Đúng. " : "Chưa đúng. ") + u.plain(info || (q.explain ? q.explain(v) : ""));
@@ -428,11 +431,17 @@ JP.quiz = (() => {
   function summary(root, res, opts) {
     const p = u.pct(res.score, res.total);
     const passTxt = opts.pass ? (res.total && res.score / res.total >= opts.pass ? `<p class="ok-text">Đạt yêu cầu (từ ${Math.round(opts.pass * 100)}%).</p>` : `<p class="bad-text">Chưa đạt. Cần từ ${Math.round(opts.pass * 100)}% để hoàn thành.</p>`) : "";
+    const good = opts.pass ? res.total && res.score / res.total >= opts.pass : p >= 70;
+    const pose = !res.total ? "rest" : !good ? "retry" : p === 100 && res.total >= 10 ? "award" : "done";
+    const cheer = !res.total ? "Chưa trả lời câu nào" : !good ? "Cố lên, ôn lại là nhớ!" : p === 100 ? "Tuyệt vời, đúng hết!" : "Làm tốt lắm!";
     root.innerHTML = `<div class="quiz-result card">
+      <div class="result-pig">${JP.mascot.svg(pose, {size: 150})}</div><h2>${cheer}</h2>
       <p class="eyebrow">Kết quả${res.stopped ? " (đã dừng giữa chừng)" : ""}</p>
       <div class="score num">${res.score}/${res.total}<small>${p}%</small></div>${passTxt}
+      ${res.total ? `<div class="result-chips"><span class="badge ok">Đúng ${res.score} câu</span>${res.total - res.score ? `<span class="badge verify">Cần ôn ${res.total - res.score} câu</span>` : ""}</div>` : ""}
       ${res.wrong.length ? `<h3>Câu cần xem lại</h3><ul class="wrong-list">${res.wrong.map(q => `<li><b>${u.esc(q.ask)}</b> <span class="jp">${u.ruby(q.big || q.bigLatin || q.bigVi || q.target || q.sentence || "")}</span> <span class="muted">→ ${u.ruby(answerText(q))}</span></li>`).join("")}</ul><p class="muted small">Các mục sai đã được đưa vào danh sách ôn tập sớm.</p>` : (res.total ? `<p>Không có câu sai.</p>` : "")}
       <div class="row center">${opts.again ? `<button class="btn" id="rAgain">Làm lại</button>` : ""}<button class="btn primary" id="rBack">${u.esc(opts.backLabel || "Xong")}</button></div></div>`;
+    const chip = document.getElementById("voiceChip"); if (chip) chip.hidden = true; /* không che chú heo ở màn kết quả */
     const a = u.$("#rAgain", root); if (a) a.onclick = opts.again;
     u.$("#rBack", root).onclick = opts.back || (() => history.back());
   }

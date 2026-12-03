@@ -1,6 +1,8 @@
 # Tiến độ dự án Nhugnihon
 
-Cập nhật: 2026-12-03. **Bản trong thư mục này: 1.5.0.** Bản trên GitHub Pages có thể cũ hơn cho đến khi được đẩy lên (xem `JP.VERSION` trên link).
+Cập nhật: 2026-12-03. **Bản trong thư mục này: 1.6.0 (xem thử, chờ duyệt, chưa đẩy).**
+
+1.6.0: linh vật heo "Mochi" (`js/mascot.js`), bảng màu mới, tùy chọn tắt chuyển động; linh vật mới có ở Trang chủ, màn câu hỏi bài tập và màn kết quả. Còn lại: Lộ trình, Từ vựng, Luyện tập, trò chơi, Bài học, Hồ sơ, các trạng thái trống/lỗi, biểu tượng app. Bản trên GitHub Pages có thể cũ hơn cho đến khi được đẩy lên (xem `JP.VERSION` trên link).
 
 ## Đã có
 - Nhập môn, Hiragana, Katakana (bản 1.0.x).

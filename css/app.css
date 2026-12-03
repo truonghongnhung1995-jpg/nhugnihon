@@ -1,26 +1,28 @@
 /* Nhugnihon – giao diện pastel, tối giản, ưu tiên di động. Không dùng font tải từ mạng (chạy offline). */
 :root {
-  --bg: #fbf8ff;
+  /* Bộ nhận diện Nhugnihon: tím pastel + kem + hồng. Chữ và nút dùng sắc đậm hơn để đủ tương phản. */
+  --bg: #fff8ef;
   --surface: #ffffff;
-  --surface-2: #f4effb;
-  --line: #e6dff2;
-  --ink: #2e2a3b;
-  --ink-2: #5d5770;
-  --muted: #8a839c;
-  --accent: #8b7fd9;          /* oải hương */
-  --accent-ink: #4f43a8;
-  --accent-soft: #ece8ff;
-  --pink: #f6c9d9;  --pink-soft: #fdeef3;  --pink-ink: #a0456a;
-  --mint: #bfe8d6;  --mint-soft: #e9f8f1;  --mint-ink: #2b7a5a;
-  --peach: #fbd9bf; --peach-soft: #fff2e8; --peach-ink: #9a5524;
+  --surface-2: #f1ecfc;
+  --line: #ece4f2;
+  --ink: #302a43;
+  --ink-2: #4f4866;
+  --muted: #6b6480;
+  --accent: #9b89dc;          /* oải hương: màu nhận diện, dùng cho trang trí và viền */
+  --accent-ink: #6c58b8;
+  --accent-soft: #f1ecfc;
+  --btn: #6c58b8; --btn-hover: #55439c;
+  --pink: #f5c5d2;  --pink-soft: #fdedf2;  --pink-ink: #9c3f64;
+  --mint: #bfe3cf;  --mint-soft: #ddf1e5;  --mint-ink: #22633f;
+  --peach: #fbd9bf; --peach-soft: #fff0e3; --peach-ink: #8f4e1f;
   --sky: #c6e0f7;   --sky-soft: #ecf5fd;   --sky-ink: #2f6696;
-  --butter: #f7e9a8; --butter-soft: #fdf8e1;
+  --butter: #f8e8b6; --butter-soft: #fdf6dd;
   --ok: var(--mint-ink); --ok-bg: var(--mint-soft); --ok-line: var(--mint);
-  --bad: #b3475c; --bad-bg: #fdecef; --bad-line: #f3c1cb;
-  --radius: 16px; --radius-s: 10px;
-  --shadow: 0 1px 2px rgba(60, 40, 120, .05), 0 6px 20px rgba(60, 40, 120, .06);
-  --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-jp: "Yu Gothic UI", "Yu Gothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif;
+  --bad: #a83d55; --bad-bg: #fdecef; --bad-line: #f3c1cb;
+  --radius: 20px; --radius-s: 12px;
+  --shadow: 0 1px 2px rgba(80, 55, 130, .05), 0 8px 22px rgba(80, 55, 130, .06);
+  --font: "Be Vietnam Pro", "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-jp: "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", Meiryo, sans-serif;
   --font-glyph: "UD Digi Kyokasho N-R", "UD デジタル 教科書体 N-R", "Klee One", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", var(--font-jp);
   --nav-h: 64px;
   color-scheme: light;
@@ -35,6 +37,7 @@
     --peach: #7a5638; --peach-soft: #3a2c22; --peach-ink: #f6c9a4;
     --sky: #3b5a78; --sky-soft: #1f2f40; --sky-ink: #acd2f4;
     --butter: #6e6330; --butter-soft: #35301c;
+    --btn: #b4a9f5; --btn-hover: #cfc7ff;
     --bad: #f3a3b3; --bad-bg: #40232b; --bad-line: #7a3a48;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
     color-scheme: dark;
@@ -49,6 +52,7 @@
   --peach: #7a5638; --peach-soft: #3a2c22; --peach-ink: #f6c9a4;
   --sky: #3b5a78; --sky-soft: #1f2f40; --sky-ink: #acd2f4;
   --butter: #6e6330; --butter-soft: #35301c;
+  --btn: #b4a9f5; --btn-hover: #cfc7ff;
   --bad: #f3a3b3; --bad-bg: #40232b; --bad-line: #7a3a48;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
   color-scheme: dark;
@@ -128,8 +132,8 @@ h1:focus { outline: none; }
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; cursor: pointer; font-weight: 550; line-height: 1.2; transition: background .15s, transform .05s; }
 .btn:hover { background: var(--surface-2); }
 .btn:active { transform: translateY(1px); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-.btn.primary:hover { background: var(--accent-ink); }
+.btn.primary { background: var(--btn); border-color: var(--btn); color: #fff; }
+.btn.primary:hover { background: var(--btn-hover); }
 :root[data-theme="dark"] .btn.primary { color: #1b1a24; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #1b1a24; } }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--accent-ink); }
@@ -475,3 +479,25 @@ ruby rt { font-size: .55em; color: var(--muted); font-weight: 400; letter-spacin
 @media (min-width: 900px) { #voiceChip { top: 12px; right: 16px; } }
 .update-bar { position: fixed; z-index: 30; left: 12px; right: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: var(--accent-soft); border: 1px solid var(--accent); padding: 10px 14px; border-radius: 14px; box-shadow: var(--shadow); }
 .update-bar span { flex: 1 1 200px; font-weight: 550; }
+
+/* ---------- Linh vật ---------- */
+.pig { display: block; max-width: 100%; height: auto; }
+.pig-bob { animation: pig-bob 1.6s ease-in-out 3; }
+.pig-wave { animation: pig-wave .8s ease-in-out 4; }
+.pig-blink { transform-box: fill-box; transform-origin: center; animation: pig-blink 5s infinite; }
+.pig-still .pig-bob, .pig-still .pig-wave { animation: none; }
+:root[data-motion="off"] .pig * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .pig * { animation: none !important; } }
+@keyframes pig-bob { 50% { transform: translateY(-5px); } }
+@keyframes pig-wave { 50% { transform: rotate(10deg); } }
+@keyframes pig-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.brand-mark .pig { width: 36px; }
+.greet.card { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, var(--surface) 35%, var(--accent-soft)); }
+.greet-pig { flex: none; width: 96px; } @media (min-width: 640px) { .greet-pig { width: 132px; } }
+.greet-text { min-width: 0; } .greet-text p { margin: 2px 0 0; }
+.greet-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.q-pig { flex: none; width: 56px; margin: -8px 0; }
+.result-pig { display: flex; justify-content: center; margin: -6px 0 2px; }
+.quiz-result h2 { margin: 0 0 6px; }
+.result-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.result-chips .badge { font-size: .85rem; padding: 4px 12px; }

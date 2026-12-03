@@ -44,7 +44,7 @@ JP.db = (() => {
 JP.S = (() => {
   const u = JP.u;
   const S = {
-    settings: {name: "", minutes: 30, romaji: "auto", mode: "path", theme: "system", rate: 0.9, voice: ""},
+    settings: {name: "", minutes: 30, romaji: "auto", mode: "path", theme: "system", rate: 0.9, voice: "", motion: "on"},
     lessons: {},   /* id → {status:"started"|"done", best, attempts, doneAt, startedAt} */
     favs: [],      /* mã mục yêu thích */
     favLog: {},    /* mã mục → {on, t}: lần bấm yêu thích gần nhất, để việc bỏ yêu thích không bị hồi lại khi gộp */
@@ -160,7 +160,7 @@ JP.S = (() => {
     const kv = o.kv, s = kv.settings;
     if (!isObj(s)) return "cài đặt";
     if (["minutes", "rate"].some(k => s[k] !== undefined && !isNum(s[k]))) return "cài đặt";
-    if (["name", "romaji", "mode", "theme", "voice"].some(k => s[k] !== undefined && !isStr(s[k]))) return "cài đặt";
+    if (["name", "romaji", "mode", "theme", "voice", "motion"].some(k => s[k] !== undefined && !isStr(s[k]))) return "cài đặt";
     if (!isObj(kv.lessons) || !Object.values(kv.lessons).every(v => isObj(v) && (v.status === "started" || v.status === "done") && ["best", "last", "attempts", "startedAt", "doneAt"].every(k => optNum(v[k])))) return "tiến độ bài học";
     if (!Array.isArray(kv.favs) || !kv.favs.every(isStr)) return "mục yêu thích";
     if (!isObj(kv.daily) || !Object.entries(kv.daily).every(([d, v]) => isDay(d) && isObj(v) && Object.values(v).every(isNum))) return "thời gian học";
@@ -182,7 +182,7 @@ JP.S = (() => {
     const newEvents = [], newNotes = [];
     if (mode === "replace") {
       for (const k of KV) S[k] = o.kv[k] !== undefined ? o.kv[k] : (k === "favLog" || k === "noteDel") ? {} : S[k];
-      S.settings = Object.assign({name: "", minutes: 30, romaji: "auto", mode: "path", theme: "system", rate: 0.9, voice: ""}, o.kv.settings || {});
+      S.settings = Object.assign({name: "", minutes: 30, romaji: "auto", mode: "path", theme: "system", rate: 0.9, voice: "", motion: "on"}, o.kv.settings || {});
       S.srs = {}; o.srs.forEach(c => { if (c && c.id) S.srs[c.id] = c; });
       S.events = strip(o.events); S.notes = strip(o.notes);
       if (S.storageOk) { await JP.db.clear("srs"); await JP.db.clear("events"); await JP.db.clear("notes"); }

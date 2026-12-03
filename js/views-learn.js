@@ -17,8 +17,13 @@ JP.views = JP.views || {};
     const week = recentAnswers(7);
     const fresh = !S.events.length;
     const action = {review: "#review", learn: next ? "#lesson/" + next.id : "#path", practice: "#practice", test: "#practice/quick"};
+    const metGoal = target > 0 && spent >= target, streak = S.streak();
+    const pose = metGoal ? "cheer" : st && st.status === "started" ? "study" : "wave";
+    const note = metGoal ? "Bạn đã đạt mục tiêu hôm nay." : due ? `Hôm nay có ${due} mục cần ôn.` : "Mỗi ngày một chút là đủ.";
     root.innerHTML = `
-    <section class="greet"><p class="jp greet-ja" lang="ja">${ja}</p><h1>${vi}${u.esc(name)}</h1><p class="muted">${u.esc(ui.levelLabel())}</p></section>
+    <section class="greet card"><div class="greet-pig">${JP.mascot.svg(pose, {size: 132})}</div>
+      <div class="greet-text"><p class="jp greet-ja" lang="ja">${ja}</p><h1>${vi}${u.esc(name)}</h1><p class="muted">${note}</p>
+      <div class="greet-chips"><span class="badge">${u.esc(ui.levelLabel())}</span>${streak ? `<span class="badge ok">${streak} ngày liên tục</span>` : ""}</div></div></section>
     ${fresh ? `<section class="card welcome"><h2>Bắt đầu từ đâu?</h2><p>Nếu bạn chưa biết gì về tiếng Nhật, hãy bắt đầu từ bài nhập môn. Nếu đã biết một ít chữ cái, hãy làm bài kiểm tra đầu vào để app gợi ý điểm bắt đầu.</p>
       <div class="row wrap"><a class="btn primary" href="#lesson/L0-01">Học bài đầu tiên</a><a class="btn" href="#practice/placement">Kiểm tra đầu vào (20 câu)</a></div></section>` : ""}
     <section class="card plan">

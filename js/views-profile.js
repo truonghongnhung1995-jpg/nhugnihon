@@ -78,6 +78,7 @@
         <option value="always" ${s.romaji === "always" ? "selected" : ""}>Luôn hiện</option><option value="never" ${s.romaji === "never" ? "selected" : ""}>Ẩn (chạm để xem)</option></select>
       <label for="sMode">Chế độ học</label><select id="sMode"><option value="path" ${s.mode === "path" ? "selected" : ""}>Theo lộ trình (mở bài theo thứ tự)</option><option value="free" ${s.mode === "free" ? "selected" : ""}>Học tự do (mở mọi bài, có cảnh báo)</option></select>
       <label for="sTheme">Giao diện</label><select id="sTheme"><option value="system" ${s.theme === "system" ? "selected" : ""}>Theo hệ thống</option><option value="light" ${s.theme === "light" ? "selected" : ""}>Sáng</option><option value="dark" ${s.theme === "dark" ? "selected" : ""}>Tối</option></select>
+      <label for="sMotion">Chuyển động của linh vật</label><select id="sMotion"><option value="on" ${s.motion !== "off" ? "selected" : ""}>Bật (nhẹ)</option><option value="off" ${s.motion === "off" ? "selected" : ""}>Tắt</option></select>
       <label for="sRate">Tốc độ đọc: <b id="sRateV">${s.rate}</b></label><input id="sRate" type="range" min="0.5" max="1.3" step="0.1" value="${s.rate}">
       <label for="sVoice">Giọng đọc</label><select id="sVoice"><option value="">Tự chọn giọng tốt nhất</option>${voices.map(v => `<option value="${u.esc(v.voiceURI)}" ${s.voice === v.voiceURI ? "selected" : ""}>${u.esc(v.name)}${v.localService ? "" : " (cần Internet)"}</option>`).join("")}</select>
       <p class="muted small">Cài đặt được lưu tự động.</p></form>`;
@@ -93,6 +94,7 @@
       if (t.id === "sRo") S.setSetting("romaji", t.value);
       if (t.id === "sMode") S.setSetting("mode", t.value);
       if (t.id === "sTheme") { S.setSetting("theme", t.value); JP.applyTheme(); }
+      if (t.id === "sMotion") { S.setSetting("motion", t.value); JP.applyTheme(); }
       if (t.id === "sVoice") { S.setSetting("voice", t.value); JP.speech.speak("こんにちは"); }
     };
   }

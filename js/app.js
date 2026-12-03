@@ -9,7 +9,9 @@
     const t = S.settings.theme;
     if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
     const dark = t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? "#1f1d2b" : "#fbf8ff";
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? "#1f1d2b" : "#fff8ef";
+    document.documentElement.dataset.motion = S.settings.motion === "off" ? "off" : "on";
+    const mark = document.querySelector(".brand-mark"); if (mark && !mark.querySelector("svg")) mark.innerHTML = JP.mascot.svg("wave", {head: true, size: 40});
   };
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => JP.applyTheme());
 
