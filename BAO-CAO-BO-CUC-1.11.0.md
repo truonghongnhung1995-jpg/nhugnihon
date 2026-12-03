@@ -31,5 +31,10 @@ Không đổi dữ liệu học, cách ôn, luật chơi, thanh điều hướng
 | Thẻ Kanji: nghe không mở chi tiết; chạm mở chi tiết; đổi Thẻ/Gọn được nhớ; tìm | Đạt |
 | Kiểm tra dữ liệu | 0 lỗi |
 
+## Bản 1.11.2: ô lớn mềm hơn
+Người dùng thấy giao diện tối trên iPhone thô và chưa pastel. Đã chọn cả hai mẫu: sáng (pastel nhạt) và tối dịu (tím khói). Ô lớn bỏ viền và bóng chữ, chữ Nhật nhỏ lại trong vòng tròn; khung Trò chơi chuyển sang tím – hồng nhạt; bảng màu nền tối sáng hơn. Chỉ đổi CSS và màu thanh trình duyệt.
+
+Đã thử: 14 trang ở 375 px và 5 trang ở 1280 px, cả sáng và tối, không tràn ngang; ô lớn không bị cắt chữ ở 375 px; kiểm tra dữ liệu 0 lỗi. Chưa thử trên iPhone thật.
+
 ## Chưa kiểm
 Điện thoại thật, Safari, máy tính bảng thật, giao diện tối ở mọi màn mới, nâng cấp trên link thật (kiểm sau khi đẩy).
