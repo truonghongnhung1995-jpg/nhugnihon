@@ -62,7 +62,8 @@ JP.gen = (() => {
       explain: v => v === w.vi ? `${w.reading} = ${w.vi}.` : `${w.reading} nghĩa là "${w.vi}". "${v}" là nghĩa của ${(C.vocabList.find(x => x.vi === v) || {}).reading || "từ khác"}.`};
   }
   function wordFromVi(w) {
-    const ds = distinct(wordsOfScript(w), C.vocabList, 3, x => x.reading, w);
+    const other = x => x.vi.toLowerCase() !== w.vi.toLowerCase(); /* không đưa từ cùng nghĩa vào làm đáp án sai */
+    const ds = distinct(wordsOfScript(w).filter(other), C.vocabList.filter(other), 3, x => x.reading, w);
     return {kind: "mc", skill: "vocab", itemId: w.id, ask: "Chọn từ tiếng Nhật có nghĩa:", bigVi: w.vi, say: w.reading, sayAfter: true,
       opts: u.shuffle([w, ...ds]).map(x => ({val: x.reading, label: x.reading, jp: true})), answer: w.reading,
       explain: v => `"${w.vi}" là ${w.reading}` + (v !== w.reading ? `. ${v} nghĩa là "${(C.vocabList.find(x => x.reading === v) || {}).vi}".` : ".")};

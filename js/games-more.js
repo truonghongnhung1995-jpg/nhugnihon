@@ -45,7 +45,7 @@
   function orderQ(w) {
     const parts = tokens(w);
     let mix = u.shuffle(parts); if (mix.join() === parts.join()) mix = parts.slice().reverse();
-    return {item: w, skill: "use", type: "tiles", sep: " ", noWhy: true, ask: "Xếp các cụm thành câu", vi: w.ex.vi, parts, tiles: mix, say: w.ex.say || w.ex.jp, quiet: true,
+    return {item: w, skill: "use", type: "tiles", sep: " ", noWhy: true, freeOrder: true, ask: "Xếp các cụm thành câu", vi: w.ex.vi, parts, tiles: mix, say: w.ex.say || w.ex.jp, quiet: true,
       answer: `${w.ex.jp} – ${w.ex.vi.replace(/\.$/, "")}`, note: "Đáp án theo thứ tự của câu mẫu. " + (w.use || ""), hint: "Động từ hoặc です thường đứng cuối câu."};
   }
   function dialogQ(d) {

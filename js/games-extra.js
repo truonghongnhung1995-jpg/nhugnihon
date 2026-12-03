@@ -7,7 +7,7 @@
       scopes: [["hira", "Hiragana"], ["kata", "Katakana"], ["n5", "Từ N5"], ["weak", "Mục hay sai"]],
       howto: "Giọng mẫu là giọng máy. App không chấm điểm phát âm: bạn nghe lại giọng mình rồi tự đánh giá. Bản ghi không được lưu và không gửi đi đâu.", start: speakGame},
     flip: {name: "Lật thẻ ghi nhớ", glyph: "札", desc: "Ghép chữ với cách đọc hoặc nghĩa. Trò thư giãn, không thay cho ôn tập.",
-      howto: "Lật hai thẻ: ghép chữ か với ka, hoặc từ với nghĩa. Trò này không làm thay đổi lịch ôn.", start: flipGame}
+      howto: "Lật hai thẻ: ghép chữ か với ka, hoặc từ với nghĩa. Trò này không làm thay đổi lịch ôn.", start: flipGame, noLen: true}
   });
 
   function result(root, game, head, lines, again) {
@@ -29,7 +29,7 @@
     const cards = u.shuffle(pairs.flatMap((p, i) => [{i, text: p.front, jp: true, say: p.say}, {i, text: p.back, jp: false}]));
     const st = H.setLive({open: [], found: 0, moves: 0, t0: Date.now(), lock: false});
     JP.timer.set("practice");
-    root.innerHTML = `<div class="quiz game"><div class="q-head"><span class="pill" id="fPairs"></span><span class="muted small" id="fClock">${challenge ? "" : "Không bấm giờ"}</span><span class="muted small num" id="fMoves"></span></div>
+    root.innerHTML = `<div class="quiz game"><div class="q-head"><span class="pill" id="fPairs"></span><span class="muted small" id="fClock">${challenge ? "0 giây" : "Không bấm giờ"}</span><span class="muted small num" id="fMoves"></span></div>
       <div class="flip-grid">${cards.map((c, j) => `<button class="flip${c.jp ? " jp" : ""}" data-j="${j}" aria-label="Thẻ ${j + 1}, đang úp"><span>?</span></button>`).join("")}</div>
       <p class="muted small center" id="fMsg"></p><div class="row center"><a class="btn ghost" href="#games">Thoát</a></div></div>`;
     const els = u.$$(".flip", root);
@@ -71,13 +71,14 @@
       st.rec = st.stream = null; st.url = ""; clearTimeout(st.recT);
     };
     st.cleanup = release;
+    st.partial = () => ({game: "speak", score: st.good, total: st.answered || 0, streak: 0});
     st.end = pref.mode === "challenge" && pref.len ? Date.now() + pref.len * 60000 : 0;
     JP.timer.set("practice");
     next();
 
     function done() {
-      const n = st.good + st.bad.size, asked = st.answered || 0;
-      H.stop(); JP.timer.set(null);
+      const asked = st.answered || 0;
+      st.finished = true; H.stop(); JP.timer.set(null);
       if (asked) G.finish("speak", {score: st.good, total: asked, streak: 0, mode: pref.mode});
       result(root, "speak", `${st.good}/${asked}`, `<p class="muted small">Số lần bạn tự đánh giá “giống mẫu”. Đây không phải điểm phát âm.</p>${st.bad.size ? `<h3>Nên luyện thêm</h3><p class="jp">${[...st.bad].map(u.esc).join("、")}</p>` : ""}`, () => speakGame(root, pref));
     }

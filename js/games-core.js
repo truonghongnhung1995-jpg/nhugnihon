@@ -126,6 +126,10 @@ JP.GC = (() => {
     if (!hasKana(v) && u.normRo(v) === u.normRo(word.ro)) return true;
     return canon(hasKana(v) ? v : romaToKana(v, u.isKata(word.reading))) === canon(word.reading);
   }
+  /* Từ cùng nghĩa trong kho: khi hỏi "nghĩa này viết thế nào", gõ từ nào cũng đúng */
+  const SAME = [["n5-kissaten", "w-kafe"], ["n5-ban", "w-yoru"]];
+  const synonyms = word => C.vocabList.filter(x => x.id !== word.id && (x.vi.toLowerCase() === word.vi.toLowerCase() || SAME.some(g => g.includes(x.id) && g.includes(word.id))));
+  const meaningMatch = (input, word) => jaMatch(input, word) || synonyms(word).some(x => jaMatch(input, x));
   const ALT = {shi: ["si"], chi: ["ti"], tsu: ["tu"], fu: ["hu"], ji: ["zi", "di"], zu: ["du"], wo: ["o"], n: ["nn"],
     sha: ["sya"], shu: ["syu"], sho: ["syo"], cha: ["tya"], chu: ["tyu"], cho: ["tyo"], ja: ["jya", "zya"], ju: ["jyu", "zyu"], jo: ["jyo", "zyo"]};
   const roMatch = (input, kana) => [kana.ro].concat(ALT[kana.ro] || []).includes(u.normRo(input));
@@ -146,5 +150,5 @@ JP.GC = (() => {
   const finish = (game, r) => S.log({act: "game", item: game, score: r.score, total: r.total, streak: r.streak, mode: r.mode});
   const best = game => S.events.filter(e => e.act === "game" && e.item === game && e.mode === "challenge").reduce((a, e) => ({score: Math.max(a.score, e.score || 0), streak: Math.max(a.streak, e.streak || 0)}), {score: 0, streak: 0});
 
-  return {SKILLS, skillIndex, pickSkill, TIERS, tier, pick, unlocked, firstLesson, pool, wordPool, scriptOfWord, romaToKana, canon, jaMatch, roMatch, viMatch, record, finish, best};
+  return {SKILLS, skillIndex, pickSkill, TIERS, tier, pick, unlocked, firstLesson, pool, wordPool, scriptOfWord, romaToKana, canon, jaMatch, synonyms, meaningMatch, roMatch, viMatch, record, finish, best};
 })();

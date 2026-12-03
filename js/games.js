@@ -20,7 +20,13 @@
   const pref = {scope: "hira", len: 3, mode: "new", answer: "choose", unit: "word"};
   let live = null; /* lượt đang chơi */
 
-  function stop() { if (live) { clearTimeout(live.fallT); clearInterval(live.clockT); if (live.cleanup) live.cleanup(); live = null; } }
+  function stop() {
+    if (!live) return;
+    const x = live; live = null;
+    clearTimeout(x.fallT); clearInterval(x.clockT); if (x.cleanup) x.cleanup();
+    /* Rời trang giữa lượt: vẫn ghi lượt dở dang (không tính kỷ lục) */
+    if (!x.finished && x.partial) { const r = x.partial(); if (r && r.total > 0) G.finish(r.game, Object.assign(r, {mode: "partial"})); }
+  }
   JP.games = {stop, GAMES, COUNT, setLive: x => { stop(); live = x; return x; }, isLive: x => live === x};
 
   /* Giai đoạn 3 (câu và nói) mở sau kiểm tra Hiragana; giai đoạn 4 (Kanji, hội thoại) mở sau kiểm tra cuối bảng chữ */
@@ -101,7 +107,7 @@
         <h2>Phạm vi</h2>${seg("scope", scopes)}
         ${g.answerStyle ? `<h2>Cách trả lời</h2>${seg("answer", [["choose", "Chọn đáp án"], ["type", "Tự gõ"]])}` : ""}
         ${g.unitStyle ? `<h2>Độ dài</h2>${seg("unit", [["word", "Từ đơn"], ["sentence", "Cả câu"]])}` : ""}
-        <h2>Thời lượng</h2>${seg("len", LENS)}
+        ${g.noLen ? "" : `<h2>Thời lượng</h2>${seg("len", LENS)}`}
         ${S.settings.mode === "free" ? `<div class="callout warn"><p>Bạn đang ở chế độ Học tự do: trò chơi dùng cả chữ chưa học.</p></div>` : ""}
         ${gate ? `<div class="callout tip"><b>Chưa mở</b><p>${u.esc(gate.text)}</p><a class="btn primary small" href="#lesson/${gate.lesson}">Xem bài đó</a> <a class="btn ghost small" href="#profile/settings">Đổi chế độ học</a></div>`
           : g.voice && !voice.ok ? `<div class="callout warn"><b>Cần giọng đọc tiếng Nhật</b><p>${u.esc(voice.reason)}</p><a class="btn small" href="#profile/audio">Cách cài giọng đọc</a></div>`
@@ -123,6 +129,7 @@
       <div class="q-card" id="gCard"></div>
       <div class="row center q-nav"><button class="btn ghost" id="gStop">Kết thúc</button><button class="btn ghost" id="gMode"></button><button class="btn primary" id="gNext" hidden>Câu tiếp</button></div></div>`;
     st.root = root;
+    st.partial = () => ({game: st.game, score: st.score, total: st.asked - (st.done ? 0 : 1), streak: st.bestStreak});
     u.$("#gStop", root).onclick = () => result();
     u.$("#gNext", root).onclick = () => next();
     u.$("#gMode", root).onclick = () => {
@@ -185,7 +192,8 @@
   }
   function fillQ(w) {
     const st = live;
-    return {item: w, skill: "use", type: "ja", ask: "Điền từ còn thiếu (romaji hoặc kana)", sentence: blank(w), vi: st.mode === "new" ? w.ex.vi : "", say: w.ex.say || w.ex.jp, quiet: true,
+    /* Luôn hiện nghĩa câu: không có nghĩa thì nhiều từ cùng điền được. Thử thách chỉ bỏ gợi ý. */
+    return {item: w, skill: "use", type: "ja", ask: "Điền từ còn thiếu (romaji hoặc kana)", sentence: blank(w), vi: w.ex.vi, say: w.ex.say || w.ex.jp, quiet: true,
       answer: `${w.ex.jp} – ${w.ex.vi.replace(/\.$/, "")}. Từ cần điền: ${w.reading} (${w.ro}), ${w.pos.toLowerCase()}, “${w.vi}”`, note: w.use || "", hint: `Từ này nghĩa là “${w.vi}”, bắt đầu bằng “${w.reading[0]}”`};
   }
 
@@ -202,7 +210,7 @@
     const skill = !JP.srs.card(it.id) && st.mode === "new" ? "read" : G.pickSkill(st.idx, it.id, skills);
     const full = `${it.reading} (${it.ro}) – ${it.vi}`;
     if (skill === "meaning") return {item: it, skill, type: "vi", ask: "Từ này nghĩa là gì? Gõ tiếng Việt", show: it.reading, say: it.reading, answer: full, hint: `Nghĩa bắt đầu bằng “${it.vi[0]}”`};
-    if (skill === "write") return {item: it, skill, type: "ja", ask: "Viết bằng tiếng Nhật (gõ romaji hoặc kana)", vi: it.vi, say: it.reading, quiet: true, answer: full, hint: `Bắt đầu bằng “${it.reading[0]}”`};
+    if (skill === "write") return {item: it, skill, type: "ja", synOk: true, ask: "Viết bằng tiếng Nhật (gõ romaji hoặc kana)", vi: it.vi, say: it.reading, quiet: true, answer: full, hint: `Bắt đầu bằng “${it.reading[0]}”`};
     if (skill === "listen") return {item: it, skill, type: "ja", ask: "Nghe rồi gõ lại từ bạn nghe được", show: "", say: it.reading, answer: full, hint: `Nghĩa là “${it.vi}”`};
     return {item: it, skill, type: "ja", ask: "Từ này đọc thế nào? Gõ romaji", show: it.reading, say: it.reading, noKana: true, answer: full, hint: `Nghĩa là “${it.vi}”`};
   }
@@ -262,7 +270,8 @@
       if (q.type === "ro") return answer(G.roMatch(v, q.item));
       if (q.type === "ja") {
         if (q.noKana && /[ぁ-ヿ]/.test(v)) return u.toast("Câu này hỏi cách đọc: hãy gõ bằng romaji.");
-        return answer(G.jaMatch(v, q.item));
+        if (!q.synOk || G.jaMatch(v, q.item)) return answer(G.jaMatch(v, q.item));
+        return answer(G.meaningMatch(v, q.item), G.meaningMatch(v, q.item) ? `Từ bạn gõ cũng có nghĩa này.` : "");
       }
       const m = G.viMatch(v, q.item.vi);
       if (m) return answer(true, m === "noMarks" ? "Lưu ý dấu tiếng Việt." : "");
@@ -292,7 +301,20 @@
     const draw = () => { ans.textContent = picked.map(j => q.tiles[j]).join(q.sep || "");u.$$(".tile", r).forEach(t => t.disabled = st.done || picked.includes(+t.dataset.t)); };
     u.$$(".tile", r).forEach(t => t.onclick = () => { if (st.done) return; picked.push(+t.dataset.t); draw(); });
     u.$("#gBack", r).onclick = () => { if (!st.done) { picked.pop(); draw(); } };
-    u.$("#gCheck", r).onclick = () => { if (st.done || !picked.length) return; const ok = picked.map(j => q.tiles[j]).join("") === q.parts.join(""); ans.classList.add(ok ? "ok" : "bad"); answer(ok); draw(); };
+    u.$("#gCheck", r).onclick = () => {
+      if (st.done || !picked.length) return;
+      const ok = picked.map(j => q.tiles[j]).join("") === q.parts.join("");
+      /* Câu tiếng Nhật có thể đảo trật tự: dùng đủ các cụm nhưng khác mẫu thì để người học đối chiếu */
+      if (!ok && q.freeOrder && picked.length === q.tiles.length) {
+        clearTimeout(st.fallT);
+        u.$("#gFb", r).textContent = `Khác câu mẫu: ${u.plain(q.parts.join(" ")).replace(/。$/, "")}. Tiếng Nhật cho phép đảo một số cụm, nhưng động từ hoặc です vẫn đứng cuối.`;
+        u.$("#gSelf", r).innerHTML = `<button class="btn" id="gNo">Tính là sai</button><button class="btn ghost" id="gYes">Câu của tôi cũng đúng</button>`;
+        u.$("#gNo", r).onclick = () => { if (!st.done) { ans.classList.add("bad"); answer(false); draw(); } };
+        u.$("#gYes", r).onclick = () => { if (!st.done) { answer(true, "Tự đánh giá.", true); draw(); } };
+        return;
+      }
+      ans.classList.add(ok ? "ok" : "bad"); answer(ok); draw();
+    };
     const h = u.$("#gHint", r);
     if (h) h.onclick = () => {
       if (st.done) return; st.hinted = true;
@@ -352,7 +374,7 @@
     const res = {score: st.score, total, streak: st.bestStreak, mode: st.mode};
     if (total > 0) G.finish(game, res);
     const wrong = [...st.wrong.values()], right = st.right, challenge = st.mode === "challenge";
-    stop(); JP.timer.set(null);
+    st.finished = true; stop(); JP.timer.set(null);
     r.innerHTML = `<div class="quiz-result card"><p class="eyebrow">${GAMES[game].name} · kết quả</p>
       <div class="score num">${right}/${Math.max(0, total)}<small>${u.pct(right, total)}%</small></div>
       ${challenge ? `<p>${res.score} điểm · chuỗi đúng dài nhất ${res.streak} · kỷ lục ${G.best(game).score} điểm</p>` : ""}

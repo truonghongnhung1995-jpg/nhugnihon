@@ -58,7 +58,7 @@ JP.ui = (() => {
         <div class="kd-info"><div class="kd-ro">${u.esc(k.ro)}</div>${spk(k.ch, "Nghe chữ " + k.ch)}
         <p class="muted small">${k.script === "hira" ? "Hiragana" : "Katakana"} · ${JP.write.count(k.ch) || "?"} nét · ${JP.srs.LEVEL_LABEL[lv]}</p>
         ${k.pair ? `<p class="small">${k.script === "hira" ? "Katakana" : "Hiragana"} tương ứng: <span class="jp big-inline">${u.esc(k.pair)}</span></p>` : ""}</div></div>
-      ${w ? `<div class="kd-word"><p class="eyebrow">Từ ví dụ</p>${wordLine(w)}</div>` : ""}
+      ${w ? `<div class="kd-word"><p class="eyebrow">Từ ví dụ</p>${wordLine(w)}</div>` : (JP.data.kana.rare || {})[k.ch] ? `<p class="callout tip">${u.esc(JP.data.kana.rare[k.ch])}</p>` : ""}
       <p class="eyebrow">Luyện viết</p><div id="kdPad"></div></div>`, k.ch);
     JP.write.viewer(u.$("#kdStroke"), k.ch);
     JP.write.pad(u.$("#kdPad"), k.ch, (ok, msg) => { S.answer(k.id, ok, "write", "self"); u.toast(msg); });

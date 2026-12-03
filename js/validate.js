@@ -11,7 +11,7 @@ JP.validate = function () {
     if (!k.ro) err(`Kana ${k.ch} thiếu romaji`);
     if (!JP.write.hasData(k.ch)) warn(`Kana ${k.ch} chưa có dữ liệu thứ tự nét`);
     if (k.ex && !C.vocab[k.ex]) err(`Kana ${k.ch} trỏ tới từ ví dụ không tồn tại: ${k.ex}`);
-    if (!k.ex && k.group !== "yoon") warn(`Kana ${k.ch} chưa có từ ví dụ`);
+    if (!k.ex && k.group !== "yoon" && !(D.kana.rare || {})[k.ch]) warn(`Kana ${k.ch} chưa có từ ví dụ`);
   });
   Object.keys(D.kana.examples).forEach(ch => { if (!C.kana[ch]) err(`Ví dụ cho chữ không có trong bảng: ${ch}`); });
   C.confusables.forEach(g => g.chars.forEach(c => { if (!C.kana[c]) err(`Cặp dễ nhầm có chữ không tồn tại: ${c}`); }));

@@ -1,6 +1,6 @@
 # Phương án tích hợp hệ thống trò chơi
 
-Lập ngày 2026-12-03, dựa trên mã bản 1.0.8. **Chưa sửa mã app.** Chờ bạn duyệt.
+Lập ngày 2026-12-03, dựa trên mã bản 1.0.8. **Đã được duyệt và triển khai xong ở bản 1.3.0** (tài liệu giữ lại để tham khảo; phần dưới là phương án ban đầu).
 
 ## 1. Hiện trạng
 

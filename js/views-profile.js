@@ -137,6 +137,9 @@
         ${JP.sync.inApp() ? `<div class="callout warn"><b>Bạn đang mở app bên trong một ứng dụng khác</b><p>Google không cho đăng nhập ở đây. Hãy sao chép đường link, rồi mở bằng <b>Safari</b> (iPhone) hoặc <b>Chrome</b> (Android).</p><button class="btn small" id="syCopy">Sao chép đường link</button></div>` : ""}
         <button class="btn primary" id="syIn">Đăng nhập bằng Google</button>
         <p class="muted small">App chỉ lưu tiến độ học của bạn (bài đã học, lịch ôn, lịch sử trả lời, ghi chú, cài đặt). Mỗi tài khoản chỉ đọc được dữ liệu của chính mình.</p>`;
+      else if (s.state === "conflict") body = `<div class="callout warn"><b>Bạn đăng nhập một tài khoản khác</b><p>Tiến độ đang có trên máy này thuộc về tài khoản trước. App chưa gửi và chưa gộp gì. Tài khoản hiện tại: <b>${u.esc(s.user.email || s.user.name)}</b>.</p></div>
+        <div class="row wrap"><button class="btn primary" id="syDown">Chỉ dùng dữ liệu của tài khoản này</button><button class="btn" id="syMerge">Gộp dữ liệu máy này vào tài khoản</button><button class="btn ghost" id="syOut">Đăng xuất</button></div>
+        <p class="muted small">“Chỉ dùng dữ liệu của tài khoản này”: app tải về máy một tệp sao lưu của tiến độ hiện tại, rồi thay bằng dữ liệu của tài khoản đang đăng nhập.</p>`;
       else body = `<div class="kv2"><span>Tài khoản</span><b>${u.esc(s.user.name || s.user.email)}${s.user.name && s.user.email ? `<br><small class="muted">${u.esc(s.user.email)}</small>` : ""}</b>
           <span>Trạng thái</span><b>${s.state === "syncing" ? "Đang đồng bộ…" : s.state === "offline" ? "Đang offline – sẽ tự gửi khi có mạng" : s.state === "error" ? '<span class="bad-text">Lỗi</span>' : JP.sync.pending ? "Có thay đổi, sẽ tự gửi sau ít giây" : "Đã đồng bộ"}</b>
           <span>Lần đồng bộ gần nhất</span><b>${last}</b></div>
@@ -147,6 +150,9 @@
       const b1 = u.$("#syIn", box); if (b1) b1.onclick = () => JP.sync.signIn();
       const b0 = u.$("#syCopy", box); if (b0) b0.onclick = () => u.copy(location.origin + location.pathname);
       const b2 = u.$("#syNow", box); if (b2) b2.onclick = () => JP.sync.syncNow();
+      [["#syDown", "download", "Xác nhận: sao lưu rồi thay dữ liệu máy này"], ["#syMerge", "merge", "Xác nhận gộp vào tài khoản này"]].forEach(([sel, choice, ask]) => {
+        const b = u.$(sel, box); if (b) b.onclick = () => { if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = ask; return; } b.disabled = true; JP.sync.resolveOwner(choice); };
+      });
       const b3 = u.$("#syOut", box); if (b3) b3.onclick = ev => {
         const b = ev.currentTarget; if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "Xác nhận đăng xuất"; return; }
         JP.sync.signOut();
@@ -188,9 +194,12 @@
         box.innerHTML = `<div class="callout tip"><b>Tệp hợp lệ</b><p>Xuất ngày ${u.esc(new Date(o.exportedAt).toLocaleString("vi-VN"))}: ${Object.keys(o.kv.lessons || {}).length} bài, ${o.srs.length} thẻ ôn, ${o.events.length} câu trả lời, ${o.notes.length} ghi chú.</p>
           <div class="row wrap"><button class="btn primary" id="impMerge">Gộp vào dữ liệu hiện tại</button><button class="btn danger" id="impRep">Thay thế toàn bộ</button></div>
           <p class="muted small">Gộp: giữ cả hai, phần nào mới hơn được ưu tiên. Thay thế: xóa dữ liệu hiện tại trên máy này và dùng dữ liệu trong tệp. Nên xuất bản sao lưu hiện tại trước khi thay thế.</p></div>`;
-        u.$("#impMerge", box).onclick = async () => { await S.importData(o, "merge"); u.toast("Đã gộp dữ liệu."); JP.views.profile(u.$("#view"), "overview"); };
+        const empty = S.isEmptyBackup(o);
+        if (empty) box.insertAdjacentHTML("afterbegin", `<div class="callout warn"><b>Tệp này không có tiến độ nào</b><p>Nếu chọn “Thay thế toàn bộ”, tiến độ trên máy này sẽ bị xóa trống. Khi xác nhận, app tải trước một bản sao lưu của dữ liệu hiện tại.</p></div>`);
+        u.$("#impMerge", box).onclick = async () =>{ await S.importData(o, "merge"); u.toast("Đã gộp dữ liệu."); JP.views.profile(u.$("#view"), "overview"); };
         u.$("#impRep", box).onclick = async ev => {
-          const b = ev.currentTarget; if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "Xác nhận: xóa dữ liệu hiện tại và thay thế"; return; }
+          const b = ev.currentTarget; if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = empty ? "Xác nhận: xóa trống toàn bộ tiến độ" : "Xác nhận: xóa dữ liệu hiện tại và thay thế"; return; }
+          if (empty) u.download("nhugnihon-truoc-khi-thay-" + u.dayKey() + ".json", S.exportData());
           await S.importData(o, "replace"); u.toast("Đã thay thế dữ liệu."); JP.applyTheme(); JP.views.profile(u.$("#view"), "overview");
         };
       } catch (err) { box.innerHTML = `<div class="callout warn"><b>Không nhập được</b><p>${u.esc(err.message)}</p></div>`; }

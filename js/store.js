@@ -47,6 +47,8 @@ JP.S = (() => {
     settings: {name: "", minutes: 30, romaji: "auto", mode: "path", theme: "system", rate: 0.9, voice: ""},
     lessons: {},   /* id → {status:"started"|"done", best, attempts, doneAt, startedAt} */
     favs: [],      /* mã mục yêu thích */
+    favLog: {},    /* mã mục → {on, t}: lần bấm yêu thích gần nhất, để việc bỏ yêu thích không bị hồi lại khi gộp */
+    noteDel: {},   /* khóa ghi chú đã xóa → thời điểm xóa */
     daily: {},     /* ngày → {review, learn, practice, test} (giây) */
     tests: [],     /* kết quả kiểm tra */
     placement: null,
@@ -55,7 +57,8 @@ JP.S = (() => {
     notes: [],
     persistent: false, storageOk: true, loaded: false
   };
-  const KV = ["settings", "lessons", "favs", "daily", "tests", "placement"];
+  const KV = ["settings", "lessons", "favs", "daily", "tests", "placement", "favLog", "noteDel"];
+  const noteKey = n => n.t + "|" + (n.title || "");
 
   S.load = async function () {
     try {
@@ -124,9 +127,12 @@ JP.S = (() => {
 
   /* ----- Yêu thích, ghi chú ----- */
   S.isFav = id => S.favs.includes(id);
-  S.toggleFav = id => { S.favs = S.isFav(id) ? S.favs.filter(x => x !== id) : S.favs.concat(id); saveKV("favs"); return S.isFav(id); };
+  S.toggleFav = id => { S.favs = S.isFav(id) ? S.favs.filter(x => x !== id) : S.favs.concat(id); S.favLog[id] = {on: S.isFav(id), t: Date.now()}; saveKV("favs"); saveKV("favLog"); return S.isFav(id); };
   S.addNote = async n => { n.t = Date.now(); if (S.storageOk) n.id = await JP.db.add("notes", n); else n.id = Date.now(); S.notes.push(n); };
-  S.delNote = async id => { S.notes = S.notes.filter(n => n.id !== id); if (S.storageOk) await JP.db.del("notes", id); };
+  S.delNote = async id => {
+    const n = S.notes.find(x => x.id === id); if (n) { S.noteDel[noteKey(n)] = Date.now(); saveKV("noteDel"); }
+    S.notes = S.notes.filter(n => n.id !== id); if (S.storageOk) await JP.db.del("notes", id);
+  };
 
   /* ----- Xuất / nhập dữ liệu ----- */
   S.exportData = () => JSON.stringify({
@@ -163,14 +169,18 @@ JP.S = (() => {
     if (!o.srs.every(c => isObj(c) && isStr(c.id) && c.id && ["ease", "iv", "due"].every(k => isNum(c[k])) && ["reps", "lapses", "right", "wrong", "seen", "last"].every(k => optNum(c[k])))) return "lịch ôn tập";
     if (!o.events.every(e => isObj(e) && isNum(e.t) && isStr(e.act) && isDay(e.day))) return "lịch sử học";
     if (!o.notes.every(n => isObj(n) && isNum(n.t) && isStr(n.title) && isStr(n.body))) return "ghi chú";
+    if (kv.favLog !== undefined && !(isObj(kv.favLog) && Object.values(kv.favLog).every(v => isObj(v) && isNum(v.t) && typeof v.on === "boolean"))) return "lịch sử yêu thích";
+    if (kv.noteDel !== undefined && !(isObj(kv.noteDel) && Object.values(kv.noteDel).every(isNum))) return "ghi chú đã xóa";
     return "";
   }
+  /* Bản sao lưu đúng định dạng nhưng không có chút tiến độ nào */
+  S.isEmptyBackup = o => !o.srs.length && !o.events.length && !o.notes.length && !Object.keys(o.kv.lessons || {}).length && !(o.kv.favs || []).length && !(o.kv.tests || []).length;
   /* mode: "merge" gộp (giữ phần mới hơn), "replace" thay thế toàn bộ (chỉ khi người dùng xác nhận) */
   S.importData = async (o, mode) => {
     const strip = a => a.map(x => { const y = Object.assign({}, x); delete y.id; return y; });
     const newEvents = [], newNotes = [];
     if (mode === "replace") {
-      for (const k of KV) S[k] = o.kv[k] !== undefined ? o.kv[k] : S[k];
+      for (const k of KV) S[k] = o.kv[k] !== undefined ? o.kv[k] : (k === "favLog" || k === "noteDel") ? {} : S[k];
       S.settings = Object.assign({name: "", minutes: 30, romaji: "auto", mode: "path", theme: "system", rate: 0.9, voice: ""}, o.kv.settings || {});
       S.srs = {}; o.srs.forEach(c => { if (c && c.id) S.srs[c.id] = c; });
       S.events = strip(o.events); S.notes = strip(o.notes);
@@ -182,7 +192,9 @@ JP.S = (() => {
         if (!cur) S.lessons[id] = v;
         else { cur.best = Math.max(cur.best || 0, v.best || 0); cur.attempts = Math.max(cur.attempts || 0, v.attempts || 0); /* lấy lớn nhất để gộp nhiều lần (đồng bộ) không bị cộng dồn */ if (v.status === "done" && cur.status !== "done") { cur.status = "done"; cur.doneAt = v.doneAt; } }
       });
-      S.favs = u.uniq(S.favs.concat(o.kv.favs || []));
+      Object.entries(o.kv.favLog || {}).forEach(([id, v]) => { if (!S.favLog[id] || v.t > S.favLog[id].t) S.favLog[id] = v; });
+      S.favs = u.uniq(S.favs.concat(o.kv.favs || [], Object.keys(S.favLog).filter(id => S.favLog[id].on))).filter(id => !S.favLog[id] || S.favLog[id].on);
+      Object.entries(o.kv.noteDel || {}).forEach(([k, t]) => { S.noteDel[k] = Math.max(S.noteDel[k] || 0, t); });
       Object.entries(o.kv.daily || {}).forEach(([d, v]) => {
         const cur = S.daily[d]; if (!cur) S.daily[d] = v;
         else ["review", "learn", "practice", "test"].forEach(k => { cur[k] = Math.max(cur[k] || 0, v[k] || 0); });
@@ -193,8 +205,11 @@ JP.S = (() => {
       o.srs.forEach(c => { if (c && c.id && (!S.srs[c.id] || (c.last || 0) > (S.srs[c.id].last || 0))) S.srs[c.id] = c; });
       const ek = e => e.t + "|" + e.act + "|" + (e.item || ""); const seenE = new Set(S.events.map(ek));
       strip(o.events).forEach(e => { if (!seenE.has(ek(e))) { S.events.push(e); newEvents.push(e); } });
-      const nk = n => n.t + "|" + (n.title || ""); const seenN = new Set(S.notes.map(nk));
-      strip(o.notes).forEach(n => { if (!seenN.has(nk(n))) { S.notes.push(n); newNotes.push(n); } });
+      const gone = S.notes.filter(n => S.noteDel[noteKey(n)]);
+      S.notes = S.notes.filter(n => !S.noteDel[noteKey(n)]);
+      if (S.storageOk) for (const n of gone) if (n.id !== undefined) await JP.db.del("notes", n.id);
+      const seenN = new Set(S.notes.map(noteKey));
+      strip(o.notes).forEach(n => { if (!seenN.has(noteKey(n)) && !S.noteDel[noteKey(n)]) { S.notes.push(n); newNotes.push(n); } });
     }
     if (S.storageOk) {
       for (const k of KV) await JP.db.put("kv", S[k], k);

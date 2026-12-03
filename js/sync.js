@@ -125,7 +125,9 @@ JP.sync = (() => {
       sorted((k.tests || []).map(t => t.t + "|" + t.id)),
       sorted(o.srs.map(c => c.id + "|" + (c.last || 0))),
       sorted(o.events.map(e => e.t + "|" + e.act + "|" + (e.item || ""))),
-      sorted(o.notes.map(n => n.t + "|" + (n.title || "")))
+      sorted(o.notes.map(n => n.t + "|" + (n.title || ""))),
+      sorted(Object.entries(k.favLog || {}).map(([id, v]) => id + "|" + v.on + "|" + v.t)),
+      sorted(Object.keys(k.noteDel || {}))
     ]);
   }
 
@@ -152,6 +154,7 @@ JP.sync = (() => {
     if (!user || !fb) { if (manual) u.toast("Hãy đăng nhập trước."); return; }
     if (!JP.net.online) { set("offline"); return; }
     if (busy) { again = true; return; }
+    if (otherOwner()) { set("conflict"); return; } /* chờ người học chọn, không tự gộp sang tài khoản khác */
     busy = true; clearTimeout(timer); timer = null; set("syncing");
     let merged = false, localHasMore = false;
     try {
@@ -181,6 +184,7 @@ JP.sync = (() => {
       if (dirty || !meta || localHasMore) await push();
       else if (meta.rev !== known) ls.set("jp-sync-rev-" + user.uid, meta.rev);
       st.last = Date.now(); ls.set("jp-sync-last", String(st.last));
+      ls.set("jp-sync-owner", user.uid);
       set("idle");
       if (merged) refreshView();
     } catch (e) {
@@ -190,6 +194,37 @@ JP.sync = (() => {
       busy = false;
       if (again) { again = false; setTimeout(syncNow, 1000); }
     }
+  }
+
+  /* ----- Đổi tài khoản trên cùng máy ----- */
+  /* Tài khoản mà dữ liệu trên máy này đang thuộc về (bản cũ chưa ghi: suy ra từ lần đồng bộ trước) */
+  function owner() {
+    const o = ls.get("jp-sync-owner"); if (o) return o;
+    try { const ks = Object.keys(localStorage).filter(k => k.startsWith("jp-sync-rev-")); return ks.length === 1 ? ks[0].slice(12) : ""; } catch (e) { return ""; }
+  }
+  const hasLocalData = () => S.events.length > 0 || Object.keys(S.srs).length > 0 || S.notes.length > 0;
+  function otherOwner() { const o = owner(); return !!(user && o && o !== user.uid && hasLocalData()); }
+  /* choice: "merge" gộp dữ liệu máy này vào tài khoản đang đăng nhập; "download" tải bản sao lưu máy này rồi chỉ dùng dữ liệu của tài khoản */
+  async function resolveOwner(choice) {
+    if (!user || !fb || busy) return;
+    try {
+      /* Quên mọi mốc đã đồng bộ: dữ liệu máy này sắp đổi chủ, nên phải đọc lại bản online trước khi gửi,
+         nếu không bản online (kể cả của tài khoản từng đăng nhập) có thể bị ghi đè. */
+      try { Object.keys(localStorage).filter(k => k.startsWith("jp-sync-rev-")).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      if (choice === "download") {
+        u.download("nhugnihon-truoc-khi-doi-tai-khoan-" + u.dayKey() + ".json", S.exportData());
+        const snap = await fb.fs.getDoc(fb.fs.doc(fb.D, "users", user.uid));
+        const meta = snap.exists() ? snap.data() : null;
+        const remote = meta ? await pull(meta) : {kv: {settings: S.settings, lessons: {}, favs: [], daily: {}, tests: [], placement: null}, srs: [], events: [], notes: []};
+        applying = true;
+        try { await S.importData(remote, "replace"); } finally { applying = false; }
+        setDirty(false);
+        if (meta) ls.set("jp-sync-rev-" + user.uid, meta.rev);
+      } else setDirty(true);
+      ls.set("jp-sync-owner", user.uid);
+      await syncNow();
+      refreshView();
+    } catch (e) { console.warn(e); set("error", errMsg(e)); }
   }
 
   /* Vẽ lại trang sau khi nhận dữ liệu từ máy khác (trừ khi đang làm bài) */
@@ -229,7 +264,7 @@ JP.sync = (() => {
   });
 
   return {
-    start, signIn, signOut, inApp, syncNow: () => syncNow(true), configured,
+    start, signIn, signOut, inApp, resolveOwner, syncNow: () => syncNow(true), configured,
     get status() { return st; }, get pending() { return dirty; },
     on: f => { subs.add(f); return () => subs.delete(f); }
   };

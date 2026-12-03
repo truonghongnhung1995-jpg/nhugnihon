@@ -27,8 +27,15 @@ JP.data.kana = {
   yoon: [["き","ky"],["し","sh"],["ち","ch"],["に","ny"],["ひ","hy"],["み","my"],["り","ry"],["ぎ","gy"],["じ","j"],["び","by"],["ぴ","py"]],
   /* Âm mở rộng chỉ dùng trong Katakana để ghi từ ngoại lai */
   extKata: [["ティ","ti"],["ディ","di"],["ファ","fa"],["フィ","fi"],["フェ","fe"],["フォ","fo"],["ウィ","wi"],["ウェ","we"],["ウォ","wo"],["シェ","she"],["ジェ","je"],["チェ","che"],["ヴ","vu"]],
+  /* Chữ rất hiếm gặp trong từ thông dụng: ghi chú thay vì đặt từ ví dụ gượng ép */
+  rare: {
+    "ヲ": "ヲ hầu như không xuất hiện trong từ Katakana. Trợ từ を được viết bằng Hiragana.",
+    "ヂ": "ヂ rất hiếm trong từ Katakana. Âm ji thường viết bằng ジ.",
+    "ヅ": "ヅ rất hiếm trong từ Katakana. Âm zu thường viết bằng ズ."
+  },
   /* Ví dụ cho từng chữ: chữ → mã từ vựng */
   examples: {
+    "ゲ": "w-geemu", "ゾ": "w-zoon", "ヴ": "w-baiorin",
     "あ":"w-ame","い":"w-inu","う":"w-umi","え":"w-eki","お":"w-ocha",
     "か":"w-kasa","き":"w-ki","く":"w-kuruma","け":"w-kesa","こ":"w-kodomo",
     "さ":"w-sakana","し":"w-shio","す":"w-sushi","せ":"w-sensei","そ":"w-sora",

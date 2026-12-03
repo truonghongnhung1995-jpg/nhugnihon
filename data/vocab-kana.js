@@ -37,7 +37,7 @@ w-heya|部屋|へや|heya|căn phòng|Danh từ|N5|へやが ひろいです。|
 w-hon|本|ほん|hon|quyển sách|Danh từ|N5|ほんを よみます。|hon o yomimasu.|Tôi đọc sách.|Đếm sách dùng 〜さつ.|w-tsukue
 w-mado|窓|まど|mado|cửa sổ|Danh từ|N5|まどを あけます。|mado o akemasu.|Tôi mở cửa sổ.|あける = mở, しめる = đóng.|w-doa
 w-mizu|水|みず|mizu|nước (lạnh)|Danh từ|N5|みずを ください。|mizu o kudasai.|Cho tôi nước.|Nước nóng gọi là おゆ, không dùng あつい みず.|
-w-mushi|虫|むし|mushi|côn trùng, sâu bọ|Danh từ|Khác?|むしが きらいです。|mushi ga kirai desu.|Tôi ghét côn trùng.|きらい = ghét, ngược với すき.|
+w-mushi|虫|むし|mushi|côn trùng, sâu bọ|Danh từ|N4?|むしが きらいです。|mushi ga kirai desu.|Tôi ghét côn trùng.|きらい = ghét, ngược với すき.|
 w-me|目|め|me|mắt|Danh từ|N5|めが いたいです。|me ga itai desu.|Tôi bị đau mắt.|〜が いたい = bị đau ở đâu.|w-te
 w-momo|桃|もも|momo|quả đào|Danh từ|Khác|ももは あまいです。|momo wa amai desu.|Đào ngọt.|あまい = ngọt.|w-ringo
 w-yama|山|やま|yama|núi|Danh từ|N5|やまに のぼります。|yama ni noborimasu.|Tôi leo núi.|のぼる (leo) đi với trợ từ に.|w-umi
@@ -70,7 +70,7 @@ w-bangohan|晩ご飯|ばんごはん|bangohan|bữa tối|Danh từ|N5|ばんご
 w-ebi|海老|えび|ebi|con tôm|Danh từ|Khác|えびが すきです。|ebi ga suki desu.|Tôi thích tôm.|Thường viết bằng kana.|
 w-buta|豚|ぶた|buta|con lợn|Danh từ|Khác|ぶたが さんびき います。|buta ga sanbiki imasu.|Có ba con lợn.|Thịt lợn = ぶたにく. Đếm con vật nhỏ dùng 〜ひき (3 = さんびき).|w-niku
 w-tabemono|食べ物|たべもの|tabemono|đồ ăn|Danh từ|N5|にほんの たべものは おいしいです。|nihon no tabemono wa oishii desu.|Đồ ăn Nhật ngon.|たべる (ăn) + もの (đồ vật).|w-nomimono
-w-boku|僕|ぼく|boku|tôi (nam giới, thân mật)|Đại từ|N5?|ぼくは がくせいです。|boku wa gakusei desu.|Tôi là học sinh (nam, nói thân mật).|Chỉ nam giới dùng. Ở nơi làm việc nên dùng わたし.|w-watashi
+w-boku|僕|ぼく|boku|tôi (nam giới, thân mật)|Đại từ|N4?|ぼくは がくせいです。|boku wa gakusei desu.|Tôi là học sinh (nam, nói thân mật).|Chỉ nam giới dùng. Ở nơi làm việc nên dùng わたし.|w-watashi
 w-kanpai|乾杯|かんぱい|kanpai|cạn ly, nâng ly|Danh từ / Câu cảm thán|Khác|みんなで かんぱいしました。|minna de kanpai shimashita.|Mọi người đã cùng nâng ly.|Nói "かんぱい！" khi chạm cốc.|
 w-enpitsu|鉛筆|えんぴつ|enpitsu|bút chì|Danh từ|N5|えんぴつで かきます。|enpitsu de kakimasu.|Tôi viết bằng bút chì.|ん trước ぴ đọc gần như "m": e-m-pi-tsu.|w-pen
 w-tenpura|天ぷら|てんぷら|tenpura|món tempura (đồ chiên tẩm bột)|Danh từ|Khác|てんぷらを たべました。|tenpura o tabemashita.|Tôi đã ăn tempura.|Món ăn Nhật nổi tiếng.|w-sushi
@@ -84,7 +84,7 @@ w-chotto|ちょっと|ちょっと|chotto|một chút|Phó từ|N5|ちょっと 
 w-hyaku|百|ひゃく|hyaku|một trăm|Số từ|N5|これは ひゃくえんです。|kore wa hyakuen desu.|Cái này giá 100 yên.|300 = さんびゃく, 600 = ろっぴゃく, 800 = はっぴゃく (biến âm).|
 w-ryokou|旅行|りょこう|ryokou|du lịch|Danh từ / Động từ する|N5|りょこうが すきです。|ryokou ga suki desu.|Tôi thích du lịch.|Đi du lịch = りょこうを する / りょこうに いく.|
 w-gyuunyuu|牛乳|ぎゅうにゅう|gyuunyuu|sữa bò|Danh từ|N5|ぎゅうにゅうを のみます。|gyuunyuu o nomimasu.|Tôi uống sữa bò.|Từ ngoại lai cùng nghĩa: ミルク.|w-miruku
-w-jugyou|授業|じゅぎょう|jugyou|giờ học, tiết học|Danh từ|N4?|じゅぎょうは くじからです。|jugyou wa kuji kara desu.|Giờ học bắt đầu từ 9 giờ.|9 giờ đọc là くじ (không phải きゅうじ).|
+w-jugyou|授業|じゅぎょう|jugyou|giờ học, tiết học|Danh từ|N5?|じゅぎょうは くじからです。|jugyou wa kuji kara desu.|Giờ học bắt đầu từ 9 giờ.|9 giờ đọc là くじ (không phải きゅうじ).|
 w-jouzu|上手|じょうず|jouzu|giỏi, khéo|Tính từ đuôi な|N5|にほんごが じょうずですね。|nihongo ga jouzu desu ne.|Tiếng Nhật của bạn giỏi nhỉ.|Dùng để khen người khác, không tự khen mình.|
 w-byouin|病院|びょういん|byouin|bệnh viện|Danh từ|N5|びょういんへ いきます。|byouin e ikimasu.|Tôi đi bệnh viện.|Dễ nhầm với びよういん (美容院 – tiệm làm tóc): びょう là âm ghép 1 nhịp.|
 w-ryuugakusei|留学生|りゅうがくせい|ryuugakusei|du học sinh|Danh từ|N5|わたしは りゅうがくせいです。|watashi wa ryuugakusei desu.|Tôi là du học sinh.|りゅ là âm ghép, う kéo dài.|w-gakusei
@@ -176,4 +176,6 @@ w-wookingu|ウォーキング|うぉーきんぐ|wookingu|đi bộ thể dục|D
 w-shefu|シェフ|しぇふ|shefu|đầu bếp (nhà hàng)|Danh từ|Khác|ちちは シェフです。|chichi wa shefu desu.|Bố tôi là đầu bếp.|シェ là âm mở rộng (she).|w-resutoran
 w-jetto|ジェット|じぇっと|jetto|máy bay phản lực|Danh từ|Khác|ジェットきは はやいです。|jettoki wa hayai desu.|Máy bay phản lực bay nhanh.|ジェ là âm mở rộng (je). き ở đây là 機 (máy).|
 w-chekku|チェック|ちぇっく|chekku|kiểm tra, đánh dấu|Danh từ / Động từ する|Khác|メールを チェックします。|meeru o chekku shimasu.|Tôi kiểm tra email.|チェ là âm mở rộng (che).|w-meeru
+w-zoon|ゾーン|ぞーん|zoon|khu vực, vùng|Danh từ|Khác|ここは きんえん ゾーンです。|koko wa kin'en zoon desu.|Đây là khu vực cấm hút thuốc.|Hay gặp trên biển chỉ dẫn.|
+w-baiorin|ヴァイオリン|ゔぁいおりん|vaiorin|đàn violin|Danh từ|Khác|ヴァイオリンを ひきます。|vaiorin o hikimasu.|Tôi chơi đàn violin.|Cũng viết là バイオリン.|
 `;

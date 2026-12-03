@@ -38,7 +38,7 @@ n5-miru|見る|みる|miru|xem, nhìn|Động từ nhóm 2|N5|テレビを {見:
 n5-kiku|聞く|きく|kiku|nghe, hỏi|Động từ nhóm 1|N5|{音楽:おんがく}を {聞:き}きます。|ongaku o kikimasu.|Tôi nghe nhạc.|Hỏi ai thì dùng に.|
 n5-yomu|読む|よむ|yomu|đọc|Động từ nhóm 1|N5|{新聞:しんぶん}を {読:よ}みます。|shinbun o yomimasu.|Tôi đọc báo.|Đối tượng đi với を.|
 n5-kaku|書く|かく|kaku|viết, vẽ|Động từ nhóm 1|N5|{手紙:てがみ}を {書:か}きます。|tegami o kakimasu.|Tôi viết thư.|Dụng cụ viết đi với で.|
-n5-eiga|映画|えいが|eiga|phim|Danh từ|N5|{日本:にほん}の {映画:えいが}を {見:み}ます。|nihon no eiga o mimasu.|Tôi xem phim Nhật.|えいがかん = rạp phim.|
+n5-eiga|映画|えいが|eiga|phim (điện ảnh)|Danh từ|N5|{日本:にほん}の {映画:えいが}を {見:み}ます。|nihon no eiga o mimasu.|Tôi xem phim Nhật.|えいがかん = rạp phim.|
 n5-ongaku|音楽|おんがく|ongaku|âm nhạc|Danh từ|N5|{音楽:おんがく}を {聞:き}きます。|ongaku o kikimasu.|Tôi nghe nhạc.|おと = âm thanh.|
 n5-kudamono|果物|くだもの|kudamono|hoa quả|Danh từ|N5|{果物:くだもの}を {食:た}べます。|kudamono o tabemasu.|Tôi ăn hoa quả.|Cách đọc đặc biệt.|
 n5-yasai|野菜|やさい|yasai|rau|Danh từ|N5|{野菜:やさい}を {買:か}います。|yasai o kaimasu.|Tôi mua rau.|Rau củ nói chung.|

@@ -127,7 +127,7 @@ g("kara-reason", "L2-14", "câu 1 から、câu 2", "vì ... nên ...", ["(lý d
    q("から chỉ lý do đặt ở đâu?", "", "Cuối vế lý do", "Đầu vế lý do", "Cuối vế kết quả", "Lý do + から.")]);
 g("doushite", "L2-14", "どうして〜か", "tại sao ... ?", ["どうして 〜ますか", "(lý do) からです"],
   "Hỏi lý do bằng **どうして**, trả lời bằng **〜からです**.",
-  ["どうして {休:やす}みますか。|doushite yasumimasu ka.|Sao bạn nghỉ?", "{風邪:かぜ}ですからです。|kaze desu kara desu.|Vì tôi bị cảm."],
+  ["どうして {休:やす}みますか。|doushite yasumimasu ka.|Sao bạn nghỉ?", "{風邪:かぜ}だからです。|kaze da kara desu.|Vì tôi bị cảm."],
   [q("Trả lời câu hỏi", "どうして {食:た}べませんか。", "おなかが いっぱいですから。", "おなかを いっぱいへ。", "はい、{食:た}べます。", "Trả lời lý do kết thúc bằng から.")],
   "Trong hội thoại thường nói gọn: 〜ですから.");
 
