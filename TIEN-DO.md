@@ -1,0 +1,58 @@
+# Tiến độ – Giai đoạn C (JLPT N5)
+
+Cập nhật: 2026-12-03. Bản đang chạy: v1.0.3 (giai đoạn A+B đã xong và đã kiểm thử).
+
+## Sửa lỗi (v1.0.5, ngày 2026-12-03)
+- So sánh giọng nói giữ dấu trường âm ー (カレー khác カレ).
+- Mục trả lời đúng lần đầu được ghi lượt đúng và hẹn ôn ngày mai.
+- Khi xong mọi bài, `nextLesson()` trả `null`; trang chủ hiện "Đã hoàn tất".
+- `parseImport` kiểm tra sâu từng phần của bản sao lưu.
+- `tools/serve.ps1` kiểm tra đường dẫn theo ranh giới thư mục.
+
+Còn hạn chế (chưa làm): từ điển mới có 171 từ; chưa có audio người bản ngữ; chưa thử trên điện thoại thật; chế độ offline chưa thử lại sau v1.0.3.
+
+## Đồng bộ online (v1.0.4, thêm ngày 2026-12-03)
+- Đã viết `js/sync.js` (Firebase: đăng nhập Google, Firestore, nén gzip, gộp dữ liệu) và `js/sync-config.js` (còn để `null`).
+- Đã thêm thẻ "Đồng bộ online" vào Hồ sơ → Đồng bộ & dữ liệu.
+- Đã sửa phép gộp: số lần làm bài (`attempts`) lấy giá trị lớn nhất, nên gộp nhiều lần không bị cộng dồn.
+- **Chờ người dùng:** tạo GitHub Pages và dự án Firebase theo `HUONG-DAN-ONLINE.md`, rồi gửi `firebaseConfig` để điền vào `js/sync-config.js`.
+- **Chưa kiểm thử với Firebase thật**, cần thử đăng nhập và đồng bộ giữa hai máy sau khi có cấu hình.
+
+## Đã xong (giai đoạn C)
+- Mã hỗ trợ N5:
+  - `js/core.js`: furigana `{漢字:かな}` qua `u.plain`/`u.yomi`/`u.ruby`.
+  - `js/content.js`: đọc từ vựng N5, Kanji và ngữ pháp.
+  - `js/exercises.js`: các dạng bài Kanji/ngữ pháp, `n5Practice`/`n5Quiz`/`n5Test`.
+  - `js/ui.js`: chi tiết Kanji, thẻ ngữ pháp, khối `reading`/`listen`.
+  - `js/views-learn.js`, `js/views-tools.js` (tab Kanji/Ngữ pháp, luyện tập N5), `js/app.js`, `css/app.css`.
+- `data/strokes-n5.js`: nét viết cho 105 Kanji (KanjiVG, CC BY-SA 3.0).
+- `data/n5-kanji.js`: 105 Kanji, xếp theo bài L2-01…L2-19. Bài có dấu `?` là "cần kiểm chứng".
+
+## Còn lại
+1. **`data/n5-grammar.js`**: `JP.data.grammarN5 = [{id, lesson, title, meaning, form, explain, ex:[{jp,ro,vi}], note?, quiz:[{q, show?, opts, a, why, keep?, listen?, say?, skill?}]}]`. Khoảng 45 điểm ngữ pháp cho bài L2-01…L2-22.
+2. **`data/n5-vocab.js`**:
+   - Dạng `JP.data.vocabN5 = ["#L2-01 @w-sensei ...", "n5-...|jp|kana|romaji|vi|pos|N5|exJp|exRo|exVi|use|rel", ...]`.
+   - Khoảng 15–20 từ mỗi bài. Câu ví dụ có furigana và khoảng trắng giữa các cụm.
+3. **`data/curriculum.js`**: chuyển giai đoạn s2 sang `ready`, thêm các chương:
+   - c2-1: L2-01…L2-06
+   - c2-2: L2-07…L2-11
+   - c2-3: L2-12…L2-17
+   - c2-4: L2-18…L2-23
+   - c2-5: L2-24 đọc hiểu, L2-25 nghe hiểu, L2-26 thi thử
+   - Bài kiểm tra chương dùng `kind:"test"` với `test:{lessons:[...]}`.
+4. **Nối tệp:**
+   - `index.html`: thêm strokes-n5, n5-kanji, n5-grammar, n5-vocab (đặt trước content.js).
+   - `sw.js`: thêm vào APP_FILES.
+   - `packs.js`: gói n5 chuyển sang `ready`.
+   - Nâng phiên bản lên 1.1.0 (`CACHE_VERSION` và `JP.VERSION`).
+5. **`js/validate.js`:** chấp nhận khối `reading`/`listen`, các kind `n5`/`reading`/`listening` và `test.lessons`. Kiểm tra dữ liệu Kanji, ngữ pháp, từ vựng.
+6. **`js/views-profile.js`:** thẻ thống kê Kanji và ngữ pháp phải hiện số thật.
+7. **Kiểm thử và báo cáo:**
+   - Chạy máy chủ `tools\serve.ps1`, cổng 8765.
+   - Gỡ service worker và xóa cache trước khi thử.
+   - Thử tất cả trang, bài N5, bài kiểm tra, chi tiết Kanji, furigana, giao diện điện thoại.
+   - Cập nhật README.
+
+## Quy ước
+- Không bịa từ hoặc cách đọc. Mục chưa chắc ghi "cần kiểm chứng".
+- Romaji Hepburn: sensei, gakkou; katakana viết dạng koohii.

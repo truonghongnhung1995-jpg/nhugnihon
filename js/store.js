@@ -1,0 +1,269 @@
+/* Lưu trữ cục bộ (IndexedDB) + trạng thái học tập + lặp lại ngắt quãng (SRS).
+   Dữ liệu chỉ nằm trên thiết bị. App không bao giờ tự xóa dữ liệu người học. */
+JP.db = (() => {
+  const NAME = "nihongo-app", VER = 1;
+  let dbp = null, ok = true;
+  function open() {
+    if (dbp) return dbp;
+    dbp = new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) { ok = false; return reject(new Error("no-idb")); }
+      const r = indexedDB.open(NAME, VER);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains("kv")) d.createObjectStore("kv");
+        if (!d.objectStoreNames.contains("srs")) d.createObjectStore("srs", {keyPath: "id"});
+        if (!d.objectStoreNames.contains("events")) d.createObjectStore("events", {keyPath: "id", autoIncrement: true});
+        if (!d.objectStoreNames.contains("notes")) d.createObjectStore("notes", {keyPath: "id", autoIncrement: true});
+      };
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => { ok = false; reject(r.error); };
+    });
+    return dbp;
+  }
+  async function tx(store, mode, fn) {
+    const d = await open();
+    return new Promise((resolve, reject) => {
+      const t = d.transaction(store, mode); const s = t.objectStore(store);
+      let res; const out = fn(s); if (out) out.onsuccess = () => { res = out.result; };
+      t.oncomplete = () => resolve(res); t.onerror = () => reject(t.error); t.onabort = () => reject(t.error);
+    });
+  }
+  return {
+    open, get available() { return ok; },
+    get: (st, k) => tx(st, "readonly", s => s.get(k)),
+    all: st => tx(st, "readonly", s => s.getAll()),
+    keys: st => tx(st, "readonly", s => s.getAllKeys()),
+    put: (st, v, k) => tx(st, "readwrite", s => k === undefined ? s.put(v) : s.put(v, k)),
+    add: (st, v) => tx(st, "readwrite", s => s.add(v)),
+    del: (st, k) => tx(st, "readwrite", s => s.delete(k)),
+    clear: st => tx(st, "readwrite", s => s.clear()),
+    bulkPut: (st, arr) => tx(st, "readwrite", s => { arr.forEach(v => s.put(v)); return null; })
+  };
+})();
+
+JP.S = (() => {
+  const u = JP.u;
+  const S = {
+    settings: {name: "", minutes: 30, romaji: "auto", mode: "path", theme: "system", rate: 0.9, voice: ""},
+    lessons: {},   /* id → {status:"started"|"done", best, attempts, doneAt, startedAt} */
+    favs: [],      /* mã mục yêu thích */
+    daily: {},     /* ngày → {review, learn, practice, test} (giây) */
+    tests: [],     /* kết quả kiểm tra */
+    placement: null,
+    srs: {},       /* mã mục → thẻ */
+    events: [],    /* lịch sử trả lời */
+    notes: [],
+    persistent: false, storageOk: true, loaded: false
+  };
+  const KV = ["settings", "lessons", "favs", "daily", "tests", "placement"];
+
+  S.load = async function () {
+    try {
+      await JP.db.open();
+      for (const k of KV) { const v = await JP.db.get("kv", k); if (v !== undefined) S[k] = k === "settings" ? Object.assign(S.settings, v) : v; }
+      (await JP.db.all("srs")).forEach(c => { S.srs[c.id] = c; });
+      S.events = await JP.db.all("events");
+      S.notes = await JP.db.all("notes");
+    } catch (e) { S.storageOk = false; console.warn("Không mở được bộ nhớ cục bộ", e); }
+    S.loaded = true;
+  };
+  const saveKV = k => { if (S.storageOk) JP.db.put("kv", S[k], k).catch(e => console.warn(e)); };
+  S.save = saveKV;
+  S.requestPersist = async () => {
+    try { if (navigator.storage && navigator.storage.persist) S.persistent = await navigator.storage.persist(); } catch (e) {}
+  };
+
+  S.setSetting = (k, v) => { S.settings[k] = v; saveKV("settings"); };
+
+  /* ----- Bài học ----- */
+  S.lesson = id => S.lessons[id] || null;
+  S.isDone = id => !!(S.lessons[id] && S.lessons[id].status === "done");
+  S.startLesson = id => {
+    if (!S.lessons[id]) { S.lessons[id] = {status: "started", startedAt: Date.now(), attempts: 0, best: 0}; saveKV("lessons"); S.log({act: "lesson-start", item: id}); }
+  };
+  S.lessonResult = (id, score, total, pass) => {
+    const L = S.lessons[id] || (S.lessons[id] = {status: "started", startedAt: Date.now(), attempts: 0, best: 0});
+    const r = total ? score / total : 0;
+    L.attempts++; L.best = Math.max(L.best || 0, r); L.last = r;
+    if (r >= pass && L.status !== "done") { L.status = "done"; L.doneAt = Date.now(); }
+    saveKV("lessons");
+  };
+
+  /* ----- Sự kiện học tập ----- */
+  S.log = ev => {
+    ev.t = Date.now(); ev.day = u.dayKey(ev.t);
+    S.events.push(ev);
+    if (S.storageOk) JP.db.add("events", ev).then(id => { ev.id = id; }).catch(e => console.warn(e));
+    S.requestPersistOnce();
+  };
+  let askedPersist = false;
+  S.requestPersistOnce = () => { if (!askedPersist) { askedPersist = true; S.requestPersist(); } };
+  /* skill: recog | read | listen | write | speak | vocab | grammar | test */
+  S.answer = (itemId, ok, skill, src) => {
+    S.log({act: "answer", item: itemId, ok: !!ok, skill, src});
+    if (itemId) JP.srs.fromAnswer(itemId, ok);
+  };
+  S.addTest = rec => { rec.t = Date.now(); rec.day = u.dayKey(rec.t); S.tests.push(rec); saveKV("tests"); S.log({act: "test", item: rec.id, ok: rec.pass, score: rec.score, total: rec.total}); };
+
+  /* ----- Thời gian học ----- */
+  S.addTime = (kind, sec) => {
+    const d = u.dayKey(); const o = S.daily[d] || (S.daily[d] = {review: 0, learn: 0, practice: 0, test: 0});
+    o[kind] = (o[kind] || 0) + sec;
+    clearTimeout(S._dt); S._dt = setTimeout(() => saveKV("daily"), 3000);
+  };
+  S.dayTotal = d => { const o = S.daily[d]; return o ? (o.review || 0) + (o.learn || 0) + (o.practice || 0) + (o.test || 0) : 0; };
+  /* Một ngày được tính là "có học" khi có ít nhất 1 câu trả lời hoặc 2 phút học */
+  S.studied = d => S.dayTotal(d) >= 120 || S.events.some(e => e.day === d && e.act === "answer");
+  S.streak = () => {
+    let n = 0, t = Date.now();
+    if (!S.studied(u.dayKey(t))) t -= u.DAY; /* Hôm nay chưa học vẫn giữ chuỗi đến hết ngày */
+    while (S.studied(u.dayKey(t))) { n++; t -= u.DAY; }
+    return n;
+  };
+
+  /* ----- Yêu thích, ghi chú ----- */
+  S.isFav = id => S.favs.includes(id);
+  S.toggleFav = id => { S.favs = S.isFav(id) ? S.favs.filter(x => x !== id) : S.favs.concat(id); saveKV("favs"); return S.isFav(id); };
+  S.addNote = async n => { n.t = Date.now(); if (S.storageOk) n.id = await JP.db.add("notes", n); else n.id = Date.now(); S.notes.push(n); };
+  S.delNote = async id => { S.notes = S.notes.filter(n => n.id !== id); if (S.storageOk) await JP.db.del("notes", id); };
+
+  /* ----- Xuất / nhập dữ liệu ----- */
+  S.exportData = () => JSON.stringify({
+    app: "nihongo-app", schema: 1, version: JP.VERSION, exportedAt: new Date().toISOString(),
+    kv: Object.fromEntries(KV.map(k => [k, S[k]])),
+    srs: Object.values(S.srs), events: S.events, notes: S.notes
+  });
+  S.parseImport = text => {
+    let o; try { o = JSON.parse(text); } catch (e) { throw new Error("Tệp không phải JSON hợp lệ."); }
+    if (!o || o.app !== "nihongo-app" || typeof o.schema !== "number") throw new Error("Tệp này không phải bản sao lưu của Nhugnihon.");
+    if (o.schema > 1) throw new Error("Bản sao lưu được tạo từ phiên bản mới hơn. Hãy cập nhật app trước.");
+    if (!isObj(o.kv) || !Array.isArray(o.srs) || !Array.isArray(o.events) || !Array.isArray(o.notes)) throw new Error("Bản sao lưu thiếu dữ liệu bắt buộc.");
+    const bad = findBad(o);
+    if (bad) throw new Error("Bản sao lưu bị hỏng hoặc đã bị sửa: phần \"" + bad + "\" không đúng định dạng.");
+    return o;
+  };
+  /* Kiểm tra sâu trước khi cho gộp/thay thế. Trả về tên phần sai đầu tiên, hoặc "" nếu hợp lệ. */
+  const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+  const isNum = v => typeof v === "number" && Number.isFinite(v);
+  const isStr = v => typeof v === "string";
+  const isDay = v => isStr(v) && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const optNum = v => v === undefined || v === null || isNum(v);
+  function findBad(o) {
+    const kv = o.kv, s = kv.settings;
+    if (!isObj(s)) return "cài đặt";
+    if (["minutes", "rate"].some(k => s[k] !== undefined && !isNum(s[k]))) return "cài đặt";
+    if (["name", "romaji", "mode", "theme", "voice"].some(k => s[k] !== undefined && !isStr(s[k]))) return "cài đặt";
+    if (!isObj(kv.lessons) || !Object.values(kv.lessons).every(v => isObj(v) && (v.status === "started" || v.status === "done") && ["best", "last", "attempts", "startedAt", "doneAt"].every(k => optNum(v[k])))) return "tiến độ bài học";
+    if (!Array.isArray(kv.favs) || !kv.favs.every(isStr)) return "mục yêu thích";
+    if (!isObj(kv.daily) || !Object.entries(kv.daily).every(([d, v]) => isDay(d) && isObj(v) && Object.values(v).every(isNum))) return "thời gian học";
+    if (!Array.isArray(kv.tests) || !kv.tests.every(t => isObj(t) && isNum(t.t) && isNum(t.score) && isNum(t.total))) return "kết quả kiểm tra";
+    const p = kv.placement;
+    if (p !== undefined && p !== null && !(isObj(p) && isNum(p.score) && isNum(p.total))) return "kiểm tra đầu vào";
+    if (!o.srs.every(c => isObj(c) && isStr(c.id) && c.id && ["ease", "iv", "due"].every(k => isNum(c[k])) && ["reps", "lapses", "right", "wrong", "seen", "last"].every(k => optNum(c[k])))) return "lịch ôn tập";
+    if (!o.events.every(e => isObj(e) && isNum(e.t) && isStr(e.act) && isDay(e.day))) return "lịch sử học";
+    if (!o.notes.every(n => isObj(n) && isNum(n.t) && isStr(n.title) && isStr(n.body))) return "ghi chú";
+    return "";
+  }
+  /* mode: "merge" gộp (giữ phần mới hơn), "replace" thay thế toàn bộ (chỉ khi người dùng xác nhận) */
+  S.importData = async (o, mode) => {
+    const strip = a => a.map(x => { const y = Object.assign({}, x); delete y.id; return y; });
+    if (mode === "replace") {
+      for (const k of KV) S[k] = o.kv[k] !== undefined ? o.kv[k] : S[k];
+      S.settings = Object.assign({name: "", minutes: 30, romaji: "auto", mode: "path", theme: "system", rate: 0.9, voice: ""}, o.kv.settings || {});
+      S.srs = {}; o.srs.forEach(c => { if (c && c.id) S.srs[c.id] = c; });
+      S.events = strip(o.events); S.notes = strip(o.notes);
+      if (S.storageOk) { await JP.db.clear("srs"); await JP.db.clear("events"); await JP.db.clear("notes"); }
+    } else {
+      const L = o.kv.lessons || {};
+      Object.entries(L).forEach(([id, v]) => {
+        const cur = S.lessons[id];
+        if (!cur) S.lessons[id] = v;
+        else { cur.best = Math.max(cur.best || 0, v.best || 0); cur.attempts = Math.max(cur.attempts || 0, v.attempts || 0); /* lấy lớn nhất để gộp nhiều lần (đồng bộ) không bị cộng dồn */ if (v.status === "done" && cur.status !== "done") { cur.status = "done"; cur.doneAt = v.doneAt; } }
+      });
+      S.favs = u.uniq(S.favs.concat(o.kv.favs || []));
+      Object.entries(o.kv.daily || {}).forEach(([d, v]) => {
+        const cur = S.daily[d]; if (!cur) S.daily[d] = v;
+        else ["review", "learn", "practice", "test"].forEach(k => { cur[k] = Math.max(cur[k] || 0, v[k] || 0); });
+      });
+      const tk = t => t.t + "|" + t.id; const seenT = new Set(S.tests.map(tk));
+      (o.kv.tests || []).forEach(t => { if (!seenT.has(tk(t))) S.tests.push(t); });
+      if (!S.placement && o.kv.placement) S.placement = o.kv.placement;
+      o.srs.forEach(c => { if (c && c.id && (!S.srs[c.id] || (c.last || 0) > (S.srs[c.id].last || 0))) S.srs[c.id] = c; });
+      const ek = e => e.t + "|" + e.act + "|" + (e.item || ""); const seenE = new Set(S.events.map(ek));
+      strip(o.events).forEach(e => { if (!seenE.has(ek(e))) S.events.push(e); });
+      const nk = n => n.t + "|" + (n.title || ""); const seenN = new Set(S.notes.map(nk));
+      strip(o.notes).forEach(n => { if (!seenN.has(nk(n))) S.notes.push(n); });
+      if (S.storageOk) { await JP.db.clear("events"); await JP.db.clear("notes"); }
+    }
+    if (S.storageOk) {
+      for (const k of KV) await JP.db.put("kv", S[k], k);
+      await JP.db.bulkPut("srs", Object.values(S.srs));
+      const evs = S.events.map(e => { const y = Object.assign({}, e); delete y.id; return y; });
+      for (const e of evs) e.id = await JP.db.add("events", e);
+      S.events = evs;
+      for (const n of S.notes) { delete n.id; n.id = await JP.db.add("notes", n); }
+    }
+  };
+  return S;
+})();
+
+/* ---------- Lặp lại ngắt quãng (biến thể SM-2) ---------- */
+JP.srs = (() => {
+  const u = JP.u, S = JP.S;
+  const card = id => S.srs[id] || null;
+  const save = c => { S.srs[c.id] = c; if (S.storageOk) JP.db.put("srs", c).catch(e => console.warn(e)); };
+  const fresh = id => ({id, ease: 2.5, iv: 0, reps: 0, lapses: 0, right: 0, wrong: 0, due: Date.now(), seen: Date.now(), last: 0});
+  /* Đưa vào danh sách học (khi người học xem chữ/từ lần đầu) */
+  function introduce(id) { if (!card(id)) save(fresh(id)); }
+  function nextIv(c, q) {
+    if (q === 0) return 0;
+    if (!c || c.iv < 1) return q === 3 ? 3 : 1;
+    let iv = q === 1 ? c.iv * 1.2 : q === 2 ? c.iv * c.ease : c.iv * c.ease * 1.3;
+    return Math.max(c.iv + (q > 1 ? 1 : 0), Math.round(iv));
+  }
+  /* q: 0 Quên, 1 Khó, 2 Nhớ, 3 Dễ */
+  function grade(id, q) {
+    const now = Date.now(); const c = Object.assign({}, card(id) || fresh(id));
+    const iv = nextIv(c, q);
+    if (q === 0) { c.lapses++; c.wrong++; c.ease = Math.max(1.3, c.ease - 0.2); c.iv = 0; c.due = now + 60e3; }
+    else {
+      c.right++;
+      if (q === 1) c.ease = Math.max(1.3, c.ease - 0.15);
+      if (q === 3) c.ease = Math.min(3.0, c.ease + 0.15);
+      c.iv = iv; c.reps++; c.due = u.startOfDay(now) + iv * u.DAY + 4 * 36e5;
+    }
+    c.last = now; save(c); return c;
+  }
+  /* Câu trả lời trong bài tập: sai → ôn lại sớm; đúng lúc đến hạn → coi như "Nhớ" */
+  function fromAnswer(id, ok) {
+    const c = card(id);
+    /* Gặp lần đầu qua bài tập: đúng → ghi lượt đúng, ôn lại ngày mai; sai → ôn lại sớm */
+    if (!c) { grade(id, ok ? 2 : 0); return; }
+    if (!ok) grade(id, 0);
+    else if (c.due <= Date.now()) grade(id, 2);
+    else { const d = Object.assign({}, c, {right: c.right + 1, last: Date.now()}); save(d); }
+  }
+  const due = (until = Date.now()) => Object.values(S.srs).filter(c => JP.C.item(c.id) && c.due <= until)
+    /* Ưu tiên mục hay sai, rồi mục quá hạn lâu nhất */
+    .sort((a, b) => (b.lapses - a.lapses) || (a.due - b.due)).map(c => c.id);
+  function level(id) {
+    const c = card(id); if (!c) return "none";
+    if (c.iv >= 21) return "master"; if (c.iv >= 7) return "known"; return "learning";
+  }
+  const LEVEL_LABEL = {none: "Chưa học", learning: "Đang học", known: "Đã nhớ", master: "Thành thạo"};
+  /* Mục hay sai: tỉ lệ sai cao, có ít nhất 2 lần sai */
+  const weak = (n = 20) => Object.values(S.srs).filter(c => JP.C.item(c.id) && c.wrong >= 2 && c.wrong / Math.max(1, c.wrong + c.right) >= 0.3)
+    .sort((a, b) => b.wrong / (b.wrong + b.right) - a.wrong / (a.wrong + a.right)).slice(0, n).map(c => c.id);
+  return {card, introduce, grade, nextIv, fromAnswer, due, level, LEVEL_LABEL, weak};
+})();
+
+/* ---------- Đếm thời gian học thực tế ---------- */
+JP.timer = (() => {
+  let kind = null, lastAct = Date.now();
+  ["pointerdown", "keydown", "scroll", "touchstart"].forEach(e => window.addEventListener(e, () => { lastAct = Date.now(); }, {passive: true}));
+  setInterval(() => {
+    /* Chỉ tính khi đang ở màn hình học, trang đang hiển thị và có thao tác trong 90 giây gần nhất */
+    if (kind && document.visibilityState === "visible" && Date.now() - lastAct < 90e3) JP.S.addTime(kind, 5);
+  }, 5000);
+  return {set(k) { kind = k; lastAct = Date.now(); }, get kind() { return kind; }};
+})();

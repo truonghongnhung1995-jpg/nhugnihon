@@ -1,0 +1,102 @@
+/* Khởi động app: định tuyến theo hash, giao diện sáng/tối, trạng thái mạng, service worker (offline). */
+(() => {
+  const u = JP.u, S = JP.S;
+  const NAV = {home: "home", path: "path", lesson: "path", review: "home", kana: "path", vocab: "vocab", practice: "practice", tutor: "tutor", profile: "profile"};
+  const TITLE = {home: "Trang chủ", path: "Lộ trình", lesson: "Bài học", review: "Ôn tập", kana: "Bảng chữ", vocab: "Từ vựng", practice: "Luyện tập", tutor: "Gia sư AI", profile: "Hồ sơ"};
+
+  /* ----- Giao diện sáng/tối ----- */
+  JP.applyTheme = () => {
+    const t = S.settings.theme;
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+    const dark = t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? "#1f1d2b" : "#fbf8ff";
+  };
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => JP.applyTheme());
+
+  /* ----- Định tuyến ----- */
+  function route() {
+    const view = u.$("#view");
+    const [name, a, b] = (location.hash.replace(/^#\/?/, "") || "home").split("/").map(decodeURIComponent);
+    const key = JP.views[name] && TITLE[name] ? name : "home";
+    JP.ui.close();
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    u.$$(".nav a").forEach(x => x.setAttribute("aria-current", x.dataset.nav === NAV[key] ? "page" : "false"));
+    document.title = TITLE[key] + " · Nhugnihon";
+    try {
+      if (key === "lesson") JP.views.lesson(view, a, b);
+      else if (key === "practice") JP.views.practice(view, a);
+      else if (key === "profile") JP.views.profile(view, a);
+      else if (key === "vocab") JP.views.vocab(view, a);
+      else JP.views[key](view);
+    } catch (e) {
+      console.error(e);
+      view.innerHTML = `<div class="card empty-state"><h2>Có lỗi khi mở trang này</h2><p class="muted small">${u.esc(e.message)}</p><a class="btn primary" href="#home">Về trang chủ</a></div>`;
+    }
+    window.scrollTo(0, 0);
+    const h = view.querySelector("h1"); if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); }
+  }
+  window.addEventListener("hashchange", route);
+
+  /* ----- Trạng thái mạng ----- */
+  function netBadge(online) {
+    const b = u.$("#netBadge");
+    b.textContent = online ? "Online" : "Offline";
+    b.className = "net-badge " + (online ? "on" : "off");
+    b.title = online ? "Đang có Internet" : "Đang offline: bài học, bài tập và ôn tập vẫn dùng được. Nhận diện giọng nói và chatbot bên ngoài tạm không dùng được.";
+  }
+  JP.net.on(online => {
+    netBadge(online);
+    u.toast(online ? "Đã có Internet trở lại." : "Mất kết nối. Bạn vẫn học được offline; các tính năng cần Internet tạm tắt.");
+    if (online) JP.checkUpdate(false);
+    /* Vẽ lại trang để nút phụ thuộc Internet hiển thị đúng trạng thái (trừ khi đang làm bài) */
+    if (!u.$(".quiz, .flash", u.$("#view"))) route();
+  });
+
+  /* ----- Service worker: tải sẵn để dùng offline, tự cập nhật khi có mạng ----- */
+  let reg = null;
+  function showUpdate(worker) {
+    const bar = u.$("#updateBar"); bar.hidden = false;
+    u.$("#updateBtn").onclick = () => { worker.postMessage({type: "skip-waiting"}); };
+  }
+  JP.checkUpdate = async manual => {
+    if (!reg) { if (manual) u.toast("Chế độ offline chưa hoạt động (cần chạy app qua máy chủ web)."); return; }
+    if (!JP.net.online) { if (manual) u.toast("Cần Internet để kiểm tra phiên bản mới."); return; }
+    try {
+      await reg.update();
+      if (manual) setTimeout(() => u.toast(reg.waiting ? "Có phiên bản mới." : "Bạn đang dùng phiên bản mới nhất."), 1500);
+    } catch (e) { if (manual) u.toast("Không kiểm tra được bản cập nhật."); }
+  };
+  async function registerSW() {
+    if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+    try {
+      reg = await navigator.serviceWorker.register("sw.js");
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+      reg.addEventListener("updatefound", () => {
+        const w = reg.installing;
+        w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) showUpdate(w); });
+      });
+      let reloading = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => { if (reloading) return; reloading = true; location.reload(); });
+      navigator.serviceWorker.addEventListener("message", e => {
+        if (e.data && e.data.type === "cached") u.toast(e.data.failed ? `Đã tải ${e.data.ok} tệp, ${e.data.failed} tệp lỗi.` : `Đã tải xong ${e.data.ok} tệp để dùng offline.`);
+      });
+      /* Tự kiểm tra bản mới mỗi 6 giờ khi đang mở */
+      setInterval(() => JP.checkUpdate(false), 6 * 3600 * 1000);
+    } catch (e) { console.warn("Không đăng ký được service worker", e); }
+  }
+
+  /* ----- Khởi động ----- */
+  async function boot() {
+    await S.load();
+    JP.applyTheme();
+    JP.net.online = navigator.onLine; document.documentElement.classList.toggle("is-offline", !navigator.onLine); netBadge(navigator.onLine);
+    const r = JP.validate();
+    if (r.errors.length) console.error("Lỗi dữ liệu giáo trình:", r.errors); else console.info("Dữ liệu giáo trình hợp lệ:", r.stats);
+    if (r.warnings.length) console.warn("Cảnh báo dữ liệu:", r.warnings);
+    if (!S.storageOk) u.toast("Trình duyệt đang chặn bộ nhớ cục bộ. Tiến độ sẽ không được lưu.", 6000);
+    route();
+    registerSW();
+    JP.sync.start();
+  }
+  boot();
+})();

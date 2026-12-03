@@ -1,0 +1,195 @@
+/* Đồng bộ tiến độ học online qua Firebase (gói miễn phí).
+   - Chỉ hoạt động khi đã điền js/sync-config.js, có Internet và người học đã đăng nhập Google.
+   - Dữ liệu trên máy (IndexedDB) vẫn là bản chính: mất mạng vẫn học bình thường, có mạng lại thì tự gửi lên.
+   - Mỗi lần đồng bộ: tải bản online (nếu máy khác vừa thay đổi) → gộp vào máy này → gửi bản đã gộp lên.
+     Cách gộp giống "Nhập dữ liệu → Gộp": giữ phần tốt hơn/mới hơn, không mất câu trả lời của máy nào.
+   - Trên Firestore: users/{uid} (thông tin) + users/{uid}/chunks/{i} (bản sao lưu đã nén, chia nhỏ). */
+JP.sync = (() => {
+  const u = JP.u, S = JP.S;
+  const CDN = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const CHUNK = 900000;            /* byte mỗi phần (Firestore giới hạn 1 MiB/tài liệu) */
+  const DELAY = 30000;             /* gửi lên sau 30 giây kể từ thao tác cuối */
+  const st = {state: "off", msg: "", last: 0, user: null};
+  const subs = new Set();
+  let fb = null, loading = null, user = null, busy = false, again = false, dirty = false, applying = false, timer = null;
+
+  const ls = {
+    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  st.last = +ls.get("jp-sync-last") || 0;
+  const configured = () => !!(JP.syncConfig && JP.syncConfig.apiKey && JP.syncConfig.projectId);
+  const emit = () => subs.forEach(f => { try { f(st); } catch (e) { console.warn(e); } });
+  const set = (state, msg) => { st.state = state; st.msg = msg || ""; emit(); };
+
+  const ERR = {
+    "auth/unauthorized-domain": "Địa chỉ web này chưa được cho phép trong Firebase (Authentication → Settings → Authorized domains).",
+    "auth/network-request-failed": "Lỗi mạng khi đăng nhập. Hãy thử lại.",
+    "auth/operation-not-allowed": "Chưa bật đăng nhập Google trong Firebase (Authentication → Sign-in method).",
+    "permission-denied": "Firebase từ chối truy cập. Kiểm tra lại phần Rules của Firestore.",
+    "unavailable": "Không kết nối được máy chủ Firebase. Sẽ thử lại khi có mạng."
+  };
+  const errMsg = e => ERR[e && e.code] || (e && e.message) || "Lỗi không rõ.";
+
+  /* Tải thư viện Firebase khi cần (cần Internet) */
+  function load() {
+    if (fb) return Promise.resolve(fb);
+    if (!loading) loading = (async () => {
+      const [app, auth, fs] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(f => import(CDN + f)));
+      const a = app.initializeApp(JP.syncConfig);
+      fb = {auth, fs, A: auth.getAuth(a), D: fs.getFirestore(a)};
+      auth.onAuthStateChanged(fb.A, x => {
+        user = x;
+        st.user = x ? {name: x.displayName || "", email: x.email || ""} : null;
+        if (x) { set("idle"); syncNow(); } else set("signed-out");
+      });
+      return fb;
+    })().catch(e => { loading = null; throw e; });
+    return loading;
+  }
+
+  function start() {
+    if (!configured()) return set("unconfigured");
+    if (!JP.net.online) return set("offline");
+    set("loading");
+    load().catch(e => { console.warn(e); set("error", "Không tải được thư viện đồng bộ (cần Internet)."); });
+  }
+
+  async function signIn() {
+    if (!configured()) return;
+    if (!JP.net.online) return u.toast("Cần Internet để đăng nhập.");
+    try {
+      await load();
+      const p = new fb.auth.GoogleAuthProvider();
+      try { await fb.auth.signInWithPopup(fb.A, p); }
+      catch (e) {
+        if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") return fb.auth.signInWithRedirect(fb.A, p);
+        if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") return;
+        throw e;
+      }
+    } catch (e) { console.warn(e); set("error", errMsg(e)); }
+  }
+  async function signOut() {
+    if (!fb) return;
+    if (dirty) await syncNow();
+    await fb.auth.signOut(fb.A);
+    u.toast("Đã đăng xuất. Dữ liệu trên máy này vẫn được giữ nguyên.");
+  }
+
+  /* Nén gzip nếu trình duyệt hỗ trợ (dữ liệu lịch sử nhỏ đi khoảng 10 lần) */
+  async function pack(text) {
+    if (window.CompressionStream) {
+      const s = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+      return {enc: "gz", bytes: new Uint8Array(await new Response(s).arrayBuffer())};
+    }
+    return {enc: "plain", bytes: new TextEncoder().encode(text)};
+  }
+  async function unpack(bytes, enc) {
+    if (enc === "gz") {
+      if (!window.DecompressionStream) throw new Error("Trình duyệt này quá cũ để đọc dữ liệu đồng bộ. Hãy cập nhật trình duyệt.");
+      return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    }
+    return new TextDecoder().decode(bytes);
+  }
+
+  async function pull(meta) {
+    const {fs, D} = fb, parts = [];
+    for (let i = 0; i < meta.chunks; i++) {
+      const s = await fs.getDoc(fs.doc(D, "users", user.uid, "chunks", String(i)));
+      if (!s.exists()) throw new Error("Bản online bị thiếu một phần. Sẽ gửi lại bản trên máy này.");
+      parts.push(s.data().d.toUint8Array());
+    }
+    const all = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+    let off = 0; parts.forEach(p => { all.set(p, off); off += p.length; });
+    return S.parseImport(await unpack(all, meta.enc));
+  }
+
+  async function push() {
+    const {fs, D} = fb;
+    dirty = false;
+    const {enc, bytes} = await pack(S.exportData());
+    const n = Math.max(1, Math.ceil(bytes.length / CHUNK));
+    const rev = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    /* Ghi từng nhóm nhỏ (giới hạn 10 MiB mỗi lần ghi), phần thông tin ghi sau cùng */
+    for (let i = 0; i < n; i += 8) {
+      const b = fs.writeBatch(D);
+      for (let j = i; j < Math.min(n, i + 8); j++) b.set(fs.doc(D, "users", user.uid, "chunks", String(j)), {d: fs.Bytes.fromUint8Array(bytes.subarray(j * CHUNK, (j + 1) * CHUNK)), rev});
+      await b.commit();
+    }
+    await fs.setDoc(fs.doc(D, "users", user.uid), {rev, chunks: n, enc, size: bytes.length, schema: 1, app: JP.VERSION, updatedAt: fs.serverTimestamp()});
+    ls.set("jp-sync-rev-" + user.uid, rev);
+  }
+
+  async function syncNow(manual) {
+    if (!user || !fb) { if (manual) u.toast("Hãy đăng nhập trước."); return; }
+    if (!JP.net.online) { set("offline"); return; }
+    if (busy) { again = true; return; }
+    busy = true; clearTimeout(timer); set("syncing");
+    let merged = false;
+    try {
+      const {fs, D} = fb;
+      const snap = await fs.getDoc(fs.doc(D, "users", user.uid));
+      const meta = snap.exists() ? snap.data() : null;
+      const known = ls.get("jp-sync-rev-" + user.uid);
+      if (meta && meta.rev !== known) {
+        let remote = null;
+        try { remote = await pull(meta); } catch (e) { console.warn(e); if (/quá cũ/.test(e.message)) throw e; }
+        if (remote) {
+          applying = true;
+          try {
+            await S.importData(remote, "merge");
+            /* Máy mới chưa đặt tên → dùng cài đặt từ bản online (trừ giọng đọc, vì giọng khác nhau theo máy) */
+            if (!S.settings.name && remote.kv.settings && remote.kv.settings.name) {
+              const keep = S.settings.voice; Object.assign(S.settings, remote.kv.settings, {voice: keep}); S.save("settings"); JP.applyTheme();
+            }
+          } finally { applying = false; }
+          merged = true;
+        }
+      }
+      if (merged || dirty || !meta || meta.rev !== known) await push();
+      st.last = Date.now(); ls.set("jp-sync-last", String(st.last));
+      set("idle");
+      if (merged) refreshView();
+    } catch (e) {
+      console.warn("Đồng bộ lỗi", e);
+      set("error", errMsg(e));
+    } finally {
+      busy = false;
+      if (again) { again = false; setTimeout(syncNow, 1000); }
+    }
+  }
+
+  /* Vẽ lại trang sau khi nhận dữ liệu từ máy khác (trừ khi đang làm bài) */
+  function refreshView() {
+    if (u.$(".quiz, .flash", u.$("#view"))) return;
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  }
+
+  /* Đánh dấu "có thay đổi" mỗi khi app ghi dữ liệu học tập */
+  function markDirty() {
+    if (applying || !user) return;
+    dirty = true; clearTimeout(timer); timer = setTimeout(syncNow, DELAY);
+  }
+  ["put", "add", "del", "bulkPut", "clear"].forEach(k => {
+    const f = JP.db[k];
+    JP.db[k] = function () { const r = f.apply(this, arguments); markDirty(); return r; };
+  });
+
+  /* Rời trang → gửi ngay; quay lại trang → kiểm tra thay đổi từ máy khác */
+  document.addEventListener("visibilitychange", () => {
+    if (!user) return;
+    if (document.visibilityState === "hidden") { if (dirty) syncNow(); }
+    else if (Date.now() - st.last > 60000) syncNow();
+  });
+  JP.net.on(online => {
+    if (!configured()) return;
+    if (online) { if (user) syncNow(); else if (!fb) start(); else set("signed-out"); }
+    else set("offline");
+  });
+
+  return {
+    start, signIn, signOut, syncNow: () => syncNow(true), configured,
+    get status() { return st; }, get pending() { return dirty; },
+    on: f => { subs.add(f); return () => subs.delete(f); }
+  };
+})();
