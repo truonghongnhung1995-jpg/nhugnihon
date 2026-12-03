@@ -1,6 +1,6 @@
 # Module Từ vựng – Đợt 3, 4, 5 (bản 1.9.0)
 
-Ngày 2026-12-03. Thử trên Windows, trình duyệt Chromium trong ứng dụng Claude, giọng đọc giả lập khi thử dạng nghe. **Chưa đẩy lên GitHub.**
+Ngày 2026-12-03. Thử trên Windows, trình duyệt Chromium trong ứng dụng Claude, giọng đọc giả lập khi thử dạng nghe. **Đã đẩy lên GitHub (1.10.0).** Trên link thật: nâng từ 1.8.0 giữ nguyên dữ liệu thử; 153 tệp được tải sẵn, trong đó 106 hình; 106 hình đều hiển thị được; kiểm tra dữ liệu 0 lỗi.
 
 ## Cách dùng
 Từ vựng có sáu mục: Thư viện · Học từ mới · Ôn tập · Của tôi · Kanji · Ngữ pháp.
