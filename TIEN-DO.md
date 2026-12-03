@@ -8,7 +8,10 @@ Cập nhật: 2026-12-03. Bản đang chạy: v1.0.3 (giai đoạn A+B đã xong
 - Kho git trên máy nằm ngoài OneDrive: `C:\Users\hr01\nhugnihon-repo.git` (thư mục làm việc là `nihongo-app`).
 - Đẩy cập nhật (chỉ khi người dùng đồng ý): tăng phiên bản; `git --git-dir=C:\Users\hr01\nhugnihon-repo.git --work-tree=<nihongo-app> add -A` và `commit`; rồi `push` trong Terminal.
 - Firebase đã cấu hình (v1.0.6): dự án `nhugnihon`, đăng nhập Google, domain github.io, Firestore ở asia-southeast1, Rules chỉ cho chủ tài khoản. Truy cập ẩn danh bị từ chối (403).
-- **Chưa thử:** đăng nhập thật và đồng bộ giữa hai máy (chờ người dùng đăng nhập).
+- v1.0.7 đã lên mạng (bỏ signInWithRedirect). Người dùng xác nhận đăng nhập được trên máy tính và điện thoại.
+- **Chưa xác nhận:** tiến độ đồng bộ đúng giữa hai máy.
+- v1.0.8 (sửa đồng bộ): hẹn giờ gửi không bị lùi mãi khi đang học; cờ "chưa gửi" được lưu lại; không ghi đè bản online khi đọc lỗi; tự kiểm tra mỗi phút và khi quay lại cửa sổ; không gửi qua gửi lại khi hai bên giống nhau. Đã thử bằng Firebase giả lập; chờ thử thật trên hai máy.
+- **Việc tiếp theo:** nội dung N5 (bước 1 ở mục "Còn lại").
 
 ## Sửa lỗi (v1.0.5, ngày 2026-12-03)
 - So sánh giọng nói giữ dấu trường âm ー (カレー khác カレ).

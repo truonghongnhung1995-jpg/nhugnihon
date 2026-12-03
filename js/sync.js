@@ -18,6 +18,9 @@ JP.sync = (() => {
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
   };
   st.last = +ls.get("jp-sync-last") || 0;
+  /* Chưa từng ghi cờ (bản cũ) → coi như còn dữ liệu chưa gửi, để gửi lại một lần */
+  dirty = ls.get("jp-sync-dirty") !== "0";
+  function setDirty(v) { dirty = v; ls.set("jp-sync-dirty", v ? "1" : "0"); }
   const configured = () => !!(JP.syncConfig && JP.syncConfig.apiKey && JP.syncConfig.projectId);
   const emit = () => subs.forEach(f => { try { f(st); } catch (e) { console.warn(e); } });
   const set = (state, msg) => { st.state = state; st.msg = msg || ""; emit(); };
@@ -111,9 +114,27 @@ JP.sync = (() => {
     return S.parseImport(await unpack(all, meta.enc));
   }
 
+  /* "Chữ ký" phần dữ liệu mà phép gộp làm cho giống nhau giữa các máy.
+     Dùng để biết máy này có gì mới hơn bản online hay không (tránh hai máy gửi qua gửi lại mãi). */
+  function signature(o) {
+    const k = o.kv, sorted = a => u.uniq(a).sort();
+    return JSON.stringify([
+      sorted(Object.entries(k.lessons || {}).map(([id, v]) => [id, v.status, v.best || 0, v.attempts || 0].join("|"))),
+      sorted(k.favs || []),
+      sorted(Object.entries(k.daily || {}).map(([d, v]) => [d, v.review || 0, v.learn || 0, v.practice || 0, v.test || 0].join("|"))),
+      sorted((k.tests || []).map(t => t.t + "|" + t.id)),
+      sorted(o.srs.map(c => c.id + "|" + (c.last || 0))),
+      sorted(o.events.map(e => e.t + "|" + e.act + "|" + (e.item || ""))),
+      sorted(o.notes.map(n => n.t + "|" + (n.title || "")))
+    ]);
+  }
+
   async function push() {
     const {fs, D} = fb;
-    dirty = false;
+    setDirty(false);
+    try { await upload(fs, D); } catch (e) { setDirty(true); throw e; }
+  }
+  async function upload(fs, D) {
     const {enc, bytes} = await pack(S.exportData());
     const n = Math.max(1, Math.ceil(bytes.length / CHUNK));
     const rev = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -131,8 +152,8 @@ JP.sync = (() => {
     if (!user || !fb) { if (manual) u.toast("Hãy đăng nhập trước."); return; }
     if (!JP.net.online) { set("offline"); return; }
     if (busy) { again = true; return; }
-    busy = true; clearTimeout(timer); set("syncing");
-    let merged = false;
+    busy = true; clearTimeout(timer); timer = null; set("syncing");
+    let merged = false, localHasMore = false;
     try {
       const {fs, D} = fb;
       const snap = await fs.getDoc(fs.doc(D, "users", user.uid));
@@ -140,8 +161,11 @@ JP.sync = (() => {
       const known = ls.get("jp-sync-rev-" + user.uid);
       if (meta && meta.rev !== known) {
         let remote = null;
-        try { remote = await pull(meta); } catch (e) { console.warn(e); if (/quá cũ/.test(e.message)) throw e; }
+        /* Không đọc được bản online (lỗi mạng, định dạng…) thì dừng, tuyệt đối không ghi đè lên nó.
+           Chỉ khi bản online thiếu phần mới gửi lại bản trên máy. */
+        try { remote = await pull(meta); } catch (e) { if (!/thiếu một phần/.test(e.message)) throw e; console.warn(e); localHasMore = true; }
         if (remote) {
+          const remoteSig = signature(remote); /* tính trước khi gộp */
           applying = true;
           try {
             await S.importData(remote, "merge");
@@ -151,9 +175,11 @@ JP.sync = (() => {
             }
           } finally { applying = false; }
           merged = true;
+          if (signature(S.parseImport(S.exportData())) !== remoteSig) localHasMore = true;
         }
       }
-      if (merged || dirty || !meta || meta.rev !== known) await push();
+      if (dirty || !meta || localHasMore) await push();
+      else if (meta.rev !== known) ls.set("jp-sync-rev-" + user.uid, meta.rev);
       st.last = Date.now(); ls.set("jp-sync-last", String(st.last));
       set("idle");
       if (merged) refreshView();
@@ -174,9 +200,12 @@ JP.sync = (() => {
 
   /* Đánh dấu "có thay đổi" mỗi khi app ghi dữ liệu học tập */
   function markDirty() {
-    if (applying || !user) return;
-    dirty = true; clearTimeout(timer); timer = setTimeout(syncNow, DELAY);
+    if (applying) return;
+    setDirty(true); /* ghi nhớ cả khi chưa đăng nhập xong hoặc app bị đóng trước khi kịp gửi */
+    schedule();
   }
+  /* Không lùi hẹn giờ ở mỗi lần ghi: đang học thì cứ vài giây lại ghi, lùi mãi sẽ không bao giờ gửi */
+  function schedule() { if (user && !timer) timer = setTimeout(() => { timer = null; syncNow(); }, DELAY); }
   ["put", "add", "del", "bulkPut", "clear"].forEach(k => {
     const f = JP.db[k];
     JP.db[k] = function () { const r = f.apply(this, arguments); markDirty(); return r; };
@@ -186,8 +215,13 @@ JP.sync = (() => {
   document.addEventListener("visibilitychange", () => {
     if (!user) return;
     if (document.visibilityState === "hidden") { if (dirty) syncNow(); }
-    else if (Date.now() - st.last > 60000) syncNow();
+    else if (Date.now() - st.last > 10000) syncNow();
   });
+  window.addEventListener("focus", () => { if (user && Date.now() - st.last > 10000) syncNow(); });
+  /* App đang mở: mỗi phút kiểm tra thay đổi từ máy khác (không làm giữa chừng bài tập) */
+  setInterval(() => {
+    if (user && document.visibilityState === "visible" && !busy && !u.$(".quiz, .flash", u.$("#view"))) syncNow();
+  }, 60000);
   JP.net.on(online => {
     if (!configured()) return;
     if (online) { if (user) syncNow(); else if (!fb) start(); else set("signed-out"); }
