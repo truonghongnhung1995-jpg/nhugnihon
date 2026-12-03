@@ -24,53 +24,15 @@
   };
 
   /* ================= TỪ VỰNG ================= */
-  const vs = {q: "", f: "all"};
   const VT = [["", "Từ vựng"], ["kanji", "Kanji"], ["grammar", "Ngữ pháp"]];
   const vocabHead = (sub, extra) => `<header class="page-head">${JP.mascot.side({"": "review", kanji: "write", grammar: "study"}[sub])}<h1>${VT.find(t => t[0] === sub)[1]}</h1>${extra || ""}</header>
-    <div class="tabs" role="tablist">${VT.map(([k, l]) => `<a role="tab" href="#vocab${k ? "/" + k : ""}" aria-selected="${k === sub}">${l}</a>`).join("")}</div>`;
+    <div class="tabs" role="tablist">${VT.map(([k, l]) => `<a role="tab" href="#vocab${k ? "/" + k : ""}" aria-selected="${k === sub}">${k ? l : "Thư viện"}</a>`).join("")}<a role="tab" href="#review" aria-selected="false">Ôn tập</a></div>`;
   const n5Lessons = () => C.lessonOrder.map(id => C.lessons[id]).filter(L => L && L.stage === "s2");
   JP.views.vocab = (root, sub) => {
     if (sub === "kanji") return kanjiPage(root);
     if (sub === "grammar") return grammarPage(root);
-    JP.timer.set("learn");
-    const F = [["all", "Tất cả"], ["n5", "Giáo trình N5"], ["learned", "Đã học"], ["fav", "Yêu thích"], ["weak", "Hay sai"], ["hira", "Hiragana"], ["kata", "Katakana"], ["kanji", "Có Kanji"]];
-    const inN5 = new Set(n5Lessons().flatMap(C.lessonWords));
-    root.innerHTML = `${vocabHead("", `<span class="muted small">${C.vocabList.length} từ</span>`)}
-      <p class="muted small">Gồm từ ví dụ của giai đoạn bảng chữ và từ vựng giáo trình N5. Cấp độ JLPT chỉ mang tính tham khảo, vì JLPT không công bố danh sách từ chính thức.</p>
-      <div class="search"><input id="vq" type="search" placeholder="Tìm theo chữ Nhật, romaji hoặc nghĩa" value="${u.esc(vs.q)}" aria-label="Tìm từ vựng"></div>
-      <div class="row wrap chips">${F.map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${vs.f === k}">${l}</button>`).join("")}</div>
-      <div class="row wrap"><button class="btn small" id="vFlash">Flashcard các từ đang lọc</button><button class="btn small" id="vQuiz">Kiểm tra nhanh các từ đang lọc</button></div>
-      <div class="legend"><span class="lv-none">Chưa học</span><span class="lv-learning">Đang học</span><span class="lv-known">Đã nhớ</span><span class="lv-master">Thành thạo</span><span>★ Yêu thích</span></div>
-      <div id="vList" class="vlist"></div><div id="vRun"></div>`;
-    const list = () => {
-      const weak = new Set(JP.srs.weak(200)); const q = vs.q.trim().toLowerCase();
-      return C.vocabList.filter(w => {
-        if (vs.f === "learned" && !JP.srs.card(w.id)) return false;
-        if (vs.f === "fav" && !S.isFav(w.id)) return false;
-        if (vs.f === "weak" && !weak.has(w.id)) return false;
-        if ((vs.f === "hira" || vs.f === "kata" || vs.f === "kanji") && w.script !== vs.f) return false;
-        if (vs.f === "n5" && !inN5.has(w.id)) return false;
-        if (!q) return true;
-        return [w.jp, w.reading, u.toHira(w.reading), w.ro, w.vi.toLowerCase()].some(s => s.toLowerCase().includes(q)) || u.toHira(q) && u.toHira(w.reading).includes(u.toHira(q));
-      });
-    };
-    const draw = () => {
-      const l = list();
-      u.$("#vList", root).innerHTML = l.length ? l.map(w => `<button class="vrow" data-word="${w.id}"><span class="lvdot lv-${JP.srs.level(w.id)}" aria-hidden="true"></span><span class="jp vjp" lang="ja">${u.esc(w.jp)}</span><span class="vvi">${u.esc(w.vi)}${JP.srs.card(w.id) && JP.srs.card(w.id).due <= Date.now() ? ' <span class="badge due">Cần ôn</span>' : ""}</span><span class="badge">${w.level === "Khác" ? "Bổ trợ" : w.level}${w.verify ? "?" : ""}</span>${S.isFav(w.id) ? '<span class="star" aria-label="Yêu thích">★</span>' : ""}</button>`).join("")
-        : `<div class="empty">${vs.f === "fav" ? "Chưa có từ yêu thích. Mở chi tiết một từ và bấm ★ để thêm." : vs.f === "weak" ? "Chưa có từ hay sai. Tốt lắm!" : vs.f === "learned" ? "Chưa học từ nào. Từ sẽ được thêm khi bạn học bài." : "Không tìm thấy từ phù hợp."}</div>`; /* đầu trang đã có heo */
-    };
-    draw();
-    u.$("#vq", root).oninput = e => { vs.q = e.target.value; draw(); };
-    u.$$("[data-f]", root).forEach(b => b.onclick = () => { vs.f = b.dataset.f; JP.views.vocab(root); });
-    u.$("#vFlash", root).onclick = () => { const ids = list().map(w => w.id); if (!ids.length) return u.toast("Không có từ nào trong danh sách."); JP.views.review(root, u.shuffle(ids).slice(0, 30), "Flashcard từ vựng"); }; /* thẻ chỉ được tạo khi bạn tự đánh giá */
-    u.$("#vQuiz", root).onclick = () => {
-      const ws = list(); if (ws.length < 1) return u.toast("Không có từ nào trong danh sách.");
-      const g = JP.gen; const qs = u.sample(ws, 10).map((w, i) => [g.wordMeaning, g.wordRead, g.wordFromVi, g.fillBlank, g.sentenceOrder][i % 5](w));
-      u.$("#vList", root).innerHTML = "";
-      JP.quiz.run(u.$("#vRun", root), {questions: qs, title: "Kiểm tra từ vựng", timeKind: "practice", src: "vocab", again: () => JP.views.vocab(root), back: () => JP.views.vocab(root), backLabel: "Về danh sách"});
-    };
+    JP.vocab.library(root, vocabHead("", `<span class="muted small">${C.vocabList.length} từ</span>`)); /* js/views-vocab.js */
   };
-
   /* ----- Kanji ----- */
   let kq = "";
   function kanjiPage(root) {

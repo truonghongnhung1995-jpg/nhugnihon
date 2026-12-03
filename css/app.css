@@ -524,3 +524,40 @@ ruby rt { font-size: .55em; color: var(--muted); font-weight: 400; letter-spacin
 .g-pig { flex: none; width: 48px; }
 .hero.card { margin-bottom: 16px; }
 @media (max-width: 520px) { .stage-head { grid-template-columns: auto 1fr; } .stage-head > .badge { grid-column: 2; justify-self: start; } }
+
+/* ---------- Thư viện từ vựng và trang chi tiết ---------- */
+.vfilters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 640px) { .vfilters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .vfilters { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.vfilters select { width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: .9rem; }
+.vitems { display: grid; gap: 8px; margin-top: 12px; }
+.vitem { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.vitem-main { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--ink); text-decoration: none; }
+.vitem-jp { font-size: 1.35rem; line-height: 1.4; overflow-wrap: anywhere; }
+.vitem-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; font-size: .92rem; }
+.vitem-meta { grid-column: 1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.vitem-act { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 4px; }
+.vi-state { font-size: .72rem; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); }
+.vi-state.lv-learning { background: var(--peach-soft); border-color: var(--peach); }
+.vi-state.lv-known { background: var(--sky-soft); border-color: var(--sky); }
+.vi-state.lv-master { background: var(--mint-soft); border-color: var(--mint); }
+.vitems.card { grid-template-columns: repeat(2, minmax(0, 1fr)); background: none; border: 0; padding: 0; box-shadow: none; }
+@media (min-width: 640px) { .vitems.card { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 340px) { .vitems.card { grid-template-columns: 1fr; } }
+.vitems.card .vitem { display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+.vitems.card .vitem-main { flex-direction: column; gap: 4px; }
+.vitems.card .vitem-jp { font-size: 1.8rem; }
+.vitems.card .vitem-text { align-items: center; }
+.vitems.card .vitem-meta { justify-content: center; }
+.later { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; font-size: 1.15rem; flex: none; }
+.later.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.vitem .fav, .vitem .later, .vitem .speak { width: 40px; height: 40px; flex: none; }
+.wmain { text-align: center; }
+.wmain > * + * { margin-top: 8px; }
+.wjp { font-size: clamp(2.4rem, 11vw, 4rem); line-height: 1.3; overflow-wrap: anywhere; }
+.wreading { font-size: 1.25rem; color: var(--ink-2); }
+.wvi { font-size: 1.4rem; font-weight: 700; color: var(--accent-ink); }
+.wsec summary { cursor: pointer; min-height: 28px; } .wsec[open] summary { margin-bottom: 8px; }
+.wnav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vfbox summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent-ink); }
+.vfbox summary::before { content: "\25B8"; } .vfbox[open] summary::before { content: "\25BE"; }

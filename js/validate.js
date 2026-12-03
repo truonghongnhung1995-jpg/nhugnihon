@@ -89,6 +89,9 @@ JP.validate = function () {
   (D.replies || []).forEach((r, i) => { if (r.length !== 7 || new Set([r[2], r[4], r[5]]).size !== 3) err(`Câu phản xạ ${i + 1} không hợp lệ`); });
   (D.pairs || []).forEach((p, i) => { if (p.length !== 3 || !D.pairKinds[p[0]] || p.slice(1).some(s => s.split("|").length !== 3)) err(`Cặp âm ${i + 1} không hợp lệ`); });
 
+  /* Mốc bảo toàn: không từ nào trong 414 từ gốc được mất hoặc đổi ID */
+  (D.vocabBaseline || []).forEach(id => { if (!C.vocab[id]) err(`Mất từ vựng gốc hoặc đổi ID: ${id}`); });
+
   /* Tệp thu âm: phải có nguồn, giấy phép và khóa đúng dạng */
   Object.entries(D.audio || {}).forEach(([key, r]) => {
     const s = (D.audioSources || {})[r.source];

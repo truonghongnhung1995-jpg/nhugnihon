@@ -49,6 +49,7 @@ JP.S = (() => {
     favs: [],      /* mã mục yêu thích */
     favLog: {},    /* mã mục → {on, t}: lần bấm yêu thích gần nhất, để việc bỏ yêu thích không bị hồi lại khi gộp */
     noteDel: {},   /* khóa ghi chú đã xóa → thời điểm xóa */
+    laterLog: {},  /* mã mục → {on, t}: danh sách "cần học lại" do người học tự đánh dấu */
     daily: {},     /* ngày → {review, learn, practice, test} (giây) */
     tests: [],     /* kết quả kiểm tra */
     placement: null,
@@ -57,7 +58,7 @@ JP.S = (() => {
     notes: [],
     persistent: false, storageOk: true, loaded: false
   };
-  const KV = ["settings", "lessons", "favs", "daily", "tests", "placement", "favLog", "noteDel"];
+  const KV = ["settings", "lessons", "favs", "daily", "tests", "placement", "favLog", "noteDel", "laterLog"];
   const noteKey = n => n.t + "|" + (n.title || "");
 
   S.load = async function () {
@@ -129,6 +130,8 @@ JP.S = (() => {
   /* ----- Yêu thích, ghi chú ----- */
   S.isFav = id => S.favs.includes(id);
   S.toggleFav = id => { S.favs = S.isFav(id) ? S.favs.filter(x => x !== id) : S.favs.concat(id); S.favLog[id] = {on: S.isFav(id), t: Date.now()}; saveKV("favs"); saveKV("favLog"); return S.isFav(id); };
+  S.isLater = id => !!(S.laterLog[id] && S.laterLog[id].on);
+  S.toggleLater = id => { S.laterLog[id] = {on: !S.isLater(id), t: Date.now()}; saveKV("laterLog"); return S.isLater(id); };
   S.addNote = async n => { n.t = Date.now(); if (S.storageOk) n.id = await JP.db.add("notes", n); else n.id = Date.now(); S.notes.push(n); };
   S.delNote = async id => {
     const n = S.notes.find(x => x.id === id); if (n) { S.noteDel[noteKey(n)] = Date.now(); saveKV("noteDel"); }
@@ -172,7 +175,7 @@ JP.S = (() => {
     const kv = o.kv, s = kv.settings;
     if (!isObj(s)) return "cài đặt";
     if (["minutes", "rate"].some(k => s[k] !== undefined && !isNum(s[k]))) return "cài đặt";
-    if (["name", "romaji", "mode", "theme", "voice", "motion"].some(k => s[k] !== undefined && !isStr(s[k]))) return "cài đặt";
+    if (["name", "romaji", "mode", "theme", "voice", "motion", "vocabRomaji"].some(k => s[k] !== undefined && !isStr(s[k]))) return "cài đặt";
     if (!isObj(kv.lessons) || !Object.values(kv.lessons).every(v => isObj(v) && (v.status === "started" || v.status === "done") && ["best", "last", "attempts", "startedAt", "doneAt"].every(k => optNum(v[k])))) return "tiến độ bài học";
     if (!Array.isArray(kv.favs) || !kv.favs.every(isStr)) return "mục yêu thích";
     if (!isObj(kv.daily) || !Object.entries(kv.daily).every(([d, v]) => isDay(d) && isObj(v) && Object.values(v).every(isNum))) return "thời gian học";
@@ -184,16 +187,17 @@ JP.S = (() => {
     if (!o.notes.every(n => isObj(n) && isNum(n.t) && isStr(n.title) && isStr(n.body))) return "ghi chú";
     if (kv.favLog !== undefined && !(isObj(kv.favLog) && Object.values(kv.favLog).every(v => isObj(v) && isNum(v.t) && typeof v.on === "boolean"))) return "lịch sử yêu thích";
     if (kv.noteDel !== undefined && !(isObj(kv.noteDel) && Object.values(kv.noteDel).every(isNum))) return "ghi chú đã xóa";
+    if (kv.laterLog !== undefined && !(isObj(kv.laterLog) && Object.values(kv.laterLog).every(v => isObj(v) && isNum(v.t) && typeof v.on === "boolean"))) return "danh sách học lại";
     return "";
   }
   /* Bản sao lưu đúng định dạng nhưng không có chút tiến độ nào */
-  S.isEmptyBackup = o => !o.srs.length && !o.events.length && !o.notes.length && !Object.keys(o.kv.lessons || {}).length && !(o.kv.favs || []).length && !(o.kv.tests || []).length;
+  S.isEmptyBackup = o => !o.srs.length && !o.events.length && !o.notes.length && !Object.keys(o.kv.lessons || {}).length && !(o.kv.favs || []).length && !(o.kv.tests || []).length && !Object.keys(o.kv.laterLog || {}).length;
   /* mode: "merge" gộp (giữ phần mới hơn), "replace" thay thế toàn bộ (chỉ khi người dùng xác nhận) */
   S.importData = async (o, mode) => {
     const strip = a => a.map(x => { const y = Object.assign({}, x); delete y.id; return y; });
     const newEvents = [], newNotes = [];
     if (mode === "replace") {
-      for (const k of KV) S[k] = o.kv[k] !== undefined ? o.kv[k] : (k === "favLog" || k === "noteDel") ? {} : S[k];
+      for (const k of KV) S[k] = o.kv[k] !== undefined ? o.kv[k] : (k === "favLog" || k === "noteDel" || k === "laterLog") ? {} : S[k];
       S.settings = Object.assign({name: "", minutes: 30, romaji: "auto", mode: "path", theme: "system", rate: 0.9, voice: "", motion: "on"}, o.kv.settings || {});
       S.srs = {}; o.srs.forEach(c => { if (c && c.id) S.srs[c.id] = c; });
       S.events = strip(o.events); S.notes = strip(o.notes);
@@ -208,6 +212,7 @@ JP.S = (() => {
       Object.entries(o.kv.favLog || {}).forEach(([id, v]) => { if (!S.favLog[id] || v.t > S.favLog[id].t) S.favLog[id] = v; });
       S.favs = u.uniq(S.favs.concat(o.kv.favs || [], Object.keys(S.favLog).filter(id => S.favLog[id].on))).filter(id => !S.favLog[id] || S.favLog[id].on);
       Object.entries(o.kv.noteDel || {}).forEach(([k, t]) => { S.noteDel[k] = Math.max(S.noteDel[k] || 0, t); });
+      Object.entries(o.kv.laterLog || {}).forEach(([id, v]) => { if (!S.laterLog[id] || v.t > S.laterLog[id].t) S.laterLog[id] = v; });
       Object.entries(o.kv.daily || {}).forEach(([d, v]) => {
         const cur = S.daily[d]; if (!cur) S.daily[d] = v;
         else ["review", "learn", "practice", "test"].forEach(k => { cur[k] = Math.max(cur[k] || 0, v[k] || 0); });

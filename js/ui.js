@@ -68,27 +68,8 @@ JP.ui = (() => {
       <div class="ex-mini">${spk(w.ex.say, "Nghe câu ví dụ")}<span class="jp" lang="ja">${w.ex.html}</span> <span class="muted">${u.esc(w.ex.vi)}</span></div></div>
       <button class="btn ghost small" data-word="${w.id}">Chi tiết</button></div>`;
   }
-  document.addEventListener("click", e => { const b = e.target.closest("[data-word]"); if (b) wordDetail(C.vocab[b.dataset.word]); });
-
-  function wordDetail(w) {
-    if (!w) return;
-    const c = JP.srs.card(w.id); /* chỉ xem thì không tính là đã học */
-    const fav = S.isFav(w.id);
-    open(`<div class="word-detail">
-      <div class="wd-head">${spk(w.reading)}<div><div class="jp wd-jp" lang="ja">${u.esc(w.jp)}</div>${w.jp !== w.reading ? `<div class="jp muted">${u.esc(w.reading)}</div>` : ""}${ro(w.ro)}</div>
-        <button class="fav ${fav ? "on" : ""}" id="wdFav" aria-pressed="${fav}" aria-label="Yêu thích">★</button></div>
-      <dl class="kv">
-        <dt>Nghĩa</dt><dd>${u.esc(w.vi)}</dd>
-        <dt>Từ loại</dt><dd>${u.esc(w.pos)}</dd>
-        <dt>Cấp độ</dt><dd>${w.level === "Khác" ? (w.verify ? "Chưa xác định cấp độ" : "Từ bổ trợ (ngoài danh sách N5/N4)") : u.esc(w.level)}${w.verify ? ' <span class="badge verify">cần kiểm chứng</span>' : ""}</dd>
-        <dt>Cách dùng</dt><dd>${u.esc(w.use)}</dd>
-        <dt>Ghi nhớ</dt><dd>${JP.srs.LEVEL_LABEL[JP.srs.level(w.id)]}${c ? ` · đúng ${c.right}, sai ${c.wrong}` : ""}</dd>
-      </dl>
-      <div class="ex-block"><p class="eyebrow">Ví dụ</p><div class="ex-row">${spk(w.ex.say)}<div><div class="jp ex-jp" lang="ja">${w.ex.html}</div>${ro(w.ex.ro)}<div class="ex-vi">${u.esc(w.ex.vi)}</div></div></div></div>
-      ${w.rel.length ? `<p class="eyebrow">Từ liên quan</p><div class="row wrap">${w.rel.map(r => C.vocab[r]).filter(Boolean).map(r => `<button class="chip jp" data-word="${r.id}">${u.esc(r.jp)} · ${u.esc(r.vi)}</button>`).join("")}</div>` : ""}
-      <p class="muted small">JLPT không công bố danh sách từ chính thức; cấp độ dựa trên danh sách tham khảo phổ biến.</p></div>`, w.jp);
-    u.$("#wdFav").onclick = e => { const on = S.toggleFav(w.id); e.currentTarget.classList.toggle("on", on); e.currentTarget.setAttribute("aria-pressed", on); u.toast(on ? "Đã thêm vào yêu thích." : "Đã bỏ khỏi yêu thích."); };
-  }
+  /* Chi tiết từ là một trang riêng (js/views-vocab.js) */
+  const wordDetail = w => { if (w) location.hash = "#word/" + w.id; };
 
   /* ----- Kanji ----- */
   function kanjiDetail(k) {
