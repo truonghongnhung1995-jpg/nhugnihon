@@ -1,6 +1,6 @@
 # Giao diện Nhugnihon 1.6.0 – bộ nhận diện và báo cáo kiểm tra
 
-Ngày 2026-12-03. Thử trên Windows, trình duyệt Chromium trong ứng dụng Claude và Edge không giao diện. **Chưa đẩy lên GitHub.**
+Ngày 2026-12-03. Thử trên Windows, trình duyệt Chromium trong ứng dụng Claude và Edge không giao diện. **Đã đẩy lên GitHub.** Trên link thật: nâng cấp từ 1.5.0 lên 1.6.0 bằng nút "Cập nhật ngay" giữ nguyên dữ liệu thử (bài đã mở, thẻ ôn, lịch sử, tên); kiểm tra dữ liệu 0 lỗi.
 
 ## 1. Bộ nhận diện
 
