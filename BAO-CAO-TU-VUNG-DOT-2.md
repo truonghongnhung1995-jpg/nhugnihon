@@ -1,6 +1,8 @@
 # Module Từ vựng – Đợt 2: ôn ngắt quãng (bản 1.8.0)
 
-Ngày 2026-12-03. Thử trên Windows, trình duyệt Chromium trong ứng dụng Claude. **Chưa đẩy lên GitHub.**
+Ngày 2026-12-03. Thử trên Windows, trình duyệt Chromium trong ứng dụng Claude. **Đã đẩy lên GitHub.** Trên link thật: nâng từ 1.7.0 giữ nguyên dữ liệu thử; một thẻ kiểu cũ (10 ngày) ôn "Nhớ" thành 25 ngày, lịch sử ghi đúng mức đánh giá; kiểm tra dữ liệu 0 lỗi.
+
+Còn thiếu (làm ở đợt 3): sau lượt ôn mở từ mục Từ vựng, màn "Xong lượt ôn" chưa có nút quay lại mục đó.
 
 ## Quy tắc (chỉ áp dụng cho từ vựng)
 

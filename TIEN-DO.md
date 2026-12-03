@@ -1,6 +1,6 @@
 # Tiến độ dự án Nhugnihon
 
-Cập nhật: 2026-12-03. **Bản trong thư mục này: 1.8.0 (Từ vựng Đợt 2, SRS; chưa đẩy). Trên mạng: 1.7.0.** Xem `BAO-CAO-TU-VUNG-DOT-2.md`. Tiếp theo: Đợt 3 (học từ mới theo ngày, phiên dở, flashcard).
+Cập nhật: 2026-12-03. **Bản trong thư mục này và trên mạng: 1.8.0 (Từ vựng Đợt 2, SRS).** Xem `BAO-CAO-TU-VUNG-DOT-2.md`. Tiếp theo: Đợt 3 (học từ mới theo ngày, phiên dở, flashcard).
 
 Module Từ vựng: phương án ở `BAO-CAO-MODULE-TU-VUNG-GD1-2.md` (đã chọn điều hướng A và quy tắc ôn trong báo cáo); Đợt 1 ở `BAO-CAO-TU-VUNG-DOT-1.md`. Tiếp theo: Đợt 2 (SRS mới, tách luyện tập và ôn, lịch sử). Nguồn hình minh họa chưa quyết.
 
