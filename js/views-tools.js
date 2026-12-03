@@ -24,14 +24,18 @@
   };
 
   /* ================= TỪ VỰNG ================= */
-  const VT = [["", "Từ vựng"], ["kanji", "Kanji"], ["grammar", "Ngữ pháp"]];
-  const vocabHead = (sub, extra) => `<header class="page-head">${JP.mascot.side({"": "review", kanji: "write", grammar: "study", review: "cheer"}[sub])}<h1>${(VT.find(t => t[0] === sub) || VT[0])[1]}</h1>${extra || ""}</header>
-    <div class="tabs" role="tablist">${VT.map(([k, l]) => `<a role="tab" href="#vocab${k ? "/" + k : ""}" aria-selected="${k === sub}">${k ? l : "Thư viện"}</a>`).join("")}<a role="tab" href="#vocab/review" aria-selected="${sub === "review"}">Ôn tập</a></div>`;
+  const VT = [["", "Thư viện"], ["learn", "Học từ mới"], ["review", "Ôn tập"], ["me", "Của tôi"], ["kanji", "Kanji"], ["grammar", "Ngữ pháp"]];
+  const POSE = {"": "review", learn: "study", review: "cheer", me: "wave", kanji: "write", grammar: "study"};
+  const vocabHead = (sub, extra) => `<header class="page-head">${JP.mascot.side(POSE[sub])}<h1>${sub === "kanji" ? "Kanji" : sub === "grammar" ? "Ngữ pháp" : "Từ vựng"}</h1>${extra || ""}</header>
+    <div class="tabs vtabs" role="tablist">${VT.map(([k, l]) => `<a role="tab" href="#vocab${k ? "/" + k : ""}" aria-selected="${k === sub}">${l}</a>`).join("")}</div>`;
   const n5Lessons = () => C.lessonOrder.map(id => C.lessons[id]).filter(L => L && L.stage === "s2");
   JP.views.vocab = (root, sub) => {
     if (sub === "kanji") return kanjiPage(root);
     if (sub === "grammar") return grammarPage(root);
     if (sub === "review") return JP.vocab.review(root, vocabHead("review"));
+    if (sub === "learn") return JP.vocab.learnPage(root, vocabHead("learn"));
+    if (sub === "session") return JP.vocab.session(root, vocabHead("learn"));
+    if (sub === "me") return JP.vocab.me(root, vocabHead("me"));
     JP.vocab.library(root, vocabHead("", `<span class="muted small">${C.vocabList.length} từ</span>`)); /* js/views-vocab.js */
   };
   /* ----- Kanji ----- */

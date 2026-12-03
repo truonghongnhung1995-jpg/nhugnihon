@@ -128,7 +128,8 @@ JP.sync = (() => {
       sorted(o.notes.map(n => n.t + "|" + (n.title || ""))),
       sorted(Object.entries(k.favLog || {}).map(([id, v]) => id + "|" + v.on + "|" + v.t)),
       sorted(Object.keys(k.noteDel || {})),
-      sorted(Object.entries(k.laterLog || {}).map(([id, v]) => id + "|" + v.on + "|" + v.t))
+      sorted(Object.entries(k.laterLog || {}).map(([id, v]) => id + "|" + v.on + "|" + v.t)),
+      sorted(Object.entries(k.prefLog || {}).map(([id, v]) => id + "|" + v.v + "|" + v.t))
     ]);
   }
 

@@ -200,8 +200,10 @@ JP.vocab = (() => {
         <dt>Khoảng cách</dt><dd>${c ? (c.relearn ? "đang học lại" : c.iv ? c.iv + " ngày" : "mới") : "–"}</dd></dl>
         ${hist.length ? `<ul class="bullets small">${hist.map(e => `<li>${when(e)}</li>`).join("")}</ul>` : `<p class="muted small">Chưa có lượt trả lời nào.</p>`}`)}
       ${section("lesson", "Có trong bài học", lessons.length ? `<ul class="bullets">${lessons.map(L => `<li><a href="#lesson/${L.id}">${u.esc(L.title)}</a></li>`).join("")}</ul>` : "")}
-      <div class="wnav"><button class="btn" id="wPrev" ${nb.prev ? "" : "disabled"}>‹ Từ trước</button><button class="btn primary" id="wNext" ${nb.next ? "" : "disabled"}>Từ sau ›</button></div>`;
+      ${c ? "" : `<div class="row center"><button class="btn" id="wLearn">Học từ này</button></div>`}
+      <div class="wnav"><button class="btn" id="wPrev"${nb.prev ? "" : "disabled"}>‹ Từ trước</button><button class="btn primary" id="wNext" ${nb.next ? "" : "disabled"}>Từ sau ›</button></div>`;
     u.$$("details[data-sec]", root).forEach(d => d.ontoggle = () => { open[d.dataset.sec] = d.open; });
+    const lb = u.$("#wLearn", root); if (lb) lb.onclick = () => JP.vocab.start([id]);
     u.$("#wRo", root).onclick = () => { S.setSetting("vocabRomaji", ro ? "hide" : "show"); word(root, id); };
     /* Chuyển từ thì thay địa chỉ, để nút quay lại vẫn về danh sách */
     u.$("#wPrev", root).onclick = () => { if (nb.prev) location.replace("#word/" + nb.prev); };
@@ -241,5 +243,5 @@ JP.vocab = (() => {
     const result = e.skill === "review" && e.q !== undefined ? JP.srs.GRADE[e.q] : e.ok ? "đúng" : "sai";
     return `<span class="muted">${date(e.t)} · ${kind}</span> · <b class="${e.ok ? "ok-text" : "bad-text"}">${u.esc(result)}</b>`;
   };
-  return {library, review, filtered, score, posGroups, when, state: st};
+  return {library, review, filtered, score, posGroups, when, showRo, state: st};
 })();

@@ -562,3 +562,11 @@ ruby rt { font-size: .55em; color: var(--muted); font-weight: 400; letter-spacin
 .vfbox summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent-ink); }
 .vfbox summary::before { content: "\25B8"; } .vfbox[open] summary::before { content: "\25BE"; }
 .view .rate, #vRun .rate { margin-top: 12px; }
+.vstage { margin-top: 10px; } .vstage summary .progress { margin: 8px 0 0; }
+.vstage .lvl-row { align-items: center; } .vstage .lvl-row > span:first-child { flex: 1; min-width: 0; }
+.flash-wrap { max-width: 640px; margin: 0 auto; } .flash-wrap .flash { margin-top: 12px; } .flash-wrap > .wnav, .flash-wrap > .row { margin-top: 12px; }
+.flash .ex-row { text-align: left; margin-top: 10px; }
+.chart-wrap .chart { width: 100%; height: auto; }
+.vfilters.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (max-width: 480px) { .vfilters.two { grid-template-columns: 1fr; } }
+.chart-wrap .chart { min-width: 0; }
+@media (max-width: 560px) { .tabs.vtabs { flex-wrap: wrap; overflow: visible; } .tabs.vtabs a { flex: 1 0 30%; text-align: center; padding: 8px 6px; } }

@@ -49,6 +49,7 @@ JP.S = (() => {
     favs: [],      /* mã mục yêu thích */
     favLog: {},    /* mã mục → {on, t}: lần bấm yêu thích gần nhất, để việc bỏ yêu thích không bị hồi lại khi gộp */
     noteDel: {},   /* khóa ghi chú đã xóa → thời điểm xóa */
+    prefLog: {},   /* cài đặt được đồng bộ → {v, t} */
     laterLog: {},  /* mã mục → {on, t}: danh sách "cần học lại" do người học tự đánh dấu */
     daily: {},     /* ngày → {review, learn, practice, test} (giây) */
     tests: [],     /* kết quả kiểm tra */
@@ -58,7 +59,7 @@ JP.S = (() => {
     notes: [],
     persistent: false, storageOk: true, loaded: false
   };
-  const KV = ["settings", "lessons", "favs", "daily", "tests", "placement", "favLog", "noteDel", "laterLog"];
+  const KV = ["settings", "lessons", "favs", "daily", "tests", "placement", "favLog", "noteDel", "laterLog", "prefLog"];
   const noteKey = n => n.t + "|" + (n.title || "");
 
   S.load = async function () {
@@ -77,7 +78,9 @@ JP.S = (() => {
     try { if (navigator.storage && navigator.storage.persist) S.persistent = await navigator.storage.persist(); } catch (e) {}
   };
 
-  S.setSetting = (k, v) => { S.settings[k] = v; saveKV("settings"); };
+  /* Cài đặt học từ vựng được đồng bộ: ghi thời điểm từng mục, máy nào đổi sau thì được giữ */
+  const SYNC_PREFS = ["newPerDay", "vocabRomaji", "flashFront", "rate"];
+  S.setSetting = (k, v) => { S.settings[k] = v; saveKV("settings"); if (SYNC_PREFS.includes(k)) { S.prefLog[k] = {v, t: Date.now()}; saveKV("prefLog"); } };
 
   /* ----- Bài học ----- */
   S.lesson = id => S.lessons[id] || null;
@@ -175,8 +178,8 @@ JP.S = (() => {
   function findBad(o) {
     const kv = o.kv, s = kv.settings;
     if (!isObj(s)) return "cài đặt";
-    if (["minutes", "rate"].some(k => s[k] !== undefined && !isNum(s[k]))) return "cài đặt";
-    if (["name", "romaji", "mode", "theme", "voice", "motion", "vocabRomaji"].some(k => s[k] !== undefined && !isStr(s[k]))) return "cài đặt";
+    if (["minutes", "rate", "newPerDay"].some(k => s[k] !== undefined && !isNum(s[k]))) return "cài đặt";
+    if (["name", "romaji", "mode", "theme", "voice", "motion", "vocabRomaji", "flashFront"].some(k => s[k] !== undefined && !isStr(s[k]))) return "cài đặt";
     if (!isObj(kv.lessons) || !Object.values(kv.lessons).every(v => isObj(v) && (v.status === "started" || v.status === "done") && ["best", "last", "attempts", "startedAt", "doneAt"].every(k => optNum(v[k])))) return "tiến độ bài học";
     if (!Array.isArray(kv.favs) || !kv.favs.every(isStr)) return "mục yêu thích";
     if (!isObj(kv.daily) || !Object.entries(kv.daily).every(([d, v]) => isDay(d) && isObj(v) && Object.values(v).every(isNum))) return "thời gian học";
@@ -188,6 +191,7 @@ JP.S = (() => {
     if (!o.notes.every(n => isObj(n) && isNum(n.t) && isStr(n.title) && isStr(n.body))) return "ghi chú";
     if (kv.favLog !== undefined && !(isObj(kv.favLog) && Object.values(kv.favLog).every(v => isObj(v) && isNum(v.t) && typeof v.on === "boolean"))) return "lịch sử yêu thích";
     if (kv.noteDel !== undefined && !(isObj(kv.noteDel) && Object.values(kv.noteDel).every(isNum))) return "ghi chú đã xóa";
+    if (kv.prefLog !== undefined && !(isObj(kv.prefLog) && Object.values(kv.prefLog).every(v => isObj(v) && isNum(v.t) && (isStr(v.v) || isNum(v.v))))) return "cài đặt đồng bộ";
     if (kv.laterLog !== undefined && !(isObj(kv.laterLog) && Object.values(kv.laterLog).every(v => isObj(v) && isNum(v.t) && typeof v.on === "boolean"))) return "danh sách học lại";
     return "";
   }
@@ -198,7 +202,7 @@ JP.S = (() => {
     const strip = a => a.map(x => { const y = Object.assign({}, x); delete y.id; return y; });
     const newEvents = [], newNotes = [];
     if (mode === "replace") {
-      for (const k of KV) S[k] = o.kv[k] !== undefined ? o.kv[k] : (k === "favLog" || k === "noteDel" || k === "laterLog") ? {} : S[k];
+      for (const k of KV) S[k] = o.kv[k] !== undefined ? o.kv[k] : (k === "favLog" || k === "noteDel" || k === "laterLog" || k === "prefLog") ? {} : S[k];
       S.settings = Object.assign({name: "", minutes: 30, romaji: "auto", mode: "path", theme: "system", rate: 0.9, voice: "", motion: "on"}, o.kv.settings || {});
       S.srs = {}; o.srs.forEach(c => { if (c && c.id) S.srs[c.id] = c; });
       S.events = strip(o.events); S.notes = strip(o.notes);
@@ -214,6 +218,7 @@ JP.S = (() => {
       S.favs = u.uniq(S.favs.concat(o.kv.favs || [], Object.keys(S.favLog).filter(id => S.favLog[id].on))).filter(id => !S.favLog[id] || S.favLog[id].on);
       Object.entries(o.kv.noteDel || {}).forEach(([k, t]) => { S.noteDel[k] = Math.max(S.noteDel[k] || 0, t); });
       Object.entries(o.kv.laterLog || {}).forEach(([id, v]) => { if (!S.laterLog[id] || v.t > S.laterLog[id].t) S.laterLog[id] = v; });
+      Object.entries(o.kv.prefLog || {}).forEach(([k, v]) => { if (SYNC_PREFS.includes(k) && (!S.prefLog[k] || v.t > S.prefLog[k].t)) { S.prefLog[k] = v; S.settings[k] = v.v; } });
       Object.entries(o.kv.daily || {}).forEach(([d, v]) => {
         const cur = S.daily[d]; if (!cur) S.daily[d] = v;
         else ["review", "learn", "practice", "test"].forEach(k => { cur[k] = Math.max(cur[k] || 0, v[k] || 0); });
@@ -311,6 +316,8 @@ JP.srs = (() => {
     if (q === 0) pull(id); else { const c = card(id); save(Object.assign({}, c, {right: c.right + 1})); }
     return {official: false, card: card(id)};
   }
+  /* Hoàn thành học một từ mới (xem rồi tự nhớ được): vào lịch, ôn ngày mai. Từ đã có thẻ thì không đổi gì. */
+  function learn(id) { if (card(id)) return; const now = Date.now(); save(Object.assign(fresh(id), {iv: 1, right: 1, due: nextDay(now, 1), last: now})); }
   /* Câu trả lời trong bài tập, trò chơi. learning: đang làm bài của một bài học */
   function fromAnswer(id, ok, weak, learning) {
     const c = card(id), now = Date.now();
@@ -340,7 +347,7 @@ JP.srs = (() => {
   const weak = (n = 20) => Object.values(S.srs).filter(c => JP.C.item(c.id) && c.wrong >= 2 && c.wrong / Math.max(1, c.wrong + c.right) >= 0.3)
     .sort((a, b) => b.wrong / (b.wrong + b.right) - a.wrong / (a.wrong + a.right)).slice(0, n).map(c => c.id);
   const GRADE = ["Quên", "Khó", "Nhớ", "Dễ"];
-  return {card, cards, introduce, grade, rate, isOfficial, nextIv, fromAnswer, due, level, LEVEL_LABEL, GRADE, weak};
+  return {card, cards, introduce, grade, learn, rate,isOfficial, nextIv, fromAnswer, due, level, LEVEL_LABEL, GRADE, weak};
 })();
 
 /* ---------- Đếm thời gian học thực tế ---------- */

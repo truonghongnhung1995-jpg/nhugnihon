@@ -192,7 +192,7 @@ JP.views = JP.views || {};
   JP.views.lessonText = lessonText;
 
   /* ================= ÔN TẬP (lặp lại ngắt quãng + tự nhớ lại) ================= */
-  JP.views.review = (root, ids, title) => {
+  JP.views.review = (root, ids, title, opts = {}) => {
     const queue = (ids || JP.srs.due()).slice();
     if (!queue.length) {
       JP.timer.set(null);
@@ -204,6 +204,10 @@ JP.views = JP.views || {};
     JP.timer.set("review");
     let i = 0, revealed = false, n = 0, again = 0;
     const total = queue.length;
+    /* Lượt ôn toàn từ vựng thì quay về mục Từ vựng */
+    const backTo = opts.back || (queue.every(id => C.vocab[id]) ? "#vocab/review" : "#home");
+    const backName = backTo.startsWith("#vocab") ? "Về Từ vựng" : "Về trang chủ";
+    const goBack = e => { e.preventDefault(); if (location.hash === backTo) window.dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = backTo; };
     draw();
     function draw() {
       const id = queue[i]; if (!id) return done();
@@ -212,35 +216,39 @@ JP.views = JP.views || {};
       /* Từ có Kanji: mặt trước là chữ Kanji (tập đọc), từ thuần kana: mặt trước là kana */
       const front = isW ? (it.script === "kanji" ? it.jp : it.reading) : isG ? u.plain(it.title) : it.ch;
       const ask = isW ? (it.script === "kanji" ? "Từ này đọc thế nào? Nghĩa là gì?" : "Từ này nghĩa là gì?") : isK ? "Chữ này nghĩa là gì? Đọc thế nào?" : isG ? "Mẫu câu này nghĩa là gì? Cho một ví dụ." : "Chữ này đọc là gì?";
-      const back = isW ? `<div class="flash-ans">${u.esc(it.vi)}</div>${it.script === "kanji" ? `<div class="jp">${u.esc(it.reading)}</div>` : ""}<div class="muted">${u.esc(it.ro)}</div><div class="ex-mini"><span class="jp">${it.ex.html}</span> <span class="muted">${u.esc(it.ex.vi)}</span></div>`
+      const ro = isW && JP.vocab.showRo(), audio = isW && opts.audio && !revealed && JP.speech.canSay(C.say(it));
+      const back = isW ? `<div class="flash-ans">${u.esc(it.vi)}</div>${it.script === "kanji" || opts.audio ? `<div class="jp">${u.esc(it.reading)}</div>` : ""}${ro ? `<div class="muted">${u.esc(it.ro)}</div>` : ""}<div class="ex-mini"><span class="jp">${it.ex.html}</span> <span class="muted">${u.esc(it.ex.vi)}</span></div>`
         : isK ? `<div class="flash-ans">${u.esc(it.vi)}</div><div class="muted small">Âm Hán Việt (mẹo nhớ): ${u.esc(it.hv.charAt(0) + it.hv.slice(1).toLowerCase())}</div><div class="muted small jp">On: ${u.esc(it.on.join("、") || "—")} · Kun: ${u.esc(it.kun.join("、") || "—")}</div><div class="ex-mini">${it.ex.slice(0, 2).map(e => `<span class="jp">${u.esc(e.w)}（${u.esc(e.r)}）</span> <span class="muted">${u.esc(e.vi)}</span>`).join("<br>")}</div>`
         : isG ? `<div class="flash-ans">${u.esc(it.meaning)}</div>${it.ex[0] ? `<div class="ex-mini"><span class="jp">${u.ruby(it.ex[0].jp)}</span> <span class="muted">${u.esc(it.ex[0].vi)}</span></div>` : ""}`
         : `<div class="flash-ans">${u.esc(it.ro)}</div>`;
       root.innerHTML = `<header class="page-head"><h1>${u.esc(title || "Ôn tập")}</h1><span class="muted small num">${Math.min(i, total)}/${total}</span></header>
         <div class="progress"><i style="width:${i / Math.max(total, queue.length) * 100}%"></i></div>
         <div class="flash card">
-          <p class="muted small">${ask} Tự trả lời trong đầu trước.</p>
-          <div class="flash-front jp${[...front].length > 4 ? " long" : ""}" lang="ja">${u.esc(front)}</div>
-          ${isW && it.script !== "kanji" && it.jp !== it.reading ? `<div class="muted jp">${u.esc(it.jp)}</div>` : ""}
+          <p class="muted small">${audio ? "Nghe rồi tự nhớ: từ gì, nghĩa là gì?" : ask + " Tự trả lời trong đầu trước."}</p>
+          ${audio ? `<button class="speak big" data-speak="${u.esc(C.say(it))}" aria-label="Nghe lại">${JP.ICON_SPK}</button>` : `<div class="flash-front jp${[...front].length > 4 ? " long" : ""}" lang="ja">${u.esc(front)}</div>
+          ${isW && it.script !== "kanji" && it.jp !== it.reading ? `<div class="muted jp">${u.esc(it.jp)}</div>` : ""}`}
           ${revealed ? `<div class="flash-back">${ui.spk(C.say(it))}<div>${back}</div></div>
             <p class="muted small src-label">${u.esc(JP.speech.sourceLabel(C.say(it)))}</p>` : ""}
         </div>
         ${revealed ? `${JP.srs.isOfficial(id) ? "" : `<p class="net-note center">Từ này chưa đến hạn (ôn ngày ${new Date(c.due).toLocaleDateString("vi-VN")}). Đánh giá lúc này là luyện thêm, không giãn lịch; chọn Quên thì từ quay lại hàng đợi.</p>`}
           <div class="rate">${JP.srs.GRADE.map((l, q) => `<button class="r${q}" data-q="${q}">${l}<small>${JP.srs.isOfficial(id) ? ivText(JP.srs.nextIv(c, q, id), id) : q ? "giữ lịch" : "ôn ngay"}</small></button>`).join("")}</div><p class="keys muted small">Phím 1 2 3 4</p>`
           : `<div class="row center"><button class="btn primary wide" id="show">Hiện đáp án</button></div><p class="keys muted small">Phím Space</p>`}
-        <div class="row center"><a class="btn ghost small" href="#home">Dừng ôn</a></div>`;
+        <div class="row center">${isW ? `<button class="btn ghost small" id="rvRo">${ro ? "Ẩn romaji" : "Hiện romaji"}</button>` : ""}<a class="btn ghost small" id="rvStop" href="${backTo}">Dừng ôn</a></div>`;
       if (revealed) { u.$$("[data-q]", root).forEach(b => b.onclick = () => rate(+b.dataset.q)); JP.speech.canSay(C.say(it)) && JP.speech.speak(C.say(it)); }
-      else u.$("#show", root).onclick = () => { revealed = true; draw(); };
+      else { u.$("#show", root).onclick = () => { revealed = true; draw(); }; if (audio) JP.speech.speak(C.say(it)); }
+      u.$("#rvStop", root).onclick = goBack;
+      const rb = u.$("#rvRo", root); if (rb) rb.onclick = () => { S.setSetting("vocabRomaji", ro ? "hide" : "show"); draw(); };
     }
     function rate(q) {
-      const id = queue[i], r = JP.srs.rate(id, q); n++;
-      S.log({act: "answer", item: id, ok: q > 0, skill: "review", src: "srs", q, k: r.official ? "review" : "practice", iv: r.card ? r.card.iv : 0});
+      const id = queue[i], isNew = !!C.vocab[id] && !JP.srs.card(id), r = JP.srs.rate(id, q); n++;
+      S.log({act: "answer", item: id, ok: q > 0, skill: "review", src: "srs", q, k: r.official ? "review" : "practice", iv: r.card ? r.card.iv : 0, new: isNew && q > 0});
       if (q === 0) { again++; queue.splice(Math.min(queue.length, i + 4), 0, id); }
       i++; revealed = false; draw();
     }
     function done() {
       JP.timer.set(null);
-      root.innerHTML = `<div class="card empty-state"><div class="result-pig">${JP.mascot.svg("done", {size: 140})}</div><h2>Xong lượt ôn</h2><p>${n} lượt ôn, ${again} lần quên. Các mục quên sẽ quay lại sớm hơn.</p><div class="row center"><a class="btn primary" href="#home">Về trang chủ</a><a class="btn" href="#practice">Luyện tập thêm</a></div></div>`;
+      root.innerHTML = `<div class="card empty-state"><div class="result-pig">${JP.mascot.svg("done", {size: 140})}</div><h2>Xong lượt ôn</h2><p>${n} lượt ôn, ${again} lần quên. Các mục quên sẽ quay lại sớm hơn.</p><div class="row center wrap"><a class="btn primary" id="rvBack" href="${backTo}">${backName}</a><a class="btn" href="#practice">Luyện tập thêm</a></div></div>`;
+      u.$("#rvBack", root).onclick = goBack;
     }
     root.onkeydown = null;
     document.onkeydown = e => {
