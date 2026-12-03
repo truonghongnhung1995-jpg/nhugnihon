@@ -1,7 +1,7 @@
-/* Đối chiếu 26 chữ đánh dấu "?" với trường jlpt của KANJIDIC2 (tra qua kanjiapi.dev, 2026-12-03).
-   Đây là thang JLPT CŨ (trước 2010, cấp 4 là thấp nhất), chỉ để tham khảo, không phải danh sách N5 chính thức.
-   4 = cấp 4 cũ; 3 = cấp 3 cũ; 0 = nguồn không ghi cấp. */
-JP.data.kanjiOldLevel = Object.assign({}, ...[..."曜週駅道飲買魚会社店安新古多少言田花空手足目口立"].map(c => ({[c]: 4})), {"耳": 3, "分": 0});
+/* Đối chiếu 26 chữ đánh dấu "?" với trường misc.jlptLevel của KANJIDIC2 (EDRDG, CC BY-SA 4.0;
+   bản jmdict-simplified 3.6.2+20261201004531). Đây là thang JLPT CŨ (trước 2010, cấp 4 là thấp nhất),
+   chỉ để tham khảo, không phải danh sách N5 chính thức. */
+JP.data.kanjiOldLevel = Object.assign({}, ...[..."分週駅道飲買魚会社店安新古多少言花空手足目耳口立"].map(c => ({[c]: 4})), {"曜": 3, "田": 3});
 
 /* Kanji N5 (105 chữ), sắp theo bài học của giai đoạn N5.
    Định dạng: chữ|ÂM HÁN VIỆT|nghĩa|âm On (Katakana)|âm Kun (Hiragana, phần trong ngoặc là đuôi)|ví dụ: từ=cách đọc=nghĩa; ...|bài

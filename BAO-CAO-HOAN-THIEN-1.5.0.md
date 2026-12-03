@@ -1,40 +1,66 @@
 # Báo cáo hoàn thiện – bản 1.5.0
 
-Ngày 2026-12-03. Thử trên Windows, trình duyệt Chromium trong ứng dụng Claude, giọng đọc giả lập. **Chưa đẩy lên GitHub.**
+Ngày 2026-12-03. Thử trên Windows, trình duyệt Chromium trong ứng dụng Claude. **Chưa đẩy lên GitHub.**
 
 ## Tóm tắt
 
 | Yêu cầu | Trạng thái |
 |---|---|
 | I. Ba hạn chế của trò chơi và bài luyện | Xong, đã thử |
-| II. Native Audio | **Chưa xong:** đã có khung phát, nhãn nguồn, tải offline; **chưa có tệp thu âm nào** |
-| III. Kiểm chứng dữ liệu | **Một phần:** đã đối chiếu cấp độ 26 Kanji và 2 từ; chưa rà toàn bộ cách đọc, nghĩa với từ điển |
+| II. Native Audio | **Một phần:** 283 tệp người bản xứ cho từ vựng và từ ví dụ Kanji. Chưa có Kana đơn, câu ví dụ, hội thoại |
+| III. Kiểm chứng dữ liệu | Đã đối chiếu cấp độ, cách đọc với JMdict và KANJIDIC2. Chưa được người bản ngữ rà |
 
 ## I. Trò chơi và bài luyện
 
 - **Xếp chữ, Điền từ:** từ được hỏi chỉ gồm chữ đã học; từ bổ sung (khi bài quá ít từ) cũng vậy. Mới học あいうえお: 6 từ xếp chữ (あう, いい, いう, うえ, いいえ, おおい). Khi chỉ có 0–1 từ, app báo và gợi ý học thêm (Katakana lúc mới học thường rơi vào trường hợp này).
 - **Điền từ:** phần còn lại của câu vẫn có thể có chữ chưa học. Chế độ Người mới hiện thêm romaji (che từ cần điền); Thử thách không hiện.
-- **Cách đọc thay thế (Thử thách Kanji):** 何, 四 (thêm よ), 七, 九, 十 (thêm とお), 日本, 日本人 (にっぽんじん), 今日 (こんにち), 毎年 (まいねん). Phần thêm mới đối chiếu Jisho; 十=とお lấy từ âm Kun trong dữ liệu app; 九 và 日本 giữ như bản trước (lần này Jisho từ chối do giới hạn truy cập). Chưa rà hết mọi từ ví dụ.
+- **Cách đọc thay thế (Thử thách Kanji):** 何, 四 (thêm よ), 七, 九, 十 (thêm とお), 日本, 日本人 (にっぽんじん), 今日 (こんにち), 毎年 (まいねん). Chưa rà hết mọi từ ví dụ.
 - **Bài luyện Kanji (mục Luyện tập):** đáp án chỉ là nghĩa tiếng Việt; âm Hán Việt ghi riêng trong lời giải như mẹo nhớ. Áp dụng cho câu hỏi nghĩa, chọn chữ, viết chữ và thẻ ghi nhớ.
 
 ## II. Native Audio
 
-Đã làm:
-- Sau mỗi lần phát có thẻ nhỏ ghi rõ **"Giọng máy (không phải người bản xứ)"** hoặc **"Người bản xứ thu âm · nguồn (giấy phép)"**, kèm nút **Nghe lại**.
-- Tệp thu âm lỗi thì chuyển sang giọng máy và nói rõ.
-- Hồ sơ → Âm thanh: danh sách nguồn, giấy phép; nút tải để nghe offline và xóa. Bộ nhớ âm thanh giữ qua các lần cập nhật app.
-- Chạy kiểm tra dữ liệu báo lỗi nếu tệp thu âm thiếu nguồn hoặc giấy phép.
+**Nguồn:** Kanji alive (github.com/kanjialive/kanji-data-media), giấy phép CC BY 4.0, người Nhật bản ngữ đọc. Tệp được đổi tên, âm thanh giữ nguyên. Ghi nguồn tại Hồ sơ → Âm thanh và Giới thiệu.
 
-Chưa làm: **chưa tải tệp nào**, nên hiện toàn bộ âm thanh vẫn là giọng máy.
+**Độ phủ** (chỉ lấy khi trùng cả chữ viết lẫn cách đọc):
 
-Nguồn tìm được: **Kanji alive** (github.com/kanjialive/kanji-data-media), CC BY 4.0, người bản ngữ đọc từ ghép. Tải: `audio-mp3.zip` 130 417 315 byte (khoảng 124 MB) và `ka_data.csv` 765 727 byte. Chỉ chép vào app những từ khớp; **chưa biết khớp bao nhiêu từ**, cần tải mới đếm được. Nguồn này không có âm Kana đơn, câu ví dụ hay hội thoại; chưa tìm được gói phù hợp cho các phần đó (Tatoeba và Wikimedia Commons cấp phép theo từng tệp, cần xét riêng).
+| Nội dung | Có giọng người bản xứ |
+|---|---|
+| Từ vựng | 229 / 414 (riêng N5: 168 / 241) |
+| Từ ví dụ của Kanji | 200 / 259 |
+| Kana đơn | 0 |
+| Câu ví dụ, hội thoại | 0 |
+
+Phần còn lại vẫn là **giọng máy** và được ghi rõ. 283 tệp, khoảng 3 MB. Cách đọc chỉ có 1 âm hoặc dễ lẫn giữa nhiều cách viết thì không gán.
+
+**Chức năng:** sau mỗi lần phát có thẻ ghi "Người bản xứ thu âm · Kanji alive (CC BY 4.0)" hoặc "Giọng máy (không phải người bản xứ)", kèm nút Nghe lại; nút tải toàn bộ âm thanh để nghe offline và nút xóa; bộ nhớ âm thanh giữ qua các lần cập nhật.
+
+**Cách kiểm việc ghép tệp với từ:** cả 1 235 chữ trong bảng của nguồn đều có số tệp bằng số từ ví dụ; trên 10 132 tệp, dung lượng tệp tương quan với độ dài cách đọc 0,85 khi ghép đúng thứ tự, gần 0 khi xáo trộn. **Mình không nghe được âm thanh**, nên bạn hãy nghe thử vài từ để xác nhận.
+
+**Công cụ nhập lại:** `tools/import-audio.ps1`.
+
+Khi máy chưa có giọng Nhật, từ có tệp thu âm vẫn phát được, nhưng các trò nghe vẫn yêu cầu cài giọng đọc.
 
 ## III. Kiểm chứng dữ liệu
 
-- **26 Kanji:** đối chiếu trường cấp độ của KANJIDIC2 (tra qua kanjiapi.dev bằng công cụ đọc web). Đây là thang **JLPT cũ trước 2010**, không phải N5 hiện nay. 24 chữ thuộc cấp 4 cũ; 耳 cấp 3 cũ; 分 không ghi cấp. **Cả 26 vẫn giữ dấu "cần kiểm chứng"**, trang chi tiết có thêm dòng tham khảo.
-- **りんご, ゼロ:** Jisho không gắn cấp độ. Đổi từ "N5?" thành "Chưa xác định cấp độ".
-- **Kana khớp romaji:** so 941 cặp (từ, câu ví dụ, mẫu ngữ pháp, bài học). 29 chỗ lệch: 28 do bộ đổi romaji dùng để kiểm không xử lý âm ngoại lai (ファ, ディ, シェ…), 1 do câu ở bài L0-02 có chữ Kanji không kèm furigana. Phép so này chỉ phát hiện kana và romaji mâu thuẫn, **không chứng minh từ, nghĩa là đúng**.
-- **Chưa làm:** rà cách đọc và nghĩa toàn bộ N5 với JMdict, KANJIDIC2 (`jmdict-eng-common` 1 457 555 byte, `kanjidic2-en` khoảng 1,25 MB, giấy phép CC BY-SA 4.0, chỉ dùng để đối chiếu). Hội thoại và ví dụ chưa được người bản ngữ rà.
+Nguồn: JMdict (bản từ thông dụng) và KANJIDIC2 của EDRDG, CC BY-SA 4.0, qua jmdict-simplified 3.6.2+20261201004531. Chỉ dùng để đối chiếu; app chỉ giữ cấp độ cũ của 26 chữ.
+
+| Việc | Kết quả |
+|---|---|
+| Âm On, Kun của 105 Kanji | Tất cả đều có trong KANJIDIC2 (app không liệt kê hết mọi âm) |
+| Cách đọc từ vựng | 404 mục khớp, 10 mục không có trong bản từ thông dụng |
+| Cách đọc từ ví dụ Kanji | 105 mục khớp, 13 mục không khớp trực tiếp |
+| Nghĩa | Mình đọc so nghĩa tiếng Việt với nghĩa tiếng Anh của các mục khớp, không thấy chỗ sai rõ ràng |
+| Kana khớp romaji | 941 cặp; chỗ lệch do bộ đổi romaji dùng để kiểm, và một câu L0-02 thiếu furigana |
+
+(Số mục trùng nhau giữa từ vựng và ví dụ Kanji chỉ đếm một lần.)
+
+**Chưa đối chiếu được** (không có trong bản từ thông dụng, chưa phải là sai): ぬいぐるみ, 伯母さん・叔母さん, ウォーキング, ベトナム, ベトナム人, 勉強する, 歩いて, 結婚する, 心配する, 後で; 山本, 田中, 山田 (họ người); 六百, 八百, 百円, 一万円, 三時半, 何曜日, 何語, 一つ目. Riêng 五分 từ điển ghi ごぶ (một nửa, 5%); cách đọc ごふん trong app là "năm phút" (số đếm phút).
+
+**Cấp độ 26 Kanji** (thang JLPT cũ trước 2010, không phải N5 hiện nay): 24 chữ thuộc cấp 4; **曜 và 田 thuộc cấp 3**. Cả 26 vẫn giữ dấu "cần kiểm chứng", trang chi tiết có dòng tham khảo. 79 chữ không đánh dấu đều thuộc cấp 4 cũ.
+
+> Đính chính: báo cáo trước ghi 耳 cấp 3 và 分 không có cấp (tra qua kanjiapi.dev bằng công cụ đọc web). Tệp KANJIDIC2 gốc cho cả hai là cấp 4. Số liệu trên đây lấy từ tệp gốc.
+
+**りんご, ゼロ:** từ điển có mục từ, không cho căn cứ cấp N5. Giữ "Chưa xác định cấp độ".
 
 ## Kiểm thử
 
@@ -43,12 +69,13 @@ Nguồn tìm được: **Kanji alive** (github.com/kanjialive/kanji-data-media),
 | Kiểm tra dữ liệu | 0 lỗi, 14 cảnh báo cấp độ |
 | Sinh 1 260 câu hỏi nghĩa / chọn chữ Kanji | Không trùng phương án, không còn dạng "HÁN VIỆT – nghĩa" |
 | Sinh bài luyện cho mọi bài học; mở 26 trang | Không lỗi |
-| Xếp chữ, Điền từ với người mới và người học xong Hiragana | Đúng phạm vi; romaji hỗ trợ hiện đúng chỗ |
-| Nhãn giọng máy / người bản xứ, nghe lại, đóng, tệp hỏng | Đạt, **bằng giọng giả lập và tệp im lặng tạo thử** |
-| Tải và xóa âm thanh offline | Đạt với tệp thử |
-| Trả từng đoạn (Range) cho Safari | Hàm trả đúng 206/416, **chạy thử trong trang, chưa chạy trong service worker thật** |
-| Màn hình 375 px | Không tràn ngang; đã chuyển thẻ âm thanh lên đầu vì che nút "Câu tiếp" |
+| Xếp chữ, Điền từ | Đúng phạm vi chữ đã học |
+| 283 tệp âm thanh | Tệp nào cũng giải mã được (0,5–1,4 giây) |
+| Phát, nghe lại, nhãn nguồn | Đạt với tệp thật; nhãn giọng máy thử bằng giọng giả lập |
+| Tải offline | Lưu đủ 283/283 |
+| Trả từng đoạn (Range) cho Safari | Đúng 206/416 khi chạy thử hàm trong trang, **chưa chạy trong service worker thật** |
+| Màn hình 375 px | Không tràn ngang |
 
 ## Chưa kiểm được
 
-Android, iPhone/Safari; giọng đọc, micro và tệp thu âm thật; mất mạng thật; nâng cấp từ 1.4.2 trên máy đang có dữ liệu.
+Nghe bằng tai; Android, iPhone/Safari; giọng máy và micro thật; mất mạng thật; nâng cấp từ 1.4.2 trên máy đang có dữ liệu.

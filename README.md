@@ -12,7 +12,7 @@ App học tiếng Nhật miễn phí cho người Việt, từ con số 0 đến
 - **10 trò chơi** (Luyện tập → Trò chơi), trang thống kê và gợi ý hằng ngày.
 - **Ôn tập ngắt quãng**, luyện tập, kiểm tra, gia sư AI qua prompt, sao lưu và khôi phục.
 
-Chưa có: N4–N1, tệp thu âm người bản ngữ, chấm điểm phát âm, hình cho thẻ ghi nhớ.
+Chưa có: N4–N1, thu âm người bản ngữ cho Kana đơn, câu và hội thoại, chấm điểm phát âm, hình cho thẻ ghi nhớ.
 
 ## 2. Mở app
 
@@ -33,7 +33,7 @@ powershell -ExecutionPolicy Bypass -File tools\serve.ps1 -Port 8765
 
 ## 4. Giọng đọc
 
-1. Tệp thu âm người bản ngữ, khai báo nguồn và giấy phép trong `data/audio-index.js`, tệp đặt trong `audio/` (**hiện chưa có tệp nào**).
+1. Tệp thu âm người bản ngữ, khai báo nguồn và giấy phép trong `data/audio-index.js`, tệp đặt trong `audio/`. Hiện có 283 tệp từ **Kanji alive** (CC BY 4.0) cho 229/414 từ vựng và 200/259 từ ví dụ Kanji; nhập lại bằng `tools/import-audio.ps1`.
 2. Giọng tiếng Nhật của thiết bị. Nếu máy chưa có giọng Nhật, xem Hồ sơ → Âm thanh để cài.
 
 Sau mỗi lần phát, app ghi rõ đó là giọng máy hay người bản xứ, kèm nút nghe lại. Khi đã có tệp thu âm, Hồ sơ → Âm thanh cho tải về để nghe offline.
@@ -65,6 +65,8 @@ tools/  serve.ps1, build-strokes.ps1
 ## 8. Nguồn và giấy phép
 
 - Thứ tự nét: **KanjiVG** (kanjivg.tagaini.net), © Ulrich Apel, **CC BY-SA 3.0**.
+- Âm thanh người bản xứ: "This work by Kanji alive is licensed under a Creative Commons Attribution 4.0 International License." (github.com/kanjialive/kanji-data-media). Tệp được đổi tên.
+- Đối chiếu cách đọc, cấp độ cũ: **JMdict, KANJIDIC2** © EDRDG (edrdg.org), **CC BY-SA 4.0**.
 - Bài học, ví dụ, hội thoại: soạn riêng cho app, **chưa được người bản ngữ rà soát**.
 - JLPT không công bố danh sách chính thức; cấp độ chỉ để tham khảo.
 - Điểm trong app là điểm luyện tập, không phải điểm thi JLPT.

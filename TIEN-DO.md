@@ -17,8 +17,8 @@ Android; iPhone/Safari ở bản mới nhất; âm thanh, ghi âm, nhận diện
 ## Cần bổ sung (chưa làm)
 - Mở rộng N5 từ 414 từ lên khoảng 800 (kế hoạch ở cuối `BAO-CAO-KIEM-TRA.md`).
 - Thêm bài đọc, bài nghe N5. Rà tiếng Nhật bởi người rành.
-- Tải tệp thu âm Kanji alive (CC BY 4.0; cần người dùng đồng ý tải khoảng 124 MB), viết công cụ nhập vào `audio/` và `data/audio-index.js`. Chưa có nguồn cho Kana đơn, câu, hội thoại.
-- Rà cách đọc, nghĩa N5 với JMdict và KANJIDIC2 (cần đồng ý tải).
+- Âm thanh người bản xứ cho Kana đơn, câu, hội thoại (Kanji alive chỉ có từ ghép).
+- Người bản ngữ rà ví dụ, hội thoại; kiểm 23 mục không có trong JMdict bản thông dụng (xem báo cáo 1.5.0).
 - N4–N1.
 
 ## Phát hành
