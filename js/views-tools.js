@@ -83,7 +83,9 @@
     const draw = () => {
       const q = kq.trim().toLowerCase();
       const match = k => !q || k.ch === q || k.hv.toLowerCase().includes(q) || k.vi.toLowerCase().includes(q) || k.on.concat(k.kun).some(r => u.toHira(r).includes(u.toHira(q)));
-      const groups = n5Lessons().map(L => [L, C.lessonKanji(L).filter(match)]).filter(([, ks]) => ks.length);
+      /* Khi chưa có bài học N5, chia chữ thành các nhóm theo thứ tự bài dự kiến */
+      const Ls = n5Lessons().length ? n5Lessons() : u.uniq(C.kanjiList.map(k => k.lesson)).map((id, i) => ({id, title: "Nhóm " + (i + 1)}));
+      const groups = Ls.map(L => [L, C.lessonKanji(L).filter(match)]).filter(([, ks]) => ks.length);
       u.$("#kList", root).innerHTML = groups.length ? groups.map(([L, ks]) => `<h2 class="sub-h">${u.esc(L.title)}</h2><div class="kanji-grid">${ks.map(k => ui.kanjiCell(k).replace("</small>", k.verify ? "*</small>" : "</small>")).join("")}</div>`).join("")
         : `<div class="empty">Không tìm thấy chữ phù hợp.</div>`;
     };
@@ -118,6 +120,8 @@
     ["quick", "Kiểm tra nhanh 10 câu", "Tổng hợp, ghi vào kết quả kiểm tra.", ""],
     ["placement", "Kiểm tra đầu vào", "20 câu, gợi ý nên bắt đầu từ đâu.", ""]
   ];
+  /* Chỉ hiện mục luyện N5 khi đã có dữ liệu tương ứng */
+  const hasN5 = k => k === "grammar" ? C.grammarList.length > 0 : k === "n5words" ? n5Lessons().some(L => C.lessonWords(L).length) : C.kanjiList.length > 0;
   let scope = "all";
   JP.views.practice = (root, sub) => {
     if (sub) return runPractice(root, sub);
@@ -126,8 +130,8 @@
     root.innerHTML = `<header class="page-head"><h1>Luyện tập</h1>
       <div class="seg" role="group" aria-label="Phạm vi"><button data-sc="hira" aria-pressed="${scope === "hira"}">Hiragana</button><button data-sc="kata" aria-pressed="${scope === "kata"}">Katakana</button><button data-sc="all" aria-pressed="${scope === "all"}">Cả hai</button></div></header>
       <p class="muted">Bài tập ưu tiên nội dung bạn đã học. Nếu chưa học đủ, app dùng toàn bộ nội dung có sẵn.</p>
-      <div class="game-list"><a class="card game-card" href="#games"><span class="sc-g jp" aria-hidden="true">遊</span><span><b>Trò chơi</b><span class="muted small">Mưa chữ, Xếp chữ thành từ. Ưu tiên mục sắp quên và mục hay sai.</span></span></a></div>
-      ${[["Bảng chữ và từ cơ bản (theo phạm vi chọn ở trên)", P.filter(p => !p[4] && !["weak", "quick", "placement"].includes(p[0]))], ["JLPT N5", P.filter(p => p[4] === "N5")], ["Tổng hợp", P.filter(p => ["weak", "quick", "placement"].includes(p[0]))]].map(([h, list]) => `<h2 class="sub-h">${h}</h2>
+      <div class="game-list"><a class="card game-card" href="#games"><span class="sc-g jp" aria-hidden="true">遊</span><span><b>Trò chơi</b><span class="muted small">Mưa chữ, Nghe nhanh, Điền từ, Thử thách Kanji, hội thoại và nhiều trò khác. Có trang thống kê.</span></span></a></div>
+      ${[["Bảng chữ và từ cơ bản (theo phạm vi chọn ở trên)", P.filter(p => !p[4] && !["weak", "quick", "placement"].includes(p[0]))], ["JLPT N5", P.filter(p => p[4] === "N5" && hasN5(p[0]))], ["Tổng hợp", P.filter(p => ["weak", "quick", "placement"].includes(p[0]))]].map(([h, list]) => `<h2 class="sub-h">${h}</h2>
       <div class="practice-grid">${list.map(([k, t, d, need]) => {
         const off = need === "voice" && !voice.ok ? voice.reason : "";
         const tag = need === "voice-net" ? `<span class="badge">Nghe mẫu cần giọng đọc</span> <span class="badge net">Nhận diện cần Internet</span>` : need === "voice" ? `<span class="badge">Cần giọng đọc</span>` : `<span class="badge off-ok">Dùng offline</span>`;

@@ -1,60 +1,117 @@
-/* Trò chơi: màn chọn, khung một lượt chơi, Mưa chữ (tự gõ đáp án), Xếp chữ thành từ. */
+/* Trò chơi: màn chọn, khung một lượt chơi, Mưa chữ, Xếp chữ thành từ, Nghe nhanh, Điền từ vào câu.
+   Lật thẻ và Nghe–nhắc lại có màn riêng trong games-extra.js. */
 (() => {
   const u = JP.u, C = JP.C, S = JP.S, G = JP.GC;
   const GAMES = {
     rain: {name: "Mưa chữ", glyph: "雨", desc: "Chữ rơi xuống, bạn tự gõ cách đọc hoặc nghĩa. Không có sẵn đáp án.",
       howto: "Ví dụ: thấy chữ か thì gõ ka. Thấy nghĩa “mưa” thì gõ ame, app tự đổi thành あめ."},
     build: {name: "Xếp chữ thành từ", glyph: "積", desc: "Xem nghĩa hoặc nghe, rồi xếp các ô kana thành từ đúng.",
-      howto: "Ví dụ: nghĩa “mưa” thì bấm あ rồi め. Bí thì bấm Gợi ý để được chỉ ô tiếp theo."}
+      howto: "Ví dụ: nghĩa “mưa” thì bấm あ rồi め. Bí thì bấm Gợi ý để được chỉ ô tiếp theo."},
+    listen: {name: "Nghe nhanh", glyph: "聞", desc: "Nghe rồi chọn hoặc gõ đáp án. Luyện âm dài, âm ngắt, âm đục.", voice: true, answerStyle: true,
+      scopes: [["hira", "Hiragana"], ["kata", "Katakana"], ["pairs", "Âm dễ nhầm"], ["weak", "Mục hay sai"]],
+      howto: "Ví dụ ở phạm vi Âm dễ nhầm: nghe rồi phân biệt きて và きって. Người mới nghe chậm; Thử thách đọc nhanh dần."},
+    fill: {name: "Điền từ vào câu", glyph: "文", desc: "Câu tiếng Nhật thiếu một từ, bạn tự nhớ và gõ vào.", stage: 3,
+      scopes: [["hira", "Câu Hiragana"], ["kata", "Câu có từ Katakana"], ["weak", "Mục hay sai"]],
+      howto: "Ví dụ: ＿＿＿が ふって います (trời đang mưa) thì gõ ame."}
   };
   const SCOPES = [["hira", "Hiragana"], ["kata", "Katakana"], ["weak", "Mục hay sai"]];
   const LENS = [[3, "Nhanh · 3 phút"], [5, "Chuẩn · 5 phút"], [10, "Sâu · 10 phút"], [0, "Tự do"]];
   const COUNT = {3: 10, 5: 18, 10: 35, 0: Infinity}; /* chế độ người mới: tính theo số câu, không bấm giờ */
-  const pref = {scope: "hira", len: 3, mode: "new"};
+  const pref = {scope: "hira", len: 3, mode: "new", answer: "choose", unit: "word"};
   let live = null; /* lượt đang chơi */
 
-  function stop() { if (live) { clearTimeout(live.fallT); clearInterval(live.clockT); live = null; } }
-  JP.games = {stop, GAMES};
+  function stop() { if (live) { clearTimeout(live.fallT); clearInterval(live.clockT); if (live.cleanup) live.cleanup(); live = null; } }
+  JP.games = {stop, GAMES, COUNT, setLive: x => { stop(); live = x; return x; }, isLive: x => live === x};
+
+  /* Giai đoạn 3 (câu và nói) mở sau kiểm tra Hiragana; giai đoạn 4 (Kanji, hội thoại) mở sau kiểm tra cuối bảng chữ */
+  const STAGES = {3: ["L1-15", "từ vựng và câu"], 4: ["L1-26", "Kanji và hội thoại"]};
+  const gateOf = id => {
+    const st = STAGES[GAMES[id].stage];
+    if (!st || S.settings.mode === "free" || S.isDone(st[0])) return null;
+    const L = C.lessons[st[0]];
+    return {lesson: st[0], text: `Trò này thuộc giai đoạn ${st[1]}. Nó mở sau khi bạn hoàn thành “${L ? L.title : st[0]}”, hoặc khi chuyển sang chế độ Học tự do.`};
+  };
+  JP.games.gateOf = gateOf;
+
+  /* ----- Nội dung riêng của từng trò ----- */
+  function pairItems() {
+    return (JP.data.pairs || []).map((p, i) => ({id: "pair:" + i, type: "pair", kind: p[0], members: p.slice(1).map(s => {
+      const [reading, ro, vi] = s.split("|"); const w = C.vocabList.find(x => x.reading === reading);
+      return {id: w ? w.id : "pair:" + reading, ref: w ? w.id : null, type: "word", reading, jp: reading, ro, vi};
+    })}));
+  }
+  const TAIL = /^(が|は|を|に|で|の|と|も|へ|や|か|よ|ね|です|でした|だ|から|まで|。|、|！|？)*$/;
+  /* Tìm đúng từ trong câu ví dụ (đứng đầu một cụm, sau nó chỉ là trợ từ hoặc です) rồi thay bằng chỗ trống */
+  function blank(w) {
+    const tokens = (w.ex.jp || "").split(/(\s+)/);
+    for (let i = 0; i < tokens.length; i++) for (const f of [w.jp, w.reading]) {
+      if (f && tokens[i].startsWith(f) && TAIL.test(tokens[i].slice(f.length))) { const t = tokens.slice(); t[i] = "＿＿＿" + tokens[i].slice(f.length); return t.join(""); }
+    }
+    return null;
+  }
+  function itemsOf(game, scope) {
+    if (GAMES[game].items) return GAMES[game].items(scope);
+    if (game === "build") return G.wordPool(scope);
+    if (game === "listen" && scope === "pairs") return pairItems();
+    if (game === "fill") {
+      const ok = w => w.type === "word" && blank(w);
+      const list = G.pool(scope).filter(ok);
+      if (list.length < 8 && scope !== "weak") C.vocabList.filter(w => w.set === "kana" && ok(w) && G.scriptOfWord(w) === scope && !list.includes(w)).slice(0, 8 - list.length).forEach(w => list.push(w));
+      return list;
+    }
+    return G.pool(scope);
+  }
+  JP.games.itemsOf = itemsOf; JP.games.blank = blank; JP.games.pref = pref; JP.games.pairItems = pairItems;
 
   /* ================= MÀN CHỌN ================= */
   JP.views.games = (root, id) => {
     stop(); JP.timer.set(null);
+    if (id === "stats") return JP.games.stats(root);
     if (GAMES[id]) return setup(root, id);
+    const tips = JP.games.suggest();
+    const ORDER = ["rain", "build", "listen", "fill", "order", "speak", "kanji", "dialog", "reply", "flip"];
     root.innerHTML = `<nav class="crumb"><a href="#practice">Luyện tập</a> › Trò chơi</nav>
-      <header class="page-head"><h1>Trò chơi</h1></header>
+      <header class="page-head"><h1>Trò chơi</h1><a class="btn small" href="#games/stats">Thống kê</a></header>
       <p class="muted">Trò chơi lấy trước những mục đến hạn ôn và mục bạn hay sai. Đây là phần bổ sung cho bài học và ôn tập.</p>
-      <div class="game-list">${Object.entries(GAMES).map(([k, g]) => { const b = G.best(k); return `<a class="card game-card" href="#games/${k}"><span class="sc-g jp" aria-hidden="true">${g.glyph}</span><span><b>${g.name}</b><span class="muted small">${g.desc}</span>${b.score ? `<span class="small">Kỷ lục thử thách: ${b.score} điểm · chuỗi ${b.streak}</span>` : ""}</span></a>`; }).join("")}</div>
-      <section class="card"><h2>Sắp có</h2><p class="muted small">Nghe nhanh, Lật thẻ ghi nhớ, Điền từ vào câu, Nghe và nhắc lại, Thử thách Kanji.</p></section>`;
+      <section class="card"><h2>Gợi ý hôm nay</h2>${tips.length ? tips.map(t => `<div class="lvl-row"><span><b>${GAMES[t.id].name}</b><br><span class="muted small">${u.esc(t.why)}</span></span><a class="btn small primary" href="#games/${t.id}">Chơi</a></div>`).join("") + `<p class="muted small">Không bắt buộc chơi hết. Mỗi trò chỉ cần 3–5 phút.</p>` : `<p class="muted small">Hãy bắt đầu bài Hiragana đầu tiên để mở trò chơi.</p><a class="btn small" href="#path">Đến lộ trình</a>`}</section>
+      <div class="game-list">${ORDER.map(k => { const g = GAMES[k], b = G.best(k); return `<a class="card game-card" href="#games/${k}"><span class="sc-g jp" aria-hidden="true">${g.glyph}</span><span><b>${g.name}</b><span class="muted small">${g.desc}</span>${gateOf(k) ? `<span class="badge">Chưa mở</span>` : b.score && k !== "speak" ? `<span class="small">Kỷ lục thử thách: ${b.score} điểm</span>` : ""}</span></a>`; }).join("")}</div>`;
   };
 
   function setup(root, id) {
-    const g = GAMES[id];
-    if (!G.unlocked(pref.scope) && G.unlocked("kata")) pref.scope = "kata";
-    const open = G.unlocked(pref.scope);
-    const n = open ? (id === "build" ? G.wordPool(pref.scope) : G.pool(pref.scope)).length : 0;
-    const first = G.firstLesson(pref.scope);
+    const g = GAMES[id], scopes = g.scopes || SCOPES;
+    if (!scopes.some(s => s[0] === pref.scope)) pref.scope = scopes[0][0];
+    if (pref.scope === "hira" && !G.unlocked("hira") && G.unlocked("kata")) pref.scope = "kata";
+    const gate = gateOf(id);
+    const open = g.noScript ? true : pref.scope === "pairs" ? G.unlocked("hira") || G.unlocked("kata") : G.unlocked(pref.scope);
+    const voice = JP.speech.status();
+    const n = open && !gate ? itemsOf(id, pref.scope).length : 0;
+    const first = G.firstLesson(pref.scope === "kata" ? "kata" : "hira");
     const seg = (key, list) => `<div class="row wrap" role="group">${list.map(([v, l]) => `<button class="pchip g-opt" data-k="${key}" data-v="${v}" aria-pressed="${String(pref[key]) === String(v)}">${l}</button>`).join("")}</div>`;
     root.innerHTML = `<nav class="crumb"><a href="#practice">Luyện tập</a> › <a href="#games">Trò chơi</a> › ${g.name}</nav>
       <header class="page-head"><h1>${g.name}</h1></header>
       <section class="card"><p>${g.desc}</p><p class="muted small">${g.howto}</p></section>
       <section class="card"><h2>Chế độ</h2>${seg("mode", [["new", "Người mới"], ["challenge", "Thử thách"]])}
         <p class="muted small">${pref.mode === "new" ? "Không bấm giờ, có gợi ý, sai không bị trừ điểm. Độ khó tự điều chỉnh." : "Có đồng hồ, tốc độ tăng dần, tính điểm và chuỗi đúng, không có gợi ý."}</p>
-        <h2>Phạm vi</h2>${seg("scope", SCOPES)}
+        <h2>Phạm vi</h2>${seg("scope", scopes)}
+        ${g.answerStyle ? `<h2>Cách trả lời</h2>${seg("answer", [["choose", "Chọn đáp án"], ["type", "Tự gõ"]])}` : ""}
+        ${g.unitStyle ? `<h2>Độ dài</h2>${seg("unit", [["word", "Từ đơn"], ["sentence", "Cả câu"]])}` : ""}
         <h2>Thời lượng</h2>${seg("len", LENS)}
         ${S.settings.mode === "free" ? `<div class="callout warn"><p>Bạn đang ở chế độ Học tự do: trò chơi dùng cả chữ chưa học.</p></div>` : ""}
-        ${!open ? `<div class="callout tip"><b>Chưa mở</b><p>Hãy bắt đầu bài ${pref.scope === "kata" ? "Katakana" : "Hiragana"} đầu tiên, trò chơi sẽ mở với đúng những chữ bạn đang học.</p>${first ? `<a class="btn primary small" href="#lesson/${first.id}">Đến bài ${u.esc(first.title)}</a>` : ""}</div>`
+        ${gate ? `<div class="callout tip"><b>Chưa mở</b><p>${u.esc(gate.text)}</p><a class="btn primary small" href="#lesson/${gate.lesson}">Xem bài đó</a> <a class="btn ghost small" href="#profile/settings">Đổi chế độ học</a></div>`
+          : g.voice && !voice.ok ? `<div class="callout warn"><b>Cần giọng đọc tiếng Nhật</b><p>${u.esc(voice.reason)}</p><a class="btn small" href="#profile/audio">Cách cài giọng đọc</a></div>`
+          : !open ? `<div class="callout tip"><b>Chưa mở</b><p>Hãy bắt đầu bài ${pref.scope === "kata" ? "Katakana" : "Hiragana"} đầu tiên, trò chơi sẽ mở với đúng những chữ bạn đang học.</p>${first ? `<a class="btn primary small" href="#lesson/${first.id}">Đến bài ${u.esc(first.title)}</a>` : ""}</div>`
           : n ? `<p class="small muted">${n} mục trong phạm vi này.</p><button class="btn primary" id="gStart">Bắt đầu chơi</button>`
           : `<div class="empty">${pref.scope === "weak" ? "Chưa có mục hay sai phù hợp. Hãy chơi hoặc làm bài tập thêm." : "Chưa có mục phù hợp."}</div>`}
       </section>`;
     u.$$(".g-opt", root).forEach(b => b.onclick = () => { pref[b.dataset.k] = b.dataset.k === "len" ? +b.dataset.v : b.dataset.v; setup(root, id); });
-    const go = u.$("#gStart", root); if (go) go.onclick = () => play(root, id);
+    const go = u.$("#gStart", root); if (go) go.onclick = () => g.start ? g.start(root, pref) : play(root, id);
   }
 
   /* ================= MỘT LƯỢT CHƠI ================= */
   function play(root, game) {
     stop(); JP.timer.set("practice");
     const idx = G.skillIndex();
-    const st = live = {game, idx, items: game === "build" ? G.wordPool(pref.scope) : G.pool(pref.scope), queue: [], later: [], asked: 0, score: 0, right: 0, streak: 0, bestStreak: 0,
+    const st = live = {game, idx, scope: pref.scope, answerStyle: pref.answer, items: itemsOf(game, pref.scope), queue: [], later: [], asked: 0, score: 0, right: 0, streak: 0, bestStreak: 0,
       level: 1, run: 0, miss: 0, wrong: new Map(), mode: pref.mode, len: pref.len, end: pref.mode === "challenge" && pref.len ? Date.now() + pref.len * 60000 : 0, q: null, done: false, last: ""};
     root.innerHTML = `<div class="quiz game"><div class="q-head"><span class="pill" id="gCount"></span><span class="muted small" id="gClock"></span><span class="muted small num" id="gScore"></span></div>
       <div class="q-card" id="gCard"></div>
@@ -95,7 +152,35 @@
     }
     if (!item) return result();
     st.last = item.id;
-    ask(st.game === "build" ? buildQ(item) : rainQ(item));
+    ask(GAMES[st.game].make ? GAMES[st.game].make(item, st) : ({rain: rainQ, build: buildQ, listen: listenQ, fill: fillQ})[st.game](item));
+  }
+  function listenQ(it) {
+    const st = live, choose = st.answerStyle === "choose";
+    let target, others, note = "";
+    if (it.type === "pair") {
+      target = u.sample(it.members, 1)[0]; others = it.members.filter(m => m !== target);
+      note = (JP.data.pairKinds[it.kind] || "") + ": " + it.members.map(m => `${m.reading} = ${m.vi}`).join(" · ");
+    } else {
+      target = it;
+      if (it.type === "word") others = u.sample(C.vocabList.filter(w => w.id !== it.id && G.scriptOfWord(w) === G.scriptOfWord(it) && Math.abs(w.reading.length - it.reading.length) <= 1 && w.reading !== it.reading), 3);
+      else {
+        const conf = C.confusables.find(g => g.chars.includes(it.ch));
+        const near = C.kanaList.filter(k => k.script === it.script && k.ro !== it.ro && (k.row === it.row || (conf && conf.chars.includes(k.ch))));
+        others = u.sample(near, 3);
+        if (others.length < 3) others = others.concat(u.sample(C.kanaList.filter(k => k.script === it.script && k.group === "seion" && k.ro !== it.ro && !others.includes(k)), 3 - others.length));
+      }
+    }
+    const text = x => x.type === "word" ? x.reading : x.ch;
+    const full = target.type === "word" ? `${target.reading} (${target.ro}) – ${target.vi}` : `${target.ch} = ${target.ro}`;
+    const q = {item: target, recordId: it.type === "pair" ? target.ref : target.id, key: it.id, skill: "listen", say: text(target), answer: full, note,
+      hint: target.type === "word" ? `Nghĩa là “${target.vi}”` : `Bắt đầu bằng “${target.ro[0]}”`};
+    if (choose) return Object.assign(q, {type: "choice", ask: "Nghe rồi chọn đúng", opts: u.shuffle([target, ...others]).map(text), right: text(target)});
+    return Object.assign(q, {type: target.type === "word" ? "ja" : "ro", ask: target.type === "word" ? "Nghe rồi gõ lại (romaji hoặc kana)" : "Nghe rồi gõ romaji"});
+  }
+  function fillQ(w) {
+    const st = live;
+    return {item: w, skill: "use", type: "ja", ask: "Điền từ còn thiếu (romaji hoặc kana)", sentence: blank(w), vi: st.mode === "new" ? w.ex.vi : "", say: w.ex.say || w.ex.jp, quiet: true,
+      answer: `${w.ex.jp} – ${w.ex.vi.replace(/\.$/, "")}. Từ cần điền: ${w.reading} (${w.ro}), ${w.pos.toLowerCase()}, “${w.vi}”`, note: w.use || "", hint: `Từ này nghĩa là “${w.vi}”, bắt đầu bằng “${w.reading[0]}”`};
   }
 
   /* ----- Tạo câu ----- */
@@ -133,21 +218,32 @@
     st.q = q; st.asked++; st.done = false; st.hinted = false;
     const r = st.root, card = u.$("#gCard", r), listen = q.skill === "listen", challenge = st.mode === "challenge";
     u.$("#gNext", r).hidden = true;
-    const prompt = listen ? `<button class="speak big" id="gSay" aria-label="Nghe lại">${JP.ICON_SPK}</button>` : q.vi && !q.show ? `<span class="q-vi">${u.esc(q.vi)}</span>` : `<span class="q-big jp" lang="ja">${u.esc(q.show)}</span>`;
-    const secs = Math.max(5, 14 - st.level * 2 - Math.floor(st.streak / 3)) + (q.type === "ro" ? 0 : 5);
-    const falling = challenge && st.game === "rain";
+    const rate = () => st.mode === "new" ? 0.75 : Math.min(1.25, 0.9 + (st.level - 1) * 0.1 + Math.floor(st.streak / 5) * 0.05);
+    const prompt = listen ? `<button class="speak big" id="gSay" aria-label="Nghe lại">${JP.ICON_SPK}</button>` : q.sentence ? `<span class="q-sentence jp" lang="ja">${u.esc(q.sentence)}</span>${q.vi ? `<span class="muted g-vi">${u.esc(q.vi)}</span>` : ""}` : q.vi && !q.show ? `<span class="q-vi">${u.esc(q.vi)}</span>` : `<span class="${q.long ? "q-sentence" : "q-big"} jp" lang="ja">${u.esc(q.show || "")}</span>`;
+    const secs = q.limit ? Math.max(6, q.limit - st.level - Math.floor(st.streak / 3)) : Math.max(5, 14 - st.level * 2 - Math.floor(st.streak / 3)) + (q.type === "ro" ? 0 : 5);
+    const falling = challenge && (st.game === "rain" || !!q.limit);
     card.innerHTML = `<p class="q-ask">${u.esc(q.ask)}</p>
-      <div class="sky${falling ? " falling" : ""}${st.game === "rain" ? "" : " flat"}"><div class="drop"${falling ? ` style="animation-duration:${secs}s"` : ""}>${prompt}</div></div>
-      ${q.type === "tiles" ? `<div class="tiles-answer jp" id="gAns" aria-label="Câu trả lời của bạn"></div><div class="tiles">${q.tiles.map((t, j) => `<button class="tile jp" data-t="${j}">${u.esc(t)}</button>`).join("")}</div>
+      <div class="sky${falling ? " falling" : ""}${st.game === "rain" && !q.sentence ? "" : " flat"}"><div class="drop"${falling ? ` style="animation-duration:${secs}s"` : ""}>${prompt}</div></div>
+      ${q.type === "choice" ? `<div class="opts${q.opts.some(o => o.length > 10) ? " one" : ""}">${q.opts.map((o, j) => `<button class="opt jp" data-j="${j}">${u.esc(o)}</button>`).join("")}</div>
+          <div class="row center">${listen && !challenge ? `<button class="btn ghost small" id="gSlow">Nghe chậm hơn</button>` : ""}<button class="btn ghost small" id="gSkip">Chưa biết</button></div>`
+        : q.type === "tiles" ? `<div class="tiles-answer jp" id="gAns" aria-label="Câu trả lời của bạn"></div><div class="tiles">${q.tiles.map((t, j) => `<button class="tile jp" data-t="${j}">${u.esc(t)}</button>`).join("")}</div>
           <div class="row center wrap"><button class="btn ghost" id="gBack">Xóa ô cuối</button>${challenge ? "" : `<button class="btn ghost" id="gHint">Gợi ý</button>`}<button class="btn primary" id="gCheck">Kiểm tra</button></div>`
         : `<form class="typein" id="gForm"><input id="gIn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Đáp án của bạn" placeholder="${q.type === "vi" ? "Gõ tiếng Việt" : q.type === "ro" || q.noKana ? "Gõ romaji" : "Gõ romaji hoặc kana"}"><button class="btn primary">Trả lời</button></form>
           ${q.type === "ja" && !q.noKana ? `<div class="jp kana-live" id="gLive" aria-live="polite"></div><div class="row center"><button class="btn ghost small" id="gKb">Bàn phím kana</button></div><div class="kana-kb jp" id="gKana" hidden></div>` : ""}
           <div class="row center">${challenge ? "" : `<button class="btn ghost small" id="gHint">Gợi ý</button>`}<button class="btn ghost small" id="gSkip">Chưa biết</button></div>`}
       <p class="muted small center" id="gHintTxt"></p><p class="feedback" id="gFb" aria-live="polite"></p><div class="row center wrap" id="gSelf"></div>`;
     header();
-    const sayBtn = u.$("#gSay", r); if (sayBtn) sayBtn.onclick = () => JP.speech.speak(q.say);
-    if (listen) setTimeout(() => { if (live === st && st.q === q) JP.speech.speak(q.say); }, 250);
-    if (q.type === "tiles") wireTiles(q, r); else wireType(q, r);
+    const sayBtn = u.$("#gSay", r); if (sayBtn) sayBtn.onclick = () => JP.speech.speak(q.say, rate());
+    if (listen) setTimeout(() => { if (live === st && st.q === q) JP.speech.speak(q.say, rate()); }, 250);
+    const slow = u.$("#gSlow", r); if (slow) slow.onclick = () => JP.speech.speak(q.say, 0.55);
+    if (q.type === "choice") {
+      u.$$(".opt", r).forEach(b => b.onclick = () => {
+        if (st.done) return; const ok = q.opts[+b.dataset.j] === q.right;
+        u.$$(".opt", r).forEach(x => { x.disabled = true; if (q.opts[+x.dataset.j] === q.right) x.classList.add("ok"); });
+        if (!ok) b.classList.add("bad"); answer(ok);
+      });
+      u.$("#gSkip", r).onclick = () => { if (!st.done) answer(false); };
+    } else if (q.type === "tiles") wireTiles(q, r); else wireType(q, r);
     if (falling) st.fallT = setTimeout(() => { if (live === st && st.q === q && !st.done) answer(false, "Chữ đã chạm đất."); }, secs * 1000);
   }
   function wireType(q, r) {
@@ -187,7 +283,7 @@
   }
   function wireTiles(q, r) {
     const st = live, picked = [], ans = u.$("#gAns", r);
-    const draw = () => { ans.textContent = picked.map(j => q.tiles[j]).join(""); u.$$(".tile", r).forEach(t => t.disabled = st.done || picked.includes(+t.dataset.t)); };
+    const draw = () => { ans.textContent = picked.map(j => q.tiles[j]).join(q.sep || "");u.$$(".tile", r).forEach(t => t.disabled = st.done || picked.includes(+t.dataset.t)); };
     u.$$(".tile", r).forEach(t => t.onclick = () => { if (st.done) return; picked.push(+t.dataset.t); draw(); });
     u.$("#gBack", r).onclick = () => { if (!st.done) { picked.pop(); draw(); } };
     u.$("#gCheck", r).onclick = () => { if (st.done || !picked.length) return; const ok = picked.map(j => q.tiles[j]).join("") === q.parts.join(""); ans.classList.add(ok ? "ok" : "bad"); answer(ok); draw(); };
@@ -198,7 +294,7 @@
       picked.length = n;
       const j = q.tiles.findIndex((t, i) => t === q.parts[n] && !picked.includes(i));
       if (j >= 0) picked.push(j);
-      u.$("#gHintTxt", r).textContent = `Gợi ý: ${q.item.ro}`; draw();
+      u.$("#gHintTxt", r).textContent = q.hint || `Gợi ý: ${q.item.ro}`; draw();
     };
   }
 
@@ -206,10 +302,11 @@
   function answer(ok, info, self) {
     const st = live; if (!st || st.done) return;
     st.done = true; clearTimeout(st.fallT);
-    const q = st.q, r = st.root, id = q.item.id;
+    const q = st.q, r = st.root, id = q.key || q.item.id;
     /* Xếp ô có sẵn các mảnh của đáp án: chỉ coi là "tự nhớ" khi có từ 3 ô nhiễu trở lên */
-    const mode = self || (q.type === "tiles" && q.tiles.length - q.parts.length < 3) ? "recog" : "recall";
-    G.record(id, ok, q.skill, st.game, mode, st.hinted);
+    const mode = self || q.type === "choice" || (q.type === "tiles" && q.tiles.length - q.parts.length < 3) ? "recog" : "recall";
+    /* Từ chỉ có trong danh sách cặp âm không có thẻ ôn: ghi lịch sử nhưng không tạo thẻ */
+    G.record(q.recordId !== undefined ? q.recordId : id, ok, q.skill, st.game, mode, st.hinted);
     if (ok) {
       st.right++; st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); st.miss = 0;
       if (++st.run >= 3 && st.level < 3) { st.level++; st.run = 0; }
@@ -218,20 +315,21 @@
       st.streak = 0; st.run = 0; if (++st.miss >= 2 && st.level > 1) { st.level--; st.miss = 0; }
       const n = (st.wrong.get(id) || {n: 0}).n + 1;
       st.wrong.set(id, {n, text: q.answer});
-      if (n <= 3 && !st.later.some(l => l.item.id === id)) st.later.push({item: q.item, at: st.asked + 3 + Math.floor(Math.random() * 3)});
+      if (n <= 3 && !st.later.some(l => l.item.id === id)) st.later.push({item: st.items.find(x => x.id === id) || q.item, at: st.asked + 3 + Math.floor(Math.random() * 3)});
     }
     const sky = u.$(".sky", r); if (sky) sky.classList.remove("falling");
-    u.$$("#gCard input, #gCard .typein button, #gHint, #gSkip, #gCheck, #gBack", r).forEach(x => x.disabled = true);
+    u.$$("#gCard input, #gCard .typein button, #gHint, #gSkip, #gCheck, #gBack, #gSlow", r).forEach(x => x.disabled = true);
     u.$("#gSelf", r).innerHTML = canHear() ? `<button class="btn ghost small" id="gHear">${JP.ICON_SPK} Nghe mẫu</button>` : "";
     const hear = u.$("#gHear", r); if (hear) hear.onclick = () => JP.speech.speak(q.say);
     const fb = u.$("#gFb", r);
     fb.className = "feedback " + (ok ? "ok" : "bad");
-    fb.textContent = (ok ? "Đúng. " : "Chưa đúng. ") + q.answer + (info ? ". " + info : "") + (ok ? "" : why(q));
+    fb.textContent = (ok ? "Đúng. " : "Chưa đúng. ") + q.answer + (info ? ". " + info : "") + (ok ? "" : why(q)) + (q.note ? " · " + q.note : "");
     if (canHear()) JP.speech.speak(q.say);
     const nx = u.$("#gNext", r); nx.hidden = false; nx.focus({preventScroll: true});
     header();
   }
   function why(q) {
+    if (q.noWhy) return "";
     const s = q.item.type === "word" ? q.item.reading : q.item.ch;
     if (q.skill === "listen" || q.type === "tiles") {
       if (/っ|ッ/.test(s)) return ". Chú ý âm ngắt っ: dừng một nhịp.";

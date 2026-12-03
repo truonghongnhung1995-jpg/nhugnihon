@@ -21,4 +21,12 @@
 .kana-kb button{padding:8px 0;border-radius:8px;border:1px solid rgba(140,126,216,.35);background:transparent;color:inherit;font:inherit;font-size:1.1rem;cursor:pointer}
 .game .center{text-align:center;justify-content:center}
 .g-opt{margin:0 0 6px}
+.drop .q-sentence{display:block;margin:4px 0}
+.drop .g-vi{display:block}
+.flip-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.flip{min-height:88px;padding:6px;border-radius:12px;border:1px solid rgba(140,126,216,.4);background:rgba(140,126,216,.18);color:inherit;font:inherit;font-size:1.1rem;cursor:pointer;overflow-wrap:anywhere}
+.flip.jp{font-family:var(--jp,inherit)}
+.flip.up{background:transparent}
+.flip.up.jp{font-size:1.4rem}
+.flip.ok{background:rgba(110,190,150,.25);border-color:rgba(110,190,150,.7)}
 @media (prefers-reduced-motion:reduce){.sky.falling .drop{animation-timing-function:steps(4)}}

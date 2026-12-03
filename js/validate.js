@@ -62,6 +62,16 @@ JP.validate = function () {
     if (L.pass !== undefined && !(L.pass > 0 && L.pass <= 1)) err(`${at}: tỉ lệ đạt không hợp lệ`);
   });
 
+  /* Kanji và dữ liệu trò chơi */
+  C.kanjiList.forEach(k => {
+    if (k.fields !== 7 || !k.hv || !k.vi || !k.ex.length || k.ex.some(e => !e.w || !e.r || !e.vi)) err(`Kanji ${k.ch}: thiếu trường`);
+    if (!JP.write.hasData(k.ch)) warn(`Kanji ${k.ch} chưa có dữ liệu thứ tự nét`);
+  });
+  (D.kanjiSimilar || []).forEach(g => g[0].forEach(c => { if (!C.kanji[c]) err(`Nhóm Kanji giống nhau có chữ không tồn tại: ${c}`); }));
+  (D.dialogs || []).forEach((d, i) => { if (!d.q || !d.lines.length || new Set(d.opts).size !== d.opts.length || d.opts.length < 2) err(`Hội thoại ${i + 1} không hợp lệ`); });
+  (D.replies || []).forEach((r, i) => { if (r.length !== 6 || new Set([r[2], r[4], r[5]]).size !== 3) err(`Câu phản xạ ${i + 1} không hợp lệ`); });
+  (D.pairs || []).forEach((p, i) => { if (p.length !== 3 || !D.pairKinds[p[0]] || p.slice(1).some(s => s.split("|").length !== 3)) err(`Cặp âm ${i + 1} không hợp lệ`); });
+
   /* Gia sư */
   const known = ["trinh_do", "bai_hoc"];
   D.tutor.prompts.forEach(p => {

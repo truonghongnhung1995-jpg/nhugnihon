@@ -2,12 +2,12 @@
    - Lần đầu mở: tải và lưu mọi tệp trong APP_FILES.
    - Khi mở lại: trả tệp từ bộ nhớ đệm ngay (nhanh, chạy offline), đồng thời kiểm tra bản mới khi có mạng.
    - Phiên bản mới: tăng CACHE_VERSION. App hiện thanh "Cập nhật ngay"; dữ liệu học tập (IndexedDB) không bị ảnh hưởng. */
-const CACHE_VERSION = "v1.1.0";
+const CACHE_VERSION = "v1.3.0";
 const CACHE = "nihongo-" + CACHE_VERSION;
 const APP_FILES = [
   "./", "index.html", "manifest.webmanifest", "css/app.css",
   "js/core.js", "js/content.js", "js/store.js", "js/sync-config.js", "js/sync.js", "js/exercises.js", "js/writing.js", "js/validate.js", "js/ui.js",
-  "js/views-learn.js", "js/views-tools.js", "js/views-profile.js", "js/games-core.js", "js/games.js", "css/games.css", "js/app.js",
+  "js/views-learn.js", "js/views-tools.js", "js/views-profile.js", "js/games-core.js", "js/games.js", "js/games-extra.js", "js/games-more.js", "data/pairs.js", "data/dialogs.js", "data/n5-kanji.js", "data/strokes-n5.js", "css/games.css", "js/app.js",
   "data/kana.js", "data/vocab-kana.js", "data/curriculum.js", "data/strokes-kana.js", "data/tutor-prompts.js", "data/packs.js", "data/audio-index.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"
 ];

@@ -7,7 +7,11 @@ Cập nhật: 2026-12-03. Bản đang chạy: v1.0.3 (giai đoạn A+B đã xong
 - SRS: đúng nhờ gợi ý/chọn không giãn lịch (`S.answer` thêm tham số `extra`). Gộp đồng bộ chỉ ghi thêm bản ghi mới.
 - Đã thử trên trình duyệt máy tính (kể cả cỡ điện thoại, giao diện tối). **Chưa thử:** offline với tệp mới, iPhone thật, giọng đọc trong câu nghe.
 - Hạn chế: chỉ phạm vi Hiragana/Katakana/hay sai; bản xem trước kana khi gõ "ji/zu" ra じ/ず (đáp án romaji theo dữ liệu vẫn được nhận); chuỗi và kỷ lục chỉ tính ở chế độ Thử thách.
-- Còn lại: G2 (Nghe nhanh, Lật thẻ), G3, G4 (thống kê, 7/30 ngày, đề xuất 2–3 trò), G5 (sau nội dung N5).
+- v1.2.0 xong G2 + G3: Nghe nhanh (kèm `data/pairs.js`, 17 cặp âm), Lật thẻ, Điền từ, Nghe và nhắc lại (`js/games-extra.js`). Điền từ và Nghe–nhắc lại mở sau bài L1-15 hoặc ở chế độ Học tự do.
+- Mới thử bằng giọng đọc và micro giả lập (trình duyệt thử không có giọng Nhật). **Chưa thử:** âm thanh, ghi âm thật, offline, iPhone. Chưa có luyện hội thoại.
+- v1.3.0 xong G4 + G5: Thử thách Kanji (105 chữ đã nạp vào app), Sắp xếp câu, Nghe hội thoại (12 đoạn), Phản xạ trả lời (14 câu), trang `#games/stats`, "Gợi ý hôm nay" (`js/games-more.js`, `data/dialogs.js`). Hội thoại và câu phản xạ soạn riêng, nên có người rành tiếng Nhật rà lại.
+- Kanji, hội thoại mở sau bài L1-26 hoặc ở chế độ Học tự do.
+- Hạn chế: chưa có giọng người bản ngữ, hình cho thẻ, chấm phát âm; bài học N5 (từ vựng theo bài, ngữ pháp) vẫn chưa soạn; N4–N1 chưa có. Chưa thử offline thật, giọng và micro thật, iPhone.
 
 ## Làm việc trên máy khác (không dùng chung OneDrive)
 - GitHub là bản chung. Gốc của kho chính là nội dung thư mục `nihongo-app`.
