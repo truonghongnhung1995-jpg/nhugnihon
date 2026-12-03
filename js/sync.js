@@ -26,6 +26,9 @@ JP.sync = (() => {
     "auth/unauthorized-domain": "Địa chỉ web này chưa được cho phép trong Firebase (Authentication → Settings → Authorized domains).",
     "auth/network-request-failed": "Lỗi mạng khi đăng nhập. Hãy thử lại.",
     "auth/operation-not-allowed": "Chưa bật đăng nhập Google trong Firebase (Authentication → Sign-in method).",
+    "auth/popup-blocked": "Trình duyệt đã chặn cửa sổ đăng nhập. Hãy bấm lại một lần nữa, hoặc cho phép cửa sổ bật lên, hoặc mở app bằng Safari/Chrome.",
+    "auth/operation-not-supported-in-this-environment": "Trình duyệt này không đăng nhập Google được. Hãy mở app bằng Safari (iPhone) hoặc Chrome (Android).",
+    "auth/web-storage-unsupported": "Trình duyệt đang chặn bộ nhớ (ví dụ chế độ ẩn danh). Hãy mở app bằng cửa sổ thường của Safari/Chrome.",
     "permission-denied": "Firebase từ chối truy cập. Kiểm tra lại phần Rules của Firestore.",
     "unavailable": "Không kết nối được máy chủ Firebase. Sẽ thử lại khi có mạng."
   };
@@ -55,19 +58,23 @@ JP.sync = (() => {
     load().catch(e => { console.warn(e); set("error", "Không tải được thư viện đồng bộ (cần Internet)."); });
   }
 
+  /* Trình duyệt nằm trong app khác (Zalo, Facebook, Teams…): Google thường không cho đăng nhập ở đó */
+  function inApp(ua = navigator.userAgent, standalone = navigator.standalone) {
+    if (/FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|MicroMessenger|TikTok|musical_ly|; wv\)/i.test(ua)) return true;
+    return /iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua) && !standalone;
+  }
+  /* Chỉ dùng cửa sổ bật lên. Không dùng signInWithRedirect: app nằm ở github.io còn trang đăng nhập ở
+     firebaseapp.com, trình duyệt điện thoại tách bộ nhớ hai nơi nên báo lỗi "missing initial state". */
   async function signIn() {
     if (!configured()) return;
     if (!JP.net.online) return u.toast("Cần Internet để đăng nhập.");
     try {
-      await load();
-      const p = new fb.auth.GoogleAuthProvider();
-      try { await fb.auth.signInWithPopup(fb.A, p); }
-      catch (e) {
-        if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") return fb.auth.signInWithRedirect(fb.A, p);
-        if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") return;
-        throw e;
-      }
-    } catch (e) { console.warn(e); set("error", errMsg(e)); }
+      if (!fb) { await load(); }
+      await fb.auth.signInWithPopup(fb.A, new fb.auth.GoogleAuthProvider());
+    } catch (e) {
+      if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") return;
+      console.warn(e); set("error", errMsg(e));
+    }
   }
   async function signOut() {
     if (!fb) return;
@@ -188,7 +195,7 @@ JP.sync = (() => {
   });
 
   return {
-    start, signIn, signOut, syncNow: () => syncNow(true), configured,
+    start, signIn, signOut, inApp, syncNow: () => syncNow(true), configured,
     get status() { return st; }, get pending() { return dirty; },
     on: f => { subs.add(f); return () => subs.delete(f); }
   };

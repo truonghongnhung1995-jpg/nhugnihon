@@ -134,6 +134,7 @@
       else if (s.state === "loading") body = `<p class="small muted">Đang kết nối…</p>`;
       else if (!s.user) body = `<p class="small">Đăng nhập bằng tài khoản Google để <b>tự lưu tiến độ online</b> và học tiếp trên bất kỳ máy nào (máy tính, điện thoại).</p>
         ${s.state === "error" ? `<div class="callout warn"><p>${u.esc(s.msg)}</p></div>` : ""}
+        ${JP.sync.inApp() ? `<div class="callout warn"><b>Bạn đang mở app bên trong một ứng dụng khác</b><p>Google không cho đăng nhập ở đây. Hãy sao chép đường link, rồi mở bằng <b>Safari</b> (iPhone) hoặc <b>Chrome</b> (Android).</p><button class="btn small" id="syCopy">Sao chép đường link</button></div>` : ""}
         <button class="btn primary" id="syIn">Đăng nhập bằng Google</button>
         <p class="muted small">App chỉ lưu tiến độ học của bạn (bài đã học, lịch ôn, lịch sử trả lời, ghi chú, cài đặt). Mỗi tài khoản chỉ đọc được dữ liệu của chính mình.</p>`;
       else body = `<div class="kv2"><span>Tài khoản</span><b>${u.esc(s.user.name || s.user.email)}${s.user.name && s.user.email ? `<br><small class="muted">${u.esc(s.user.email)}</small>` : ""}</b>
@@ -144,6 +145,7 @@
         <p class="muted small">Tiến độ tự gửi lên khoảng 30 giây sau khi bạn học, và khi bạn đóng hoặc chuyển khỏi app. Nên học trên một máy tại một thời điểm; nếu học cùng lúc trên hai máy, app sẽ gộp dữ liệu của cả hai.</p>`;
       box.innerHTML = head + body;
       const b1 = u.$("#syIn", box); if (b1) b1.onclick = () => JP.sync.signIn();
+      const b0 = u.$("#syCopy", box); if (b0) b0.onclick = () => u.copy(location.origin + location.pathname);
       const b2 = u.$("#syNow", box); if (b2) b2.onclick = () => JP.sync.syncNow();
       const b3 = u.$("#syOut", box); if (b3) b3.onclick = ev => {
         const b = ev.currentTarget; if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "Xác nhận đăng xuất"; return; }
