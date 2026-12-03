@@ -92,6 +92,9 @@ JP.validate = function () {
   /* Mốc bảo toàn: không từ nào trong 414 từ gốc được mất hoặc đổi ID */
   (D.vocabBaseline || []).forEach(id => { if (!C.vocab[id]) err(`Mất từ vựng gốc hoặc đổi ID: ${id}`); });
 
+  /* Hình minh họa: phải trỏ tới từ có thật và tên tệp hợp lệ */
+  Object.entries(D.vocabImages || {}).forEach(([id, code]) => { if (!C.vocab[id] || !/^[0-9a-f-]+$/.test(code)) err(`Hình minh họa sai: ${id} → ${code}`); });
+
   /* Tệp thu âm: phải có nguồn, giấy phép và khóa đúng dạng */
   Object.entries(D.audio || {}).forEach(([key, r]) => {
     const s = (D.audioSources || {})[r.source];

@@ -33,8 +33,15 @@ Từ vựng có sáu mục: Thư viện · Học từ mới · Ôn tập · Củ
 
 Câu hỏi được kiểm bằng máy theo chữ, âm và nghĩa ghi trong dữ liệu. **Hai từ gần nghĩa nhưng diễn đạt khác hẳn vẫn có thể lọt**, cần người rành tiếng Nhật rà.
 
+## Đợt 6 – hình minh họa (bản 1.10.0)
+- Người dùng cho phép tải **Twemoji** (github.com/jdecked/twemoji, © Twitter, Inc. và cộng tác viên, **CC BY 4.0**): tải 107 tệp SVG (138 876 byte), dùng 106 tệp cho **107 / 414 từ** là danh từ cụ thể.
+- Trước khi đưa vào đã kiểm: mọi tệp là SVG, không có mã chạy hay liên kết ngoài. Mình xem một bảng ghép hình với từ, bỏ hình của 父, 母 và 洗濯 vì không đủ rõ nghĩa; 花 dùng hình hoa thường.
+- Hình hiện ở thư viện, trang chi tiết, phiên học và mặt sau thẻ; **không hiện trong câu hỏi** để không lộ đáp án. Từ không có hình thì không để ô trống; tải lỗi thì ghi "Không tải được hình."
+- Hình nằm trong danh sách tải sẵn nên dùng được offline. Ghi nguồn tại Hồ sơ → Giới thiệu.
+- Đã thử: cả 106 hình giải mã được; 153 tệp tải sẵn đều tải được; kiểm tra dữ liệu 0 lỗi.
+- Hình là biểu tượng phẳng, khác nét vẽ của heo Mochi.
+
 ## Chưa làm
-- **Đợt 6, hình minh họa:** chờ phép tải. Đã lập danh sách 110 từ cụ thể ghép được với 109 hình Twemoji (CC BY 4.0), ước khoảng 137 KB (đo kích thước 12 tệp, chưa tải).
 - Lịch sử bài làm lưu điểm và đúng/sai từng từ, chưa lưu phương án đã chọn.
 - Chưa có nút xóa tiến độ riêng từng từ.
 - Điều hướng chính giữ nguyên (phương án A).

@@ -66,7 +66,7 @@
     go("#vocab/session");
   }
   const audioFront = () => S.settings.flashFront === "audio";
-  const wordBack = (w, ro) => `<div class="flash-ans">${u.esc(w.vi)}</div>${w.jp !== w.reading ? `<div class="jp wreading">${u.esc(w.reading)}</div>` : ""}${ro ? `<div class="ro">${u.esc(w.ro)}</div>` : ""}
+  const wordBack = (w, ro) => `${V.picture(w, 80)}<div class="flash-ans">${u.esc(w.vi)}</div>${w.jp !== w.reading ? `<div class="jp wreading">${u.esc(w.reading)}</div>` : ""}${ro ? `<div class="ro">${u.esc(w.ro)}</div>` : ""}
     <div class="ex-row">${ui.spk(w.ex.say, "Nghe câu ví dụ")}<div><div class="jp ex-jp" lang="ja">${w.ex.html}</div>${ro ? `<div class="ro">${u.esc(w.ex.ro)}</div>` : ""}<div class="ex-vi">${u.esc(w.ex.vi)}</div></div></div>`;
 
   function session(root, head) {

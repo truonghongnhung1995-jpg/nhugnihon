@@ -570,3 +570,6 @@ ruby rt { font-size: .55em; color: var(--muted); font-weight: 400; letter-spacin
 .vfilters.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (max-width: 480px) { .vfilters.two { grid-template-columns: 1fr; } }
 .chart-wrap .chart { min-width: 0; }
 @media (max-width: 560px) { .tabs.vtabs { flex-wrap: wrap; overflow: visible; } .tabs.vtabs a { flex: 1 0 30%; text-align: center; padding: 8px 6px; } }
+.vpic { display: block; flex: none; object-fit: contain; }
+.wmain .vpic, .flash .vpic, .flash-back .vpic { margin: 0 auto 8px; }
+.vitems.card .vpic { width: 56px; height: 56px; }

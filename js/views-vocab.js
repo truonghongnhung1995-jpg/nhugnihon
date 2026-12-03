@@ -70,6 +70,17 @@ JP.vocab = (() => {
     return list.map((w, i) => [w, score(w, q), i]).filter(x => x[1]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(x => x[0]);
   }
 
+  /* ----- Hình minh họa: chỉ có cho một số danh từ cụ thể ----- */
+  const picture = (w, size = 72) => {
+    const code = (JP.data.vocabImages || {})[w.id];
+    return code ? `<img class="vpic" src="images/tw/${code}.svg" alt="Hình minh họa: ${u.esc(w.vi)}" width="${size}" height="${size}" loading="lazy">` : "";
+  };
+  /* Tải hình lỗi thì nói rõ, không để ô ảnh vỡ */
+  document.addEventListener("error", e => {
+    const img = e.target; if (!img || img.tagName !== "IMG" || !img.classList.contains("vpic")) return;
+    const note = document.createElement("span"); note.className = "muted small vpic-miss"; note.textContent = "Không tải được hình."; img.replaceWith(note);
+  }, true);
+
   /* ----- Thư viện ----- */
   const marks = id => {
     const lv = JP.srs.level(id);
@@ -80,7 +91,7 @@ JP.vocab = (() => {
   const level = w => `<span class="badge">${w.level === "Khác" ? (w.verify ? "Chưa rõ" : "Bổ trợ") : w.level + (w.verify ? "?" : "")}</span>`;
   const item = w => `<article class="vitem">
     <a class="vitem-main" href="#word/${w.id}" data-word="${w.id}">
-      <span class="vitem-jp jp" lang="ja">${u.esc(w.jp)}</span>
+      ${picture(w, 40)}<span class="vitem-jp jp" lang="ja">${u.esc(w.jp)}</span>
       <span class="vitem-text"><span class="jp muted" lang="ja">${w.jp !== w.reading ? u.esc(w.reading) : ""}</span><span class="vitem-vi">${u.esc(w.vi)}</span></span>
     </a>
     <div class="vitem-meta">${level(w)}${marks(w.id)}</div>
@@ -181,6 +192,7 @@ JP.vocab = (() => {
     root.innerHTML = `<nav class="crumb"><a href="#vocab" id="wBack">‹ Quay lại</a></nav>
       <header class="page-head">${JP.mascot.side("study", 56)}<h1 class="sr">Chi tiết từ</h1><span class="muted small num">${nb.i + 1}/${nb.n}</span></header>
       <section class="card wmain">
+        ${picture(w, 96)}
         <div class="wjp jp" lang="ja">${u.esc(w.jp)}</div>
         ${w.jp !== w.reading ? `<div class="wreading jp" lang="ja">${u.esc(w.reading)}</div>` : ""}
         ${roma(w.ro)}
@@ -243,5 +255,5 @@ JP.vocab = (() => {
     const result = e.skill === "review" && e.q !== undefined ? JP.srs.GRADE[e.q] : e.ok ? "đúng" : "sai";
     return `<span class="muted">${date(e.t)} · ${kind}</span> · <b class="${e.ok ? "ok-text" : "bad-text"}">${u.esc(result)}</b>`;
   };
-  return {library, review, filtered, score, posGroups, when, showRo, state: st};
+  return {library, review, filtered, score, posGroups, when, showRo, picture, state: st};
 })();
