@@ -105,7 +105,8 @@ JP.S = (() => {
   S.answer = (itemId, ok, skill, src, extra) => {
     S.log(Object.assign({act: "answer", item: itemId, ok: !!ok, skill, src}, extra));
     /* Đúng nhờ chọn đáp án hoặc có gợi ý (trong trò chơi): chưa chứng tỏ tự nhớ được nên không giãn lịch ôn */
-    if (itemId) JP.srs.fromAnswer(itemId, ok, !!(extra && (extra.hint || extra.mode === "recog")));
+    /* noSrs: nội dung chỉ ghi lịch sử (hội thoại, phản xạ), không có thẻ ôn */
+    if (itemId && !(extra && extra.noSrs)) JP.srs.fromAnswer(itemId, ok, !!(extra && (extra.hint || extra.mode === "recog")));
   };
   S.addTest = rec => { rec.t = Date.now(); rec.day = u.dayKey(rec.t); S.tests.push(rec); saveKV("tests"); S.log({act: "test", item: rec.id, ok: rec.pass, score: rec.score, total: rec.total}); };
 

@@ -64,7 +64,8 @@
   function itemsOf(game, scope) {
     if (GAMES[game].items) return GAMES[game].items(scope);
     if (game === "build") return G.wordPool(scope);
-    if (game === "listen" && scope === "pairs") return pairItems();
+    /* Cặp âm: chỉ đưa cặp mà cả hai từ gồm chữ đã học */
+    if (game === "listen" && scope === "pairs") return pairItems().filter(p => p.members.every(m => G.readable(m.reading)));
     if (game === "fill") {
       const ok = w => w.type === "word" && blank(w);
       const list = G.pool(scope).filter(ok);
@@ -113,7 +114,7 @@
           : g.voice && !voice.ok ? `<div class="callout warn"><b>Cần giọng đọc tiếng Nhật</b><p>${u.esc(voice.reason)}</p><a class="btn small" href="#profile/audio">Cách cài giọng đọc</a></div>`
           : !open ? `<div class="callout tip"><b>Chưa mở</b><p>Hãy bắt đầu bài ${pref.scope === "kata" ? "Katakana" : pref.scope === "n5" ? "N5" : "Hiragana"} đầu tiên, trò chơi sẽ mở với đúng những chữ bạn đang học.</p>${first ? `<a class="btn primary small" href="#lesson/${first.id}">Đến bài ${u.esc(first.title)}</a>` : ""}</div>`
           : n ? `<p class="small muted">${n} mục trong phạm vi này.</p><button class="btn primary" id="gStart">Bắt đầu chơi</button>`
-          : `<div class="empty">${pref.scope === "weak" ? "Chưa có mục hay sai phù hợp. Hãy chơi hoặc làm bài tập thêm." : "Chưa có mục phù hợp."}</div>`}
+          : `<div class="empty">${pref.scope === "weak" ? "Chưa có mục hay sai phù hợp. Hãy chơi hoặc làm bài tập thêm." : pref.scope === "pairs" ? "Chưa có cặp âm nào gồm toàn chữ bạn đã học. Hãy học thêm vài hàng chữ." : "Chưa có mục phù hợp."}</div>`}
       </section>`;
     u.$$(".g-opt", root).forEach(b => b.onclick = () => { pref[b.dataset.k] = b.dataset.k === "len" ? +b.dataset.v : b.dataset.v; setup(root, id); });
     const go = u.$("#gStart", root); if (go) go.onclick = () => g.start ? g.start(root, pref) : play(root, id);
@@ -175,19 +176,23 @@
       note = (JP.data.pairKinds[it.kind] || "") + ": " + it.members.map(m => `${m.reading} = ${m.vi}`).join(" · ");
     } else {
       target = it;
-      if (it.type === "word") others = u.sample(C.vocabList.filter(w => w.id !== it.id && G.scriptOfWord(w) === G.scriptOfWord(it) && Math.abs(w.reading.length - it.reading.length) <= 1 && w.reading !== it.reading), 3);
-      else {
+      /* Phương án nhiễu chỉ lấy trong phạm vi và bài đã học */
+      if (it.type === "word") {
+        const same = G.scopeWords(st.scope).filter(w => w.id !== it.id && w.reading !== it.reading && G.scriptOfWord(w) === G.scriptOfWord(it));
+        const near = u.sample(same.filter(w => Math.abs(w.reading.length - it.reading.length) <= 1), 3);
+        others = near.concat(u.sample(same.filter(w => !near.includes(w)), 3 - near.length));
+      } else {
+        const have = G.learnedChars(it.script).map(ch => C.kana[ch]).filter(k => k && k.ro !== it.ro);
         const conf = C.confusables.find(g => g.chars.includes(it.ch));
-        const near = C.kanaList.filter(k => k.script === it.script && k.ro !== it.ro && (k.row === it.row || (conf && conf.chars.includes(k.ch))));
-        others = u.sample(near, 3);
-        if (others.length < 3) others = others.concat(u.sample(C.kanaList.filter(k => k.script === it.script && k.group === "seion" && k.ro !== it.ro && !others.includes(k)), 3 - others.length));
+        const near = u.sample(have.filter(k => k.row === it.row || (conf && conf.chars.includes(k.ch))), 3);
+        others = near.concat(u.sample(have.filter(k => !near.includes(k)), 3 - near.length));
       }
     }
     const text = x => x.type === "word" ? x.reading : x.ch;
     const full = target.type === "word" ? `${target.reading} (${target.ro}) – ${target.vi}` : `${target.ch} = ${target.ro}`;
     const q = {item: target, recordId: it.type === "pair" ? target.ref : target.id, key: it.id, skill: "listen", say: text(target), answer: full, note,
       hint: target.type === "word" ? `Nghĩa là “${target.vi}”` : `Bắt đầu bằng “${target.ro[0]}”`};
-    if (choose) return Object.assign(q, {type: "choice", ask: "Nghe rồi chọn đúng", opts: u.shuffle([target, ...others]).map(text), right: text(target)});
+    if (choose && others.length) return Object.assign(q, {type: "choice", ask: "Nghe rồi chọn đúng", opts: u.shuffle([target, ...others]).map(text), right: text(target)});
     return Object.assign(q, {type: target.type === "word" ? "ja" : "ro", ask: target.type === "word" ? "Nghe rồi gõ lại (romaji hoặc kana)" : "Nghe rồi gõ romaji"});
   }
   function fillQ(w) {
@@ -220,7 +225,8 @@
     const parts = JP.gen.morae(w.reading);
     const sc = G.scriptOfWord(w);
     const extra = st.mode === "challenge" ? 3 + (st.level > 1 ? 1 : 0) : st.level; /* ô nhiễu */
-    const others = u.sample(C.kanaList.filter(k => k.script === sc && k.group === "seion" && !w.reading.includes(k.ch)).map(k => k.ch), extra);
+    /* Ô nhiễu chỉ lấy trong các chữ đã học; ít chữ thì ít ô nhiễu hơn */
+    const others = u.sample(G.learnedChars(sc).filter(ch => ch.length === 1 && !w.reading.includes(ch)), extra);
     return {item: w, skill, type: "tiles", ask: skill === "listen" ? "Nghe rồi xếp lại từ" : "Xếp thành từ có nghĩa", vi: skill === "listen" ? "" : w.vi, show: skill === "listen" ? "" : undefined,
       say: w.reading, quiet: skill === "write", parts, tiles: u.shuffle(parts.concat(others)), answer: `${w.reading} (${w.ro}) – ${w.vi}`};
   }
@@ -269,6 +275,10 @@
       e.preventDefault(); if (st.done) return; const v = inp.value.trim(); if (!v) return;
       if (q.type === "ro") return answer(G.roMatch(v, q.item));
       if (q.type === "ja") {
+        if (q.readings) {
+          if (G.hasKanjiChar(v)) return u.toast("Câu này hỏi cách đọc: hãy gõ romaji hoặc kana, không gõ chữ Kanji.");
+          return answer(G.readMatch(v, q.readings));
+        }
         if (q.noKana && /[ぁ-ヿ]/.test(v)) return u.toast("Câu này hỏi cách đọc: hãy gõ bằng romaji.");
         if (!q.synOk || G.jaMatch(v, q.item)) return answer(G.jaMatch(v, q.item));
         return answer(G.meaningMatch(v, q.item), G.meaningMatch(v, q.item) ? `Từ bạn gõ cũng có nghĩa này.` : "");

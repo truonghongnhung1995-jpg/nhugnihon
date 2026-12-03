@@ -85,7 +85,8 @@ JP.validate = function () {
   });
   (D.kanjiSimilar || []).forEach(g => g[0].forEach(c => { if (!C.kanji[c]) err(`Nhóm Kanji giống nhau có chữ không tồn tại: ${c}`); }));
   (D.dialogs || []).forEach((d, i) => { if (!d.q || !d.lines.length || new Set(d.opts).size !== d.opts.length || d.opts.length < 2) err(`Hội thoại ${i + 1} không hợp lệ`); });
-  (D.replies || []).forEach((r, i) => { if (r.length !== 6 || new Set([r[2], r[4], r[5]]).size !== 3) err(`Câu phản xạ ${i + 1} không hợp lệ`); });
+  [(D.dialogs || []).map(d => d.id), (D.replies || []).map(r => r[6])].forEach(ids => { if (ids.some(x => !x) || new Set(ids).size !== ids.length) err("Hội thoại hoặc câu phản xạ thiếu mã hoặc trùng mã"); });
+  (D.replies || []).forEach((r, i) => { if (r.length !== 7 || new Set([r[2], r[4], r[5]]).size !== 3) err(`Câu phản xạ ${i + 1} không hợp lệ`); });
   (D.pairs || []).forEach((p, i) => { if (p.length !== 3 || !D.pairKinds[p[0]] || p.slice(1).some(s => s.split("|").length !== 3)) err(`Cặp âm ${i + 1} không hợp lệ`); });
 
   /* Gia sư */

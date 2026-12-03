@@ -1,6 +1,6 @@
 # Tiến độ dự án Nhugnihon
 
-Cập nhật: 2026-12-03. **Bản trong thư mục này: 1.4.1.** Bản trên GitHub Pages có thể cũ hơn cho đến khi được đẩy lên (xem `JP.VERSION` trên link).
+Cập nhật: 2026-12-03. **Bản trong thư mục này: 1.4.2.** Bản trên GitHub Pages có thể cũ hơn cho đến khi được đẩy lên (xem `JP.VERSION` trên link).
 
 ## Đã có
 - Nhập môn, Hiragana, Katakana (bản 1.0.x).
@@ -8,6 +8,7 @@ Cập nhật: 2026-12-03. **Bản trong thư mục này: 1.4.1.** Bản trên Gi
 - 10 trò chơi, thống kê, gợi ý hằng ngày (1.1.0–1.3.0).
 - JLPT N5: 26 bài, 105 Kanji, 51 mẫu ngữ pháp (1.4.0).
 - Khắc phục 11 lỗi trong `BAO-CAO-KIEM-TRA.md` (1.4.1).
+- Sửa 9 lỗi trò chơi, xem `BAO-CAO-TRO-CHOI-1.4.2.md` (1.4.2).
 
 ## Chưa kiểm thử thực tế
 Android; iPhone/Safari ở bản mới nhất; âm thanh, ghi âm, nhận diện giọng nói thật; tắt mạng thật; nâng cấp trên máy đang giữ dữ liệu bản cũ; `Mo-app.bat` bấm đúp. Máy Windows chính chưa cài giọng tiếng Nhật.

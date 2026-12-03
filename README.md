@@ -2,7 +2,7 @@
 
 App học tiếng Nhật miễn phí cho người Việt, từ con số 0 đến JLPT N5. Chạy trên trình duyệt, cài được như app, học được khi mất mạng. Không quảng cáo, không API trả phí. Đăng nhập Google **không bắt buộc**, chỉ dùng để đồng bộ tiến độ giữa các máy.
 
-**Phiên bản: 1.4.1** · Link: https://truonghongnhung1995-jpg.github.io/nhugnihon/
+**Phiên bản: 1.4.2** · Link: https://truonghongnhung1995-jpg.github.io/nhugnihon/
 
 ## 1. Có gì trong app
 
@@ -39,7 +39,7 @@ powershell -ExecutionPolicy Bypass -File tools\serve.ps1 -Port 8765
 ## 5. Bản phát hành
 
 - **GitHub Pages là bản chính** (nhánh `main`, cập nhật mỗi lần phát hành).
-- Tệp ZIP chỉ là ảnh chụp tại một thời điểm: không tự cập nhật, không chứa tiến độ học. Nên đặt tên kèm phiên bản, ví dụ `nhugnihon-1.4.1.zip`.
+- Tệp ZIP chỉ là ảnh chụp tại một thời điểm: không tự cập nhật, không chứa tiến độ học. Nên đặt tên kèm phiên bản, ví dụ `nhugnihon-1.4.2.zip`.
 
 ## 6. Cấu trúc
 
@@ -69,4 +69,4 @@ tools/  serve.ps1, build-strokes.ps1
 
 ## 9. Chưa kiểm thử đầy đủ
 
-Android, iPhone/Safari ở bản mới nhất, âm thanh và ghi âm thật, tắt mạng thật. Chi tiết: `BAO-CAO-KIEM-TRA.md`.
+Android, iPhone/Safari ở bản mới nhất, âm thanh và ghi âm thật, tắt mạng thật. Chi tiết: `BAO-CAO-KIEM-TRA.md`, `BAO-CAO-TRO-CHOI-1.4.2.md`.

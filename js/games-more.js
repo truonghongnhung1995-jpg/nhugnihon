@@ -14,8 +14,10 @@
   }
   const tokens = w => (w.ex.jp || "").trim().split(/\s+/);
   const sentences = scope => (scope === "weak" ? weakOf("word") : scope === "n5" ? G.pool("n5") : C.vocabList.filter(w => w.set === "kana" && G.scriptOfWord(w) === scope)).filter(w => tokens(w).length >= 3);
-  const dialogs = () => (JP.data.dialogs || []).map((d, i) => Object.assign({id: "dlg:" + i, type: "dialog"}, d));
-  const replies = () => (JP.data.replies || []).map((r, i) => ({id: "rep:" + i, type: "reply", r}));
+  /* Mã cố định theo nội dung (không theo thứ tự), để lịch sử không lệch khi thêm bớt dữ liệu */
+  const dialogs = () => (JP.data.dialogs || []).map(d => Object.assign({}, d, {id: "dlg:" + d.id, type: "dialog"}));
+  const replies = () => (JP.data.replies || []).map(r => ({id: "rep:" + r[6], type: "reply", r}));
+  const talkLabel = id => { const d = dialogs().find(x => x.id === id); if (d) return "Hội thoại: " + d.lines[0][1]; const r = replies().find(x => x.id === id); return r ? "Phản xạ: " + r.r[0] : null; };
 
   function kanjiQ(k, st) {
     const group = (JP.data.kanjiSimilar || []).find(g => g[0].includes(k.ch));
@@ -28,15 +30,16 @@
     const skill = !JP.srs.card(k.id) && st.mode === "new" ? "recog" : G.pickSkill(st.idx, k.id, skills);
     if (skill === "read" && ex) {
       const word = {id: k.id, type: "word", jp: ex.w, reading: ex.r, ro: "", vi: ex.vi};
-      return Object.assign(base, {item: word, key: k.id, skill, type: "ja", noKana: true, quiet: false, ask: `Từ này đọc thế nào? Gõ romaji (nghĩa: ${ex.vi})`, show: ex.w, say: ex.r, hint: `Bắt đầu bằng “${ex.r[0]}”`});
+      return Object.assign(base, {item: word, key: k.id, skill, type: "ja", readings: G.readingsOf(ex.w, ex.r), quiet: false, ask: `Từ này đọc thế nào? Gõ romaji hoặc kana (nghĩa: ${ex.vi})`, show: ex.w, say: ex.r, hint: `Bắt đầu bằng “${ex.r[0]}”`});
     }
     if (skill === "listen" && ex) {
       const wrong = u.sample(C.kanjiList.flatMap(x => x.ex).filter(e => e.r !== ex.r && !e.w.includes(k.ch)), 3);
       return Object.assign(base, {skill, type: "choice", ask: "Nghe rồi chọn từ bạn nghe được", opts: u.shuffle([ex, ...wrong]).map(e => e.w), right: ex.w, say: ex.r});
     }
     if (skill === "meaning") {
-      const ds = others(3);
-      return Object.assign(base, {skill, type: "choice", ask: "Chữ này nghĩa là gì?", show: k.ch, opts: u.shuffle([k, ...ds]).map(x => x.ro), right: k.ro, say: ex ? ex.r : ""});
+      /* Phương án là nghĩa tiếng Việt, không lặp nhau */
+      const meanings = u.sample(u.uniq(C.kanjiList.map(x => x.vi).filter(v => v !== k.vi)), 3);
+      return Object.assign(base, {skill, type: "choice", ask: "Chữ này nghĩa là gì?", show: k.ch, opts: u.shuffle([k.vi, ...meanings]), right: k.vi, say: ex ? ex.r : ""});
     }
     const near = group ? group[0].filter(c => c !== k.ch).map(c => C.kanji[c]).filter(Boolean) : [];
     const ds = near.concat(others(4).filter(x => !near.includes(x))).slice(0, 3);
@@ -49,12 +52,12 @@
       answer: `${w.ex.jp} – ${w.ex.vi.replace(/\.$/, "")}`, note: "Đáp án theo thứ tự của câu mẫu. " + (w.use || ""), hint: "Động từ hoặc です thường đứng cuối câu."};
   }
   function dialogQ(d) {
-    return {item: d, recordId: null, skill: "listen", type: "choice", ask: d.q, say: d.lines.map(l => l[1]).join(" "), opts: u.shuffle(d.opts), right: d.opts[0], noWhy: true,
+    return {item: d, recordId: d.id, skill: "listen", type: "choice", ask: d.q, say: d.lines.map(l => l[1]).join(" "), opts: u.shuffle(d.opts), right: d.opts[0], noWhy: true,
       answer: "Đáp án: " + d.opts[0], note: d.lines.map(l => `${l[0]}: ${l[1]} (${l[2]})`).join("  ")};
   }
   function replyQ(it) {
     const [q, qvi, ok, okvi, w1, w2] = it.r;
-    return {item: it, recordId: null, skill: "use", type: "choice", ask: "Chọn câu đáp phù hợp", show: q, long: true, say: q, quiet: false, opts: u.shuffle([ok, w1, w2]), right: ok, noWhy: true, limit: 12,
+    return {item: it, recordId: it.id, skill: "talk", type: "choice", ask: "Chọn câu đáp phù hợp", show: q, long: true, say: q, quiet: false, opts: u.shuffle([ok, w1, w2]), right: ok, noWhy: true, limit: 12,
       answer: `${q} (${qvi}) → ${ok} (${okvi})`};
   }
 
@@ -72,7 +75,7 @@
   });
 
   /* ================= GỢI Ý HẰNG NGÀY ================= */
-  const TRAINS = {rain: ["read", "meaning", "write"], build: ["write"], listen: ["listen"], fill: ["use"], order: ["use"], kanji: ["recog", "meaning"], dialog: ["listen"], reply: ["use"]};
+  const TRAINS = {rain: ["read", "meaning", "write"], build: ["write"], listen: ["listen"], fill: ["use"], order: ["use"], kanji: ["recog", "meaning"], dialog: ["listen"], reply: ["talk"]};
   function skillStats(idx) {
     const out = {}; Object.keys(G.SKILLS).forEach(k => out[k] = {n: 0, ok: 0, items: 0, mastered: 0});
     Object.values(idx).forEach(item => Object.entries(item).forEach(([k, s]) => { const o = out[k]; o.n += s.n; o.ok += s.ok; o.items++; if (s.mastered) o.mastered++; }));
@@ -111,6 +114,14 @@
     answers.forEach(e => { if (!e.item) return; if (last[e.item] && e.t - last[e.item] >= days * u.DAY) { n++; if (e.ok) ok++; } last[e.item] = e.t; });
     return {n, ok};
   }
+  function talkSection(answers) {
+    const list = answers.filter(e => e.item && talkLabel(e.item));
+    const total = dialogs().length + replies().length, seen = u.uniq(list.map(e => e.item)).length, ok = list.filter(e => e.ok).length;
+    const wrong = {}; list.forEach(e => { if (!e.ok) wrong[e.item] = (wrong[e.item] || 0) + 1; });
+    const top = Object.entries(wrong).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    return `<section class="card" id="talkStats"><h2>Hội thoại và phản xạ</h2><p class="small">${seen}/${total} tình huống đã luyện · ${list.length ? `đúng ${u.pct(ok, list.length)}% trong ${list.length} lượt` : "chưa có lượt nào"}</p>
+      ${top.map(([id, n]) => `<div class="lvl-row"><span class="jp">${u.esc(talkLabel(id))}</span><b class="num">sai ${n} lần</b></div>`).join("")}</section>`;
+  }
   function stats(root) {
     JP.timer.set(null);
     const answers = S.events.filter(e => e.act === "answer").sort((a, b) => a.t - b.t);
@@ -132,6 +143,7 @@
       <section class="card"><h2>Kỹ năng</h2>${Object.entries(G.SKILLS).map(([k, l]) => { const s = sk[k], p = u.pct(s.ok, s.n);
         const tag = s.n < 10 ? "chưa đủ dữ liệu" : p >= 80 ? "mạnh" : p < 60 ? "yếu" : "trung bình";
         return `<div class="lvl-row"><span>${l}</span><div class="progress"><i style="width:${p}%"></i></div><span class="small num">${s.n ? `${p}% · ${s.n} câu · ` : ""}${tag}</span></div>`; }).join("")}</section>
+      ${talkSection(answers)}
       <section class="card"><h2>Nội dung thường sai</h2>${top.length ? top.map(([id, n]) => `<div class="lvl-row"><span class="jp">${u.esc(C.label(C.item(id)))}</span><b class="num">${n} lần</b></div>`).join("") : `<p class="muted small">Chưa có.</p>`}</section>
       <section class="card"><h2>Đã thuộc (${mastered.length})</h2><p class="muted small">Phải tự nhớ đúng, không gợi ý, ở hai lần cách nhau từ 7 ngày, ở nhiều kỹ năng. Nhớ nghĩa thôi chưa tính.</p>${names(mastered)}
         <h2>Chưa thuộc (${ids.length - mastered.length})</h2>${names(ids.filter(id => !mastered.includes(id)))}</section>

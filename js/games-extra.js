@@ -26,6 +26,12 @@
       if (seen.has(front) || seen.has(back)) return;
       seen.add(front); seen.add(back); pairs.push({front, back, say: front});
     });
+    if (pairs.length < 2) {
+      H.stop(); JP.timer.set(null);
+      root.innerHTML = `<div class="card empty-state"><h2>Chưa đủ thẻ để chơi</h2><p class="muted small">Cần ít nhất 2 cặp khác nhau, phạm vi này mới có ${pairs.length}. Hãy học thêm hoặc chọn phạm vi khác.</p><a class="btn primary" href="#games">Chọn trò khác</a> <button class="btn ghost" id="fBack">Đổi phạm vi</button></div>`;
+      u.$("#fBack", root).onclick = () => JP.views.games(root, "flip");
+      return;
+    }
     const cards = u.shuffle(pairs.flatMap((p, i) => [{i, text: p.front, jp: true, say: p.say}, {i, text: p.back, jp: false}]));
     const st = H.setLive({open: [], found: 0, moves: 0, t0: Date.now(), lock: false});
     JP.timer.set("practice");
@@ -36,6 +42,7 @@
     const show = (j, on) => { const e = els[j]; e.classList.toggle("up", on); e.firstChild.textContent = on ? cards[j].text : "?"; e.setAttribute("aria-label", on ? cards[j].text : `Thẻ ${j + 1}, đang úp`); };
     const head = () => { u.$("#fPairs", root).textContent = `Cặp ${st.found}/${pairs.length}`; u.$("#fMoves", root).textContent = `${st.moves} lượt lật`; };
     head();
+    if (pairs.length < size) u.$("#fPairs", root).title = `Phạm vi này chỉ đủ ${pairs.length} cặp`;
     if (!challenge) { /* người mới được xem trước các thẻ */
       st.lock = true; cards.forEach((c, j) => show(j, true)); u.$("#fMsg", root).textContent = "Ghi nhớ vị trí trong vài giây…";
       st.fallT = setTimeout(() => { if (!H.isLive(st)) return; cards.forEach((c, j) => show(j, false)); st.lock = false; u.$("#fMsg", root).textContent = ""; }, 4000);
@@ -73,8 +80,19 @@
     st.cleanup = release;
     st.partial = () => ({game: "speak", score: st.good, total: st.answered || 0, streak: 0});
     st.end = pref.mode === "challenge" && pref.len ? Date.now() + pref.len * 60000 : 0;
+    const clockText = () => {
+      if (!st.end) return pref.mode === "new" ? "Không bấm giờ" : "Tự do";
+      const left = Math.max(0, Math.round((st.end - Date.now()) / 1000)); return `Còn ${Math.floor(left / 60)}:${u.pad(left % 60)}`;
+    };
+    if (!words.length) { H.stop(); root.innerHTML = `<div class="empty">Chưa có ${pref.unit === "sentence" ? "câu" : "từ"} phù hợp trong phạm vi này.</div><div class="row center"><a class="btn" href="#games">Chọn trò khác</a></div>`; return; }
     JP.timer.set("practice");
     next();
+    /* Đồng hồ: hết giờ thì tự kết thúc, kể cả khi đang đọc hoặc đang ghi âm */
+    if (H.isLive(st)) st.clockT = setInterval(() => {
+      if (!H.isLive(st)) return;
+      const c = u.$("#sClock", root); if (c) c.textContent = clockText();
+      if (st.end && Date.now() >= st.end) { u.toast("Hết giờ."); done(); }
+    }, 500);
 
     function done() {
       const asked = st.answered || 0;
@@ -86,9 +104,14 @@
       if (!H.isLive(st)) return;
       release();
       if ((!st.end && st.asked >= total) || (st.end && Date.now() >= st.end)) return done();
-      const k = st.later.findIndex(x => x.at <= st.asked);
+      /* Không lặp lại từ vừa đọc khi còn nội dung khác */
+      const fresh = x => words.length < 2 || x.id !== st.last;
+      const k = st.later.findIndex(x => x.at <= st.asked && fresh(x.item));
       let w = k >= 0 ? st.later.splice(k, 1)[0].item : null;
-      if (!w) { if (!st.queue.length) st.queue = G.pick(words, 20); const i = st.queue.findIndex(x => x.id !== st.last); w = st.queue.splice(Math.max(0, i), 1)[0]; }
+      if (!w) {
+        if (!st.queue.some(fresh)) st.queue = st.queue.concat(G.pick(words.filter(fresh), 20));
+        const i = st.queue.findIndex(fresh); w = i >= 0 ? st.queue.splice(i, 1)[0] : null;
+      }
       if (!w) return done();
       st.last = w.id; st.asked++; show(w);
     }
@@ -97,7 +120,7 @@
       const text = sentence ? w.ex.jp : w.reading, say = sentence ? (w.ex.say || w.ex.jp) : w.reading, ro = sentence ? w.ex.ro : w.ro, vi = sentence ? w.ex.vi : w.vi;
       const canRec = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
       const rs = JP.speech.recStatus();
-      root.innerHTML = `<div class="quiz game"><div class="q-head"><span class="pill">Lượt ${st.asked}${!st.end && total !== Infinity ? "/" + total : ""}</span><span class="badge">Giọng máy</span><span class="muted small num">Giống mẫu ${st.good}</span></div>
+      root.innerHTML = `<div class="quiz game"><div class="q-head"><span class="pill">Lượt ${st.asked}${!st.end && total !== Infinity ? "/" + total : ""}</span><span class="muted small num" id="sClock">${clockText()}</span><span class="badge">Giọng máy</span><span class="muted small num">Giống mẫu ${st.good}</span></div>
         <div class="q-card"><p class="q-ask">Nghe mẫu rồi đọc theo</p>
           <div class="${sentence ? "q-sentence" : "q-big"} jp" lang="ja">${sentence ? u.ruby(w.ex.raw || text) : u.esc(text)}</div>
           ${pref.mode === "new" ? `<div class="muted small center">${u.esc(ro)}</div><div class="q-vi">${u.esc(vi)}</div>` : ""}

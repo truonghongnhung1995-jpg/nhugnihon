@@ -4,9 +4,9 @@
 JP.GC = (() => {
   const u = JP.u, C = JP.C, S = JP.S;
 
-  /* ----- Sáu kỹ năng ----- */
-  const SKILLS = {recog: "Nhận mặt chữ", read: "Nhớ cách đọc", meaning: "Nhớ nghĩa", listen: "Nghe hiểu", write: "Viết", use: "Dùng trong câu"};
-  const MAP = {recog: "recog", kanji: "recog", read: "read", vocab: "meaning", meaning: "meaning", listen: "listen", write: "write", grammar: "use", use: "use"};
+  /* ----- Các kỹ năng ----- */
+  const SKILLS = {recog: "Nhận mặt chữ", read: "Nhớ cách đọc", meaning: "Nhớ nghĩa", listen: "Nghe hiểu", write: "Viết", use: "Dùng trong câu", talk: "Phản xạ giao tiếp"};
+  const MAP = {recog: "recog", kanji: "recog", read: "read", vocab: "meaning", meaning: "meaning", listen: "listen", write: "write", grammar: "use", use: "use", talk: "talk"};
 
   /* Trạng thái kỹ năng của mọi mục: id → kỹ năng → {n, ok, wrong, lastOk, since, mastered}
      "Đã thuộc" = sau lần sai gần nhất, tự nhớ đúng (không gợi ý) ở hai thời điểm cách nhau từ 7 ngày. */
@@ -33,7 +33,7 @@ JP.GC = (() => {
   const TIERS = ["Đến hạn ôn", "Hay sai", "Chưa chắc", "Mới học", "Duy trì"];
   function tier(id, idx, now = Date.now()) {
     const c = JP.srs.card(id);
-    if (!c) return 3;
+    if (!c) { const h = Object.values(idx[id] || {}); return !h.length ? 3 : h.some(s => !s.lastOk) ? 1 : h.every(s => s.mastered) ? 4 : 2; } /* không có thẻ ôn: xếp theo lịch sử */
     if (c.due <= now) return 0;
     if ((c.wrong >= 2 && c.wrong / (c.wrong + c.right) >= 0.3) || Object.values(idx[id] || {}).some(s => !s.lastOk)) return 1;
     if (c.iv >= 7) return 4;
@@ -68,6 +68,25 @@ JP.GC = (() => {
     if (L && items.length < 8) { C.lessonChars(L).forEach(ch => items.push(C.kana[ch])); C.lessonWords(L).forEach(id => items.push(C.vocab[id])); }
     return [...new Map(items.filter(Boolean).map(it => [it.id, it])).values()];
   }
+  /* Chữ đã học của một bảng: bài đã bắt đầu hoặc chữ đã có thẻ ôn (Học tự do: cả bảng).
+     Chưa học gì thì lấy chữ của bài đầu. Dùng để chọn phương án nhiễu. */
+  function learnedChars(sc) {
+    if (S.settings.mode === "free") return C.kanaList.filter(k => k.script === sc).map(k => k.ch);
+    const set = new Set(scriptLessons(sc).filter(L => S.lesson(L.id)).flatMap(C.lessonChars));
+    C.kanaList.filter(k => k.script === sc && JP.srs.card(k.id)).forEach(k => set.add(k.ch));
+    if (!set.size) { const L = firstLesson(sc); if (L) C.lessonChars(L).forEach(ch => set.add(ch)); }
+    return [...set];
+  }
+  /* Mọi chữ trong cách đọc đã học chưa (bỏ qua âm ngắt, trường âm, chữ nhỏ) */
+  const readable = reading => { const sc = u.isKata(reading) ? "kata" : "hira", have = new Set(learnedChars(sc).join("")); return [...reading].every(ch => /[っッーゃゅょャュョァィゥェォ]/.test(ch) || have.has(ch)); };
+  /* Từ đã học trong phạm vi đang chơi */
+  const scopeWords = scope => (scope === "weak" ? ["hira", "kata", "n5"].flatMap(s => s === "n5" || unlocked(s) ? pool(s) : []) : pool(scope)).filter(it => it.type === "word");
+  /* Các cách đọc được chấp nhận của một từ Kanji (một số từ có hai cách đọc thông dụng) */
+  const READ_ALT = {"何": ["なに", "なん"], "四": ["よん", "し"], "七": ["なな", "しち"], "九": ["きゅう", "く"], "日本": ["にほん", "にっぽん"]};
+  const readingsOf = (written, reading) => [...new Set([reading].concat(READ_ALT[written] || []))];
+  /* Câu hỏi cách đọc: nhận romaji hoặc kana; chép lại chữ Kanji không được tính */
+  const hasKanjiChar = s => /[一-龯々]/.test(s);
+  const readMatch = (input, readings) => !hasKanjiChar(input) && readings.some(r => jaMatch(input, {jp: "", ro: "", reading: r}));
   /* Từ để xếp chữ: cần ít nhất 2 nhịp; thiếu thì bổ sung từ ngắn cùng bảng chữ */
   function wordPool(scope) {
     const ok = w => w.type === "word" && JP.gen.morae(w.reading).length >= 2;
@@ -146,9 +165,9 @@ JP.GC = (() => {
 
   /* ----- Ghi kết quả ----- */
   /* mode: "recall" tự nhớ ra, "recog" chọn/nhận ra. hint: có dùng gợi ý. */
-  const record = (id, ok, skill, game, mode, hint) => S.answer(id, ok, skill, "game:" + game, {game, mode, hint: !!hint});
+  const record = (id, ok, skill, game, mode, hint) => S.answer(id, ok, skill, "game:" + game, Object.assign({game, mode, hint: !!hint}, /^(dlg|rep):/.test(id || "") ? {noSrs: true} : null));
   const finish = (game, r) => S.log({act: "game", item: game, score: r.score, total: r.total, streak: r.streak, mode: r.mode});
   const best = game => S.events.filter(e => e.act === "game" && e.item === game && e.mode === "challenge").reduce((a, e) => ({score: Math.max(a.score, e.score || 0), streak: Math.max(a.streak, e.streak || 0)}), {score: 0, streak: 0});
 
-  return {SKILLS, skillIndex, pickSkill, TIERS, tier, pick, unlocked, firstLesson, pool, wordPool, scriptOfWord, romaToKana, canon, jaMatch, synonyms, meaningMatch, roMatch, viMatch, record, finish, best};
+  return {SKILLS, skillIndex, pickSkill, TIERS, tier, pick, unlocked, firstLesson, pool, wordPool, scriptOfWord, romaToKana, canon, jaMatch, learnedChars, readable, scopeWords, readingsOf, readMatch, hasKanjiChar, synonyms, meaningMatch, roMatch, viMatch, record, finish, best};
 })();
