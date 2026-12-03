@@ -1,6 +1,6 @@
 # Bố cục mới – bản 1.11.0
 
-Ngày 2026-12-03. Áp dụng bộ bản vẽ người dùng đã duyệt. Thử trên Windows, trình duyệt Chromium trong ứng dụng Claude và Edge không giao diện. **Chưa đẩy lên GitHub.**
+Ngày 2026-12-03. Áp dụng bộ bản vẽ người dùng đã duyệt. Thử trên Windows, trình duyệt Chromium trong ứng dụng Claude và Edge không giao diện. Đã đẩy lên GitHub cùng bản 1.11.1 (biểu tượng mới); nâng cấp từ 1.10.0 trên link thật giữ nguyên dữ liệu mẫu.
 
 ## Thay đổi
 
