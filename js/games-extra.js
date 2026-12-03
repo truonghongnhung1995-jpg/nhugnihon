@@ -51,7 +51,7 @@
       const j = +e.dataset.j;
       if (st.lock || e.classList.contains("up")) return;
       show(j, true); st.open.push(j);
-      if (cards[j].jp && JP.speech.status().ok) JP.speech.speak(cards[j].say);
+      if (cards[j].jp && JP.speech.canSay(cards[j].say)) JP.speech.speak(cards[j].say);
       if (st.open.length < 2) return;
       st.moves++; const [a, b] = st.open; st.open = [];
       if (cards[a].i === cards[b].i) {
@@ -120,7 +120,7 @@
       const text = sentence ? w.ex.jp : w.reading, say = sentence ? (w.ex.say || w.ex.jp) : w.reading, ro = sentence ? w.ex.ro : w.ro, vi = sentence ? w.ex.vi : w.vi;
       const canRec = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
       const rs = JP.speech.recStatus();
-      root.innerHTML = `<div class="quiz game"><div class="q-head"><span class="pill">Lượt ${st.asked}${!st.end && total !== Infinity ? "/" + total : ""}</span><span class="muted small num" id="sClock">${clockText()}</span><span class="badge">Giọng máy</span><span class="muted small num">Giống mẫu ${st.good}</span></div>
+      root.innerHTML = `<div class="quiz game"><div class="q-head"><span class="pill">Lượt ${st.asked}${!st.end && total !== Infinity ? "/" + total : ""}</span><span class="muted small num" id="sClock">${clockText()}</span><span class="badge">${JP.speech.recorded(say) ? "Người bản xứ" : "Giọng máy"}</span><span class="muted small num">Giống mẫu ${st.good}</span></div>
         <div class="q-card"><p class="q-ask">Nghe mẫu rồi đọc theo</p>
           <div class="${sentence ? "q-sentence" : "q-big"} jp" lang="ja">${sentence ? u.ruby(w.ex.raw || text) : u.esc(text)}</div>
           ${pref.mode === "new" ? `<div class="muted small center">${u.esc(ro)}</div><div class="q-vi">${u.esc(vi)}</div>` : ""}

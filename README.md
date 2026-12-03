@@ -2,7 +2,7 @@
 
 App học tiếng Nhật miễn phí cho người Việt, từ con số 0 đến JLPT N5. Chạy trên trình duyệt, cài được như app, học được khi mất mạng. Không quảng cáo, không API trả phí. Đăng nhập Google **không bắt buộc**, chỉ dùng để đồng bộ tiến độ giữa các máy.
 
-**Phiên bản: 1.4.2** · Link: https://truonghongnhung1995-jpg.github.io/nhugnihon/
+**Phiên bản: 1.5.0** · Link: https://truonghongnhung1995-jpg.github.io/nhugnihon/
 
 ## 1. Có gì trong app
 
@@ -33,8 +33,10 @@ powershell -ExecutionPolicy Bypass -File tools\serve.ps1 -Port 8765
 
 ## 4. Giọng đọc
 
-1. Tệp thu âm người bản ngữ, khai báo trong `data/audio-index.js` (**hiện chưa có tệp nào**).
+1. Tệp thu âm người bản ngữ, khai báo nguồn và giấy phép trong `data/audio-index.js`, tệp đặt trong `audio/` (**hiện chưa có tệp nào**).
 2. Giọng tiếng Nhật của thiết bị. Nếu máy chưa có giọng Nhật, xem Hồ sơ → Âm thanh để cài.
+
+Sau mỗi lần phát, app ghi rõ đó là giọng máy hay người bản xứ, kèm nút nghe lại. Khi đã có tệp thu âm, Hồ sơ → Âm thanh cho tải về để nghe offline.
 
 ## 5. Bản phát hành
 
@@ -69,4 +71,4 @@ tools/  serve.ps1, build-strokes.ps1
 
 ## 9. Chưa kiểm thử đầy đủ
 
-Android, iPhone/Safari ở bản mới nhất, âm thanh và ghi âm thật, tắt mạng thật. Chi tiết: `BAO-CAO-KIEM-TRA.md`, `BAO-CAO-TRO-CHOI-1.4.2.md`.
+Android, iPhone/Safari ở bản mới nhất, âm thanh và ghi âm thật, tắt mạng thật. Chi tiết: `BAO-CAO-KIEM-TRA.md`, `BAO-CAO-TRO-CHOI-1.4.2.md`, `BAO-CAO-HOAN-THIEN-1.5.0.md`.

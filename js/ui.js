@@ -81,7 +81,7 @@ JP.ui = (() => {
       <dl class="kv">
         <dt>Nghĩa</dt><dd>${u.esc(w.vi)}</dd>
         <dt>Từ loại</dt><dd>${u.esc(w.pos)}</dd>
-        <dt>Cấp độ</dt><dd>${w.level === "Khác" ? "Từ bổ trợ (ngoài danh sách N5/N4)" : u.esc(w.level)}${w.verify ? ' <span class="badge verify">cần kiểm chứng</span>' : ""}</dd>
+        <dt>Cấp độ</dt><dd>${w.level === "Khác" ? (w.verify ? "Chưa xác định cấp độ" : "Từ bổ trợ (ngoài danh sách N5/N4)") : u.esc(w.level)}${w.verify ? ' <span class="badge verify">cần kiểm chứng</span>' : ""}</dd>
         <dt>Cách dùng</dt><dd>${u.esc(w.use)}</dd>
         <dt>Ghi nhớ</dt><dd>${JP.srs.LEVEL_LABEL[JP.srs.level(w.id)]}${c ? ` · đúng ${c.right}, sai ${c.wrong}` : ""}</dd>
       </dl>
@@ -99,7 +99,7 @@ JP.ui = (() => {
         <div class="kd-info"><div class="kd-ro">${u.esc(k.hv)}</div><p><b>${u.esc(k.vi)}</b></p>
         <dl class="kv small"><dt>Âm On</dt><dd class="jp">${u.esc(k.on.join("、") || "—")}</dd><dt>Âm Kun</dt><dd class="jp">${u.esc(k.kun.join("、") || "—")}</dd>
         <dt>Số nét</dt><dd>${JP.write.count(k.ch) || "?"}</dd><dt>Ghi nhớ</dt><dd>${JP.srs.LEVEL_LABEL[JP.srs.level(k.id)]}</dd></dl>
-        ${k.verify ? `<span class="badge verify">cần kiểm chứng cấp độ</span>` : ""}</div></div>
+        ${k.verify ? `<span class="badge verify">cần kiểm chứng cấp độ</span><p class="muted small">${u.esc(k.refNote)}</p>` : ""}</div></div>
       <p class="muted small">Âm On là cách đọc gốc Hán (viết bằng Katakana), thường dùng trong từ ghép. Âm Kun là cách đọc thuần Nhật (Hiragana), thường dùng khi chữ đứng một mình hoặc có đuôi Hiragana.</p>
       <p class="eyebrow">Từ ví dụ</p><div class="examples">${k.ex.map(e => `<div class="ex-row">${spk(e.r)}<div><span class="jp ex-jp" lang="ja">${u.esc(e.w)}</span> <span class="jp muted">${u.esc(e.r)}</span><div class="ex-vi">${u.esc(e.vi)}</div></div></div>`).join("")}</div>
       <p class="eyebrow">Luyện viết</p><div id="kdPad"></div></div>`, k.ch + " · " + k.hv);

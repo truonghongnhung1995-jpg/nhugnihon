@@ -128,17 +128,24 @@ JP.gen = (() => {
   /* ----- Kanji ----- */
   const kOthers = k => C.kanjiList.filter(x => x.ch !== k.ch);
   const exText = k => k.ex.slice(0, 2).map(e => `${e.w} (${e.r}) – ${e.vi}`).join("; ");
+  /* Nghĩa tiếng Việt là chính; âm Hán Việt chỉ là mẹo nhớ, ghi tách riêng */
+  const hvName = k => k.hv.charAt(0) + k.hv.slice(1).toLowerCase();
+  const kanjiSays = k => `Chữ ${k.ch} nghĩa là “${k.vi}” (âm Hán Việt để dễ nhớ: ${hvName(k)}).`;
   function kanjiMeaning(k) {
-    const ds = distinct(kOthers(k).filter(x => x.lesson === k.lesson), kOthers(k), 3, x => x.ro, k);
+    const ds = distinct(kOthers(k).filter(x => x.lesson === k.lesson), kOthers(k), 3, x => x.vi, k);
     return {kind: "mc", skill: "kanji", itemId: k.id, ask: "Chữ Kanji này nghĩa là gì?", big: k.ch,
-      opts: u.shuffle([k, ...ds]).map(x => ({val: x.ro, label: x.ro})), answer: k.ro,
-      explain: v => `${k.ch} (${k.hv}) nghĩa là ${k.vi}. Ví dụ: ${exText(k)}.`};
+      opts: u.shuffle([k, ...ds]).map(x => ({val: x.vi, label: x.vi})), answer: k.vi,
+      explain: v => {
+        const o = v !== k.vi && C.kanjiList.find(x => x.vi === v);
+        return `${kanjiSays(k)} Gặp trong từ: ${exText(k)}.` + (o ? ` Còn “${v}” là nghĩa của chữ ${o.ch}.` : "");
+      }};
   }
   function kanjiFromMeaning(k) {
-    const ds = distinct(kOthers(k).filter(x => x.lesson === k.lesson), kOthers(k), 3, x => x.ch, k);
-    return {kind: "mc", skill: "kanji", itemId: k.id, ask: "Chọn chữ Kanji có nghĩa:", bigVi: k.ro,
+    const other = x => x.vi !== k.vi; /* chữ cùng nghĩa không được làm đáp án sai */
+    const ds = distinct(kOthers(k).filter(x => other(x) && x.lesson === k.lesson), kOthers(k).filter(other), 3, x => x.ch, k);
+    return {kind: "mc", skill: "kanji", itemId: k.id, ask: "Chọn chữ Kanji có nghĩa:", bigVi: k.vi,
       opts: u.shuffle([k, ...ds]).map(x => ({val: x.ch, label: x.ch, jp: true})), answer: k.ch,
-      explain: v => `${k.hv} (${k.vi}) là ${k.ch}.` + (v !== k.ch ? ` ${v} là ${(C.kanji[v] || {}).ro || "chữ khác"}.` : "")};
+      explain: v => `${kanjiSays(k)} Gặp trong từ: ${exText(k)}.` + (v !== k.ch && C.kanji[v] ? ` Còn chữ ${v} nghĩa là “${C.kanji[v].vi}”.` : "")};
   }
   function kanjiRead(k) {
     const e = u.sample(k.ex, 1)[0]; if (!e) return kanjiMeaning(k);
@@ -148,7 +155,7 @@ JP.gen = (() => {
       opts: u.shuffle([e, ...ds]).map(x => ({val: x.r, label: x.r, jp: true})), answer: e.r,
       explain: v => `${e.w} đọc là ${e.r} (${e.vi}). Chữ ${k.ch}: âm On ${k.on.join("、") || "—"}, âm Kun ${k.kun.join("、") || "—"}.`};
   }
-  const writeKanji = k => ({kind: "write", skill: "write", itemId: k.id, ch: k.ch, ro: k.hv, ask: `Viết chữ ${k.hv} (${k.vi}) theo đúng thứ tự nét`});
+  const writeKanji = k => ({kind: "write", skill: "write", itemId: k.id, ch: k.ch, ro: k.hv, ask: `Viết chữ Kanji có nghĩa “${k.vi}” (âm Hán Việt: ${hvName(k)}) theo đúng thứ tự nét`});
 
   /* ----- Ngữ pháp: câu hỏi soạn sẵn của từng điểm ngữ pháp ----- */
   const grammarQs = g => (g.quiz || []).map((x, i) => Object.assign(authored(x, g.key, i), {skill: "grammar", itemId: g.id, src: "gram:" + g.key + "#" + i}));
@@ -381,7 +388,7 @@ JP.quiz = (() => {
       const fb = u.$("#fb", root);
       fb.className = "feedback " + (ok ? "ok" : "bad");
       fb.textContent = (ok ? "Đúng. " : "Chưa đúng. ") + u.plain(info || (q.explain ? q.explain(v) : ""));
-      if (q.say && q.kind !== "speak" && q.sayAfter !== false) JP.speech.status().ok && JP.speech.speak(q.say);
+      if (q.say && q.kind !== "speak" && q.sayAfter !== false) JP.speech.canSay(q.say) && JP.speech.speak(q.say);
       const n = u.$("#qNext", root); n.hidden = false; n.focus();
     }
     function speakBody(q) {

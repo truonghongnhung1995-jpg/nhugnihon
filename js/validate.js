@@ -89,6 +89,14 @@ JP.validate = function () {
   (D.replies || []).forEach((r, i) => { if (r.length !== 7 || new Set([r[2], r[4], r[5]]).size !== 3) err(`Câu phản xạ ${i + 1} không hợp lệ`); });
   (D.pairs || []).forEach((p, i) => { if (p.length !== 3 || !D.pairKinds[p[0]] || p.slice(1).some(s => s.split("|").length !== 3)) err(`Cặp âm ${i + 1} không hợp lệ`); });
 
+  /* Tệp thu âm: phải có nguồn, giấy phép và khóa đúng dạng */
+  Object.entries(D.audio || {}).forEach(([key, r]) => {
+    const s = (D.audioSources || {})[r.source];
+    if (!/^audio\/[\w./-]+\.(mp3|m4a|ogg|opus|aac|wav)$/.test(r.file || "") || r.file.includes("..")) err(`Âm thanh "${key}": đường dẫn tệp không hợp lệ`);
+    if (!s || !s.name || !s.license || !s.url) err(`Âm thanh "${key}": thiếu nguồn hoặc giấy phép`);
+    if (JP.speech.audioKey(key) !== key) err(`Âm thanh "${key}": khóa còn dấu câu hoặc khoảng trắng`);
+  });
+
   /* Gia sư */
   const known = ["trinh_do", "bai_hoc"];
   D.tutor.prompts.forEach(p => {

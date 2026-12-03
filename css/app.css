@@ -466,5 +466,12 @@ ruby rt { font-size: .55em; color: var(--muted); font-weight: 400; letter-spacin
 /* ---------- Thông báo ---------- */
 .toast { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: .9rem; max-width: min(92vw, 480px); box-shadow: var(--shadow); }
 @media (min-width: 900px) { .toast { bottom: 24px; left: calc(50% + 110px); } }
+/* Thẻ nguồn âm thanh sau mỗi lần phát */
+#voiceChip { position: fixed; z-index: 55; right: 8px; top: calc(6px + env(safe-area-inset-top));display: flex; gap: 8px; align-items: center; max-width: min(94vw, 460px); padding: 6px 8px 6px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: .78rem; box-shadow: var(--shadow); }
+#voiceChip[hidden] { display: none; }
+#voiceChip.native { border-color: var(--ok-line); background: var(--ok-bg); }
+#voiceChip .btn { flex: none; }
+#voiceChip .vc-x { flex: none; border: 0; background: none; color: var(--ink-2); font-size: 1.1rem; line-height: 1; padding: 4px 6px; cursor: pointer; }
+@media (min-width: 900px) { #voiceChip { top: 12px; right: 16px; } }
 .update-bar { position: fixed; z-index: 30; left: 12px; right: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: var(--accent-soft); border: 1px solid var(--accent); padding: 10px 14px; border-radius: 14px; box-shadow: var(--shadow); }
 .update-bar span { flex: 1 1 200px; font-weight: 550; }

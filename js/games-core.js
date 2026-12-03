@@ -82,21 +82,25 @@ JP.GC = (() => {
   /* Từ đã học trong phạm vi đang chơi */
   const scopeWords = scope => (scope === "weak" ? ["hira", "kata", "n5"].flatMap(s => s === "n5" || unlocked(s) ? pool(s) : []) : pool(scope)).filter(it => it.type === "word");
   /* Các cách đọc được chấp nhận của một từ Kanji (một số từ có hai cách đọc thông dụng) */
-  const READ_ALT = {"何": ["なに", "なん"], "四": ["よん", "し"], "七": ["なな", "しち"], "九": ["きゅう", "く"], "日本": ["にほん", "にっぽん"]};
+  /* Cách đọc khác cũng đúng với cùng cách viết và cùng nghĩa đang hỏi (từ ví dụ của Kanji) */
+  const READ_ALT = {"何": ["なに", "なん"], "四": ["よん", "し", "よ"], "七": ["なな", "しち"], "九": ["きゅう", "く"], "十": ["じゅう", "とお"],
+    "日本": ["にほん", "にっぽん"], "日本人": ["にほんじん", "にっぽんじん"], "今日": ["きょう", "こんにち"], "毎年": ["まいとし", "まいねん"]};
   const readingsOf = (written, reading) => [...new Set([reading].concat(READ_ALT[written] || []))];
   /* Câu hỏi cách đọc: nhận romaji hoặc kana; chép lại chữ Kanji không được tính */
   const hasKanjiChar = s => /[一-龯々]/.test(s);
   const readMatch = (input, readings) => !hasKanjiChar(input) && readings.some(r => jaMatch(input, {jp: "", ro: "", reading: r}));
-  /* Từ để xếp chữ: cần ít nhất 2 nhịp; thiếu thì bổ sung từ ngắn cùng bảng chữ */
+  /* Thêm từ cho đủ 8 khi bài đang học quá ít: chỉ lấy từ gồm toàn chữ đã học, ưu tiên từ ngắn */
+  function padReadable(words, scope, ok) {
+    if (words.length >= 8 || scope === "weak" || scope === "n5") return words;
+    const have = new Set(words.map(w => w.id));
+    C.vocabList.filter(w => !have.has(w.id) && ok(w) && scriptOfWord(w) === scope && readable(w.reading))
+      .sort((a, b) => a.reading.length - b.reading.length).slice(0, 8 - words.length).forEach(w => words.push(w));
+    return words;
+  }
+  /* Từ để xếp chữ: cần ít nhất 2 nhịp và mọi chữ trong từ đã học */
   function wordPool(scope) {
     const ok = w => w.type === "word" && JP.gen.morae(w.reading).length >= 2;
-    const words = pool(scope).filter(ok);
-    if (words.length < 8 && scope !== "weak" && scope !== "n5") {
-      const have = new Set(words.map(w => w.id));
-      C.vocabList.filter(w => w.set === "kana" && ok(w) && scriptOfWord(w) === scope && !have.has(w.id))
-        .sort((a, b) => a.reading.length - b.reading.length).slice(0, 8 - words.length).forEach(w => words.push(w));
-    }
-    return words;
+    return padReadable(pool(scope).filter(w => ok(w) && readable(w.reading)), scope, ok);
   }
 
   /* ----- Bộ gõ: romaji → hiragana ----- */
@@ -169,5 +173,5 @@ JP.GC = (() => {
   const finish = (game, r) => S.log({act: "game", item: game, score: r.score, total: r.total, streak: r.streak, mode: r.mode});
   const best = game => S.events.filter(e => e.act === "game" && e.item === game && e.mode === "challenge").reduce((a, e) => ({score: Math.max(a.score, e.score || 0), streak: Math.max(a.streak, e.streak || 0)}), {score: 0, streak: 0});
 
-  return {SKILLS, skillIndex, pickSkill, TIERS, tier, pick, unlocked, firstLesson, pool, wordPool, scriptOfWord, romaToKana, canon, jaMatch, learnedChars, readable, scopeWords, readingsOf, readMatch, hasKanjiChar, synonyms, meaningMatch, roMatch, viMatch, record, finish, best};
+  return {SKILLS, skillIndex, pickSkill, TIERS, tier, pick, unlocked, firstLesson, pool, wordPool, scriptOfWord, romaToKana, canon, jaMatch, padReadable, learnedChars, readable, scopeWords, readingsOf, readMatch, hasKanjiChar, synonyms, meaningMatch, roMatch, viMatch, record, finish, best};
 })();

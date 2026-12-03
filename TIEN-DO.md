@@ -1,6 +1,6 @@
 # Tiến độ dự án Nhugnihon
 
-Cập nhật: 2026-12-03. **Bản trong thư mục này: 1.4.2.** Bản trên GitHub Pages có thể cũ hơn cho đến khi được đẩy lên (xem `JP.VERSION` trên link).
+Cập nhật: 2026-12-03. **Bản trong thư mục này: 1.5.0.** Bản trên GitHub Pages có thể cũ hơn cho đến khi được đẩy lên (xem `JP.VERSION` trên link).
 
 ## Đã có
 - Nhập môn, Hiragana, Katakana (bản 1.0.x).
@@ -9,6 +9,7 @@ Cập nhật: 2026-12-03. **Bản trong thư mục này: 1.4.2.** Bản trên Gi
 - JLPT N5: 26 bài, 105 Kanji, 51 mẫu ngữ pháp (1.4.0).
 - Khắc phục 11 lỗi trong `BAO-CAO-KIEM-TRA.md` (1.4.1).
 - Sửa 9 lỗi trò chơi, xem `BAO-CAO-TRO-CHOI-1.4.2.md` (1.4.2).
+- Giới hạn từ hỏi theo chữ đã học, cách đọc thay thế, bài luyện Kanji dùng nghĩa tiếng Việt, khung Native Audio, đối chiếu cấp độ 26 Kanji, xem `BAO-CAO-HOAN-THIEN-1.5.0.md` (1.5.0).
 
 ## Chưa kiểm thử thực tế
 Android; iPhone/Safari ở bản mới nhất; âm thanh, ghi âm, nhận diện giọng nói thật; tắt mạng thật; nâng cấp trên máy đang giữ dữ liệu bản cũ; `Mo-app.bat` bấm đúp. Máy Windows chính chưa cài giọng tiếng Nhật.
@@ -16,8 +17,8 @@ Android; iPhone/Safari ở bản mới nhất; âm thanh, ghi âm, nhận diện
 ## Cần bổ sung (chưa làm)
 - Mở rộng N5 từ 414 từ lên khoảng 800 (kế hoạch ở cuối `BAO-CAO-KIEM-TRA.md`).
 - Thêm bài đọc, bài nghe N5. Rà tiếng Nhật bởi người rành.
-- Tệp thu âm người bản ngữ có giấy phép (kèm gói tải offline, nhãn nguồn trong trò chơi).
-- Đối chiếu 26 Kanji "cần kiểm chứng", từ りんご và ゼロ.
+- Tải tệp thu âm Kanji alive (CC BY 4.0; cần người dùng đồng ý tải khoảng 124 MB), viết công cụ nhập vào `audio/` và `data/audio-index.js`. Chưa có nguồn cho Kana đơn, câu, hội thoại.
+- Rà cách đọc, nghĩa N5 với JMdict và KANJIDIC2 (cần đồng ý tải).
 - N4–N1.
 
 ## Phát hành

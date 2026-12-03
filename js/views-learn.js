@@ -203,7 +203,7 @@ JP.views = JP.views || {};
       const front = isW ? (it.script === "kanji" ? it.jp : it.reading) : isG ? u.plain(it.title) : it.ch;
       const ask = isW ? (it.script === "kanji" ? "Từ này đọc thế nào? Nghĩa là gì?" : "Từ này nghĩa là gì?") : isK ? "Chữ này nghĩa là gì? Đọc thế nào?" : isG ? "Mẫu câu này nghĩa là gì? Cho một ví dụ." : "Chữ này đọc là gì?";
       const back = isW ? `<div class="flash-ans">${u.esc(it.vi)}</div>${it.script === "kanji" ? `<div class="jp">${u.esc(it.reading)}</div>` : ""}<div class="muted">${u.esc(it.ro)}</div><div class="ex-mini"><span class="jp">${it.ex.html}</span> <span class="muted">${u.esc(it.ex.vi)}</span></div>`
-        : isK ? `<div class="flash-ans">${u.esc(it.ro)}</div><div class="muted small jp">On: ${u.esc(it.on.join("、") || "—")} · Kun: ${u.esc(it.kun.join("、") || "—")}</div><div class="ex-mini">${it.ex.slice(0, 2).map(e => `<span class="jp">${u.esc(e.w)}（${u.esc(e.r)}）</span> <span class="muted">${u.esc(e.vi)}</span>`).join("<br>")}</div>`
+        : isK ? `<div class="flash-ans">${u.esc(it.vi)}</div><div class="muted small">Âm Hán Việt (mẹo nhớ): ${u.esc(it.hv.charAt(0) + it.hv.slice(1).toLowerCase())}</div><div class="muted small jp">On: ${u.esc(it.on.join("、") || "—")} · Kun: ${u.esc(it.kun.join("、") || "—")}</div><div class="ex-mini">${it.ex.slice(0, 2).map(e => `<span class="jp">${u.esc(e.w)}（${u.esc(e.r)}）</span> <span class="muted">${u.esc(e.vi)}</span>`).join("<br>")}</div>`
         : isG ? `<div class="flash-ans">${u.esc(it.meaning)}</div>${it.ex[0] ? `<div class="ex-mini"><span class="jp">${u.ruby(it.ex[0].jp)}</span> <span class="muted">${u.esc(it.ex[0].vi)}</span></div>` : ""}`
         : `<div class="flash-ans">${u.esc(it.ro)}</div>`;
       root.innerHTML = `<header class="page-head"><h1>${u.esc(title || "Ôn tập")}</h1><span class="muted small num">${Math.min(i, total)}/${total}</span></header>
@@ -218,7 +218,7 @@ JP.views = JP.views || {};
         ${revealed ? `<div class="rate">${["Quên", "Khó", "Nhớ", "Dễ"].map((l, q) => `<button class="r${q}" data-q="${q}">${l}<small>${ivText(JP.srs.nextIv(c, q))}</small></button>`).join("")}</div><p class="keys muted small">Phím 1 2 3 4</p>`
           : `<div class="row center"><button class="btn primary wide" id="show">Hiện đáp án</button></div><p class="keys muted small">Phím Space</p>`}
         <div class="row center"><a class="btn ghost small" href="#home">Dừng ôn</a></div>`;
-      if (revealed) { u.$$("[data-q]", root).forEach(b => b.onclick = () => rate(+b.dataset.q)); JP.speech.status().ok && JP.speech.speak(C.say(it)); }
+      if (revealed) { u.$$("[data-q]", root).forEach(b => b.onclick = () => rate(+b.dataset.q)); JP.speech.canSay(C.say(it)) && JP.speech.speak(C.say(it)); }
       else u.$("#show", root).onclick = () => { revealed = true; draw(); };
     }
     function rate(q) {

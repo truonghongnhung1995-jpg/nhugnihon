@@ -113,7 +113,7 @@
     ["write", "Luyện viết", "Viết theo thứ tự nét trên khung tập viết.", ""],
     ["speak", "Luyện nói", "Nghe mẫu, đọc to rồi tự đánh giá. Khi có Internet, máy kiểm tra thêm có nghe ra đúng từ.", "voice-net"],
     ["n5words", "Từ vựng N5", "Nghĩa, cách đọc Kanji, cách viết, điền từ, sắp xếp câu.", "", "N5"],
-    ["kanji", "Kanji N5", "Nghĩa Hán Việt, cách đọc trong từ, chọn chữ đúng.", "", "N5"],
+    ["kanji", "Kanji N5", "Nghĩa của chữ, cách đọc trong từ, chọn chữ đúng.", "", "N5"],
     ["kanjiwrite", "Viết Kanji", "Viết theo thứ tự nét trên khung tập viết.", "", "N5"],
     ["grammar", "Ngữ pháp N5", "Trợ từ, chia động từ, mẫu câu của các bài đã học.", "", "N5"],
     ["weak", "Ôn mục hay sai", "Chỉ hỏi những chữ, từ, mẫu câu bạn sai nhiều.", ""],

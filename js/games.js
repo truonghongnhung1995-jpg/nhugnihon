@@ -67,10 +67,8 @@
     /* Cặp âm: chỉ đưa cặp mà cả hai từ gồm chữ đã học */
     if (game === "listen" && scope === "pairs") return pairItems().filter(p => p.members.every(m => G.readable(m.reading)));
     if (game === "fill") {
-      const ok = w => w.type === "word" && blank(w);
-      const list = G.pool(scope).filter(ok);
-      if (list.length < 8 && scope !== "weak" && scope !== "n5") C.vocabList.filter(w => w.set === "kana" && ok(w) && G.scriptOfWord(w) === scope && !list.includes(w)).slice(0, 8 - list.length).forEach(w => list.push(w));
-      return list;
+      const ok = w => w.type === "word" && !!blank(w);
+      return G.padReadable(G.pool(scope).filter(w => ok(w) && G.readable(w.reading)), scope, ok);
     }
     return G.pool(scope);
   }
@@ -113,6 +111,8 @@
         ${gate ? `<div class="callout tip"><b>Chưa mở</b><p>${u.esc(gate.text)}</p><a class="btn primary small" href="#lesson/${gate.lesson}">Xem bài đó</a> <a class="btn ghost small" href="#profile/settings">Đổi chế độ học</a></div>`
           : g.voice && !voice.ok ? `<div class="callout warn"><b>Cần giọng đọc tiếng Nhật</b><p>${u.esc(voice.reason)}</p><a class="btn small" href="#profile/audio">Cách cài giọng đọc</a></div>`
           : !open ? `<div class="callout tip"><b>Chưa mở</b><p>Hãy bắt đầu bài ${pref.scope === "kata" ? "Katakana" : pref.scope === "n5" ? "N5" : "Hiragana"} đầu tiên, trò chơi sẽ mở với đúng những chữ bạn đang học.</p>${first ? `<a class="btn primary small" href="#lesson/${first.id}">Đến bài ${u.esc(first.title)}</a>` : ""}</div>`
+          : (id === "build" || id === "fill") && n === 1 ? `<div class="empty">Mới có 1 từ gồm toàn chữ bạn đã học. Hãy học thêm một hàng chữ, hoặc chơi Mưa chữ trước.</div>`
+          : (id === "build" || id === "fill") && !n && pref.scope !== "weak" ? `<div class="empty">Chưa có từ nào gồm toàn chữ bạn đã học. Hãy học thêm một hàng chữ, hoặc chơi Mưa chữ trước.</div>`
           : n ? `<p class="small muted">${n} mục trong phạm vi này.</p><button class="btn primary" id="gStart">Bắt đầu chơi</button>`
           : `<div class="empty">${pref.scope === "weak" ? "Chưa có mục hay sai phù hợp. Hãy chơi hoặc làm bài tập thêm." : pref.scope === "pairs" ? "Chưa có cặp âm nào gồm toàn chữ bạn đã học. Hãy học thêm vài hàng chữ." : "Chưa có mục phù hợp."}</div>`}
       </section>`;
@@ -195,10 +195,17 @@
     if (choose && others.length) return Object.assign(q, {type: "choice", ask: "Nghe rồi chọn đúng", opts: u.shuffle([target, ...others]).map(text), right: text(target)});
     return Object.assign(q, {type: target.type === "word" ? "ja" : "ro", ask: target.type === "word" ? "Nghe rồi gõ lại (romaji hoặc kana)" : "Nghe rồi gõ romaji"});
   }
+  /* Câu có chữ chưa học thì người mới được xem thêm romaji (đã che từ cần điền) */
+  function romajiAid(w) {
+    const rest = u.yomi(blank(w) || "").replace(/[＿\s。、？！.?!]/g, "");
+    if (G.readable(rest) || !w.ex.ro || !w.ro) return "";
+    const i = w.ex.ro.toLowerCase().indexOf(w.ro.toLowerCase());
+    return i < 0 ? "" : w.ex.ro.slice(0, i) + "___" + w.ex.ro.slice(i + w.ro.length);
+  }
   function fillQ(w) {
     const st = live;
     /* Luôn hiện nghĩa câu: không có nghĩa thì nhiều từ cùng điền được. Thử thách chỉ bỏ gợi ý. */
-    return {item: w, skill: "use", type: "ja", ask: "Điền từ còn thiếu (romaji hoặc kana)", sentence: blank(w), vi: w.ex.vi, say: w.ex.say || w.ex.jp, quiet: true,
+    return {item: w, skill: "use", type: "ja", aid: st.mode === "new" ? romajiAid(w) : "", ask: "Điền từ còn thiếu (romaji hoặc kana)", sentence: blank(w), vi: w.ex.vi, say: w.ex.say || w.ex.jp, quiet: true,
       answer: `${w.ex.jp} – ${w.ex.vi.replace(/\.$/, "")}. Từ cần điền: ${w.reading} (${w.ro}), ${w.pos.toLowerCase()}, “${w.vi}”`, note: w.use || "", hint: `Từ này nghĩa là “${w.vi}”, bắt đầu bằng “${w.reading[0]}”`};
   }
 
@@ -239,7 +246,7 @@
     const r = st.root, card = u.$("#gCard", r), listen = q.skill === "listen", challenge = st.mode === "challenge";
     u.$("#gNext", r).hidden = true;
     const rate = () => st.mode === "new" ? 0.75 : Math.min(1.25, 0.9 + (st.level - 1) * 0.1 + Math.floor(st.streak / 5) * 0.05);
-    const prompt = listen ? `<button class="speak big" id="gSay" aria-label="Nghe lại">${JP.ICON_SPK}</button>` : q.sentence ? `<span class="q-sentence jp" lang="ja">${u.ruby(q.sentence)}</span>${q.vi ? `<span class="muted g-vi">${u.esc(q.vi)}</span>` : ""}` : q.vi && !q.show ? `<span class="q-vi">${u.esc(q.vi)}</span>` : `<span class="${q.long ? "q-sentence" : "q-big"} jp" lang="ja">${u.esc(q.show || "")}</span>`;
+    const prompt = listen ? `<button class="speak big" id="gSay" aria-label="Nghe lại">${JP.ICON_SPK}</button>` : q.sentence ? `<span class="q-sentence jp" lang="ja">${u.ruby(q.sentence)}</span>${q.aid ? `<span class="muted small g-aid">Romaji: ${u.esc(q.aid)}</span>` : ""}${q.vi ? `<span class="muted g-vi">${u.esc(q.vi)}</span>` : ""}` : q.vi && !q.show ? `<span class="q-vi">${u.esc(q.vi)}</span>` : `<span class="${q.long ? "q-sentence" : "q-big"} jp" lang="ja">${u.esc(q.show || "")}</span>`;
     const secs = q.limit ? Math.max(6, q.limit - st.level - Math.floor(st.streak / 3)) : Math.max(5, 14 - st.level * 2 - Math.floor(st.streak / 3)) + (q.type === "ro" ? 0 : 5);
     const falling = challenge && (st.game === "rain" || !!q.limit);
     card.innerHTML = `<p class="q-ask">${u.esc(q.ask)}</p>

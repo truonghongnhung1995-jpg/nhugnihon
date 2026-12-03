@@ -22,7 +22,7 @@
   function kanjiQ(k, st) {
     const group = (JP.data.kanjiSimilar || []).find(g => g[0].includes(k.ch));
     const ex = u.sample(k.ex, 1)[0];
-    const info = `${k.ch} (${k.hv}) – ${k.vi}. On: ${k.on.join("、") || "—"}; Kun: ${k.kun.join("、") || "—"}. Ví dụ: ${k.ex.slice(0, 2).map(e => `${e.w} (${e.r}) ${e.vi}`).join("; ")}${k.verify ? ". Cấp độ N5 của chữ này cần kiểm chứng" : ""}`;
+    const info = `${k.ch} (${k.hv}) – ${k.vi}. On: ${k.on.join("、") || "—"}; Kun: ${k.kun.join("、") || "—"}. Ví dụ: ${k.ex.slice(0, 2).map(e => `${e.w} (${e.r}) ${e.vi}`).join("; ")}${k.verify ? ". Cấp độ N5 của chữ này cần kiểm chứng. " + k.refNote.replace(/\.$/, "") : ""}`;
     const base = {item: k, answer: info, noWhy: true, quiet: true};
     const others = n => u.sample(C.kanjiList.filter(x => x.ch !== k.ch), n);
     if (st.scope === "similar" && group) return Object.assign(base, {skill: "recog", type: "choice", ask: "Chọn đúng chữ có nghĩa này", vi: `${k.hv} – ${k.vi}`, opts: u.shuffle(group[0]), right: k.ch, note: group[1], say: ex ? ex.r : ""});

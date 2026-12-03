@@ -217,13 +217,20 @@
   /* ----- Âm thanh ----- */
   function audio(el) {
     const st = JP.speech.status(), vs = JP.speech.ranked(), rec = JP.speech.recStatus();
-    const nRec = Object.keys(JP.data.audio || {}).length;
+    const nRec = Object.keys(JP.data.audio || {}).length, nFile = JP.speech.audioFiles().length;
+    const sources = Object.values(JP.data.audioSources || {});
+    const link = (url, text) => /^https:\/\//.test(url || "") ? `<a href="${u.esc(url)}" target="_blank" rel="noopener">${u.esc(text)}</a>` : u.esc(text);
     el.innerHTML = `<section class="card"><h2>Nguồn âm thanh</h2>
-      <ol class="bullets small"><li><b>Ưu tiên 1 – Thu âm người Nhật bản ngữ:</b> ${nRec ? nRec + " câu/từ có tệp thu âm." : "chưa có tệp thu âm nào. Gói audio thu âm sẽ được bổ sung khi có nguồn có giấy phép miễn phí."}</li>
+      <ol class="bullets small"><li><b>Ưu tiên 1 – Thu âm người Nhật bản ngữ:</b> ${nRec ? nRec + " chữ/từ có tệp thu âm. Các mục còn lại vẫn đọc bằng giọng máy." : "chưa có tệp thu âm nào, nên mọi âm thanh hiện tại là giọng máy."}</li>
         <li><b>Ưu tiên 2 – Giọng đọc của thiết bị:</b> app tự chọn giọng tiếng Nhật tự nhiên nhất (ví dụ Microsoft Nanami, Google 日本語, Apple Kyoko). Đây là giọng máy, không phải người thật đọc.</li></ol>
       <p>${st.ok ? `Đang dùng: <b>${u.esc(st.voice.name)}</b>${st.voice.localService ? " (có sẵn trên máy, dùng được offline)" : " (giọng trực tuyến, cần Internet)"}` : `<span class="bad-text">${u.esc(st.reason)}</span>`}</p>
       <div class="row wrap"><button class="btn primary" data-speak="こんにちは。にほんごを べんきょうしましょう。">Nghe thử</button><a class="btn ghost" href="#profile/settings">Đổi giọng, tốc độ</a></div>
       ${vs.length ? `<p class="small muted">Giọng tiếng Nhật trên thiết bị (xếp theo độ tự nhiên): ${vs.map(v => u.esc(v.name)).join(", ")}</p>` : ""}</section>
+      <section class="card"><h2>Âm thanh người bản xứ</h2>
+        ${sources.length ? `<ul class="bullets small">${sources.map(s => `<li><b>${link(s.url, s.name)}</b> – ${u.esc(s.speaker || "người bản ngữ")}. Giấy phép: ${link(s.licenseUrl, s.license)}. ${u.esc(s.attribution || "")}</li>`).join("")}</ul>
+        <p class="small" id="aSaved">Đang kiểm tra…</p>
+        <div class="row wrap"><button class="btn primary" id="aGet">Tải âm thanh để nghe offline</button><button class="btn ghost" id="aDel">Xóa âm thanh đã tải</button></div>`
+        : `<p class="small">Chưa có gói thu âm nào được cài, nên chưa có gì để tải offline.</p>`}</section>
       <section class="card"><h2>Cài giọng đọc tiếng Nhật (miễn phí)</h2>
         <ul class="bullets small">
           <li><b>Windows 10/11:</b> Cài đặt → Thời gian và ngôn ngữ → Ngôn ngữ và khu vực → Thêm ngôn ngữ → Tiếng Nhật, chọn kèm "Chuyển văn bản thành giọng nói". Khởi động lại trình duyệt. Trình duyệt Edge còn có giọng tự nhiên trực tuyến (Nanami) khi có Internet.</li>
@@ -232,13 +239,25 @@
           <li><b>macOS:</b> Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng → Tiếng Nhật.</li></ul></section>
       <section class="card"><h2>Nhận diện giọng nói</h2><p class="small">${rec.ok ? "Sẵn sàng (cần Internet)." : u.esc(rec.reason)}</p>
         <p class="muted small">Tính năng này chỉ cho biết máy có nghe ra đúng từ hay không. Đây không phải chấm điểm phát âm chính xác.</p></section>`;
+    const get = u.$("#aGet", el); if (!get) return;
+    const msg = t => { const p = u.$("#aSaved", el); if (p) p.textContent = t; };
+    const show = () => JP.speech.savedCount().then(n => msg(`Đã lưu trên máy: ${n}/${nFile} tệp.`)).catch(() => msg("Trình duyệt này không lưu được âm thanh để dùng offline."));
+    show();
+    get.onclick = async () => {
+      get.disabled = true;
+      try { const r = await JP.speech.download((ok, bad, all) => msg(`Đang tải ${ok + bad}/${all}…`));
+        msg(r.failed ? `Đã lưu ${r.ok}/${r.total} tệp, lỗi ${r.failed}. Kiểm tra mạng rồi bấm tải lại.` : `Đã lưu đủ ${r.ok} tệp, nghe được khi mất mạng.`); }
+      catch (e) { msg(e.message); }
+      get.disabled = false;
+    };
+    u.$("#aDel", el).onclick = () => JP.speech.removeDownloads().then(show);
   }
 
   /* ----- Giới thiệu ----- */
   function about(el) {
     el.innerHTML = `<section class="card prose"><h2>Nhugnihon ${JP.VERSION}</h2>
       <p>App học tiếng Nhật miễn phí cho người Việt, chạy offline, dữ liệu lưu trên thiết bị. Có thể đăng nhập Google (không bắt buộc) để tự đồng bộ tiến độ giữa các máy. Không quảng cáo, không API trả phí.</p>
-      <h3>Phạm vi phiên bản này</h3><ul class="bullets"><li>Có đầy đủ: Nhập môn, Hiragana, Katakana (âm đục, bán đục, âm ghép, âm ngắt, trường âm, âm mở rộng), thứ tự nét, luyện viết, nghe, nói, ôn tập ngắt quãng, kiểm tra, gia sư AI qua prompt, sao lưu.</li><li>Trò chơi học: 10 trò, kèm thống kê.</li><li>JLPT N5: 26 bài gồm từ vựng, 105 Kanji, ngữ pháp, đọc, nghe, kiểm tra chương và đề thi thử. Nội dung soạn riêng, nên được người rành tiếng Nhật rà lại.</li><li>Chưa có: nội dung N4 → N1, giọng thu âm người bản ngữ.</li></ul>
+      <h3>Phạm vi phiên bản này</h3><ul class="bullets"><li>Có đầy đủ: Nhập môn, Hiragana, Katakana (âm đục, bán đục, âm ghép, âm ngắt, trường âm, âm mở rộng), thứ tự nét, luyện viết, nghe, nói, ôn tập ngắt quãng, kiểm tra, gia sư AI qua prompt, sao lưu.</li><li>Trò chơi học: 10 trò, kèm thống kê.</li><li>JLPT N5: 26 bài gồm từ vựng, 105 Kanji, ngữ pháp, đọc, nghe, kiểm tra chương và đề thi thử. Nội dung soạn riêng, nên được người rành tiếng Nhật rà lại.</li><li>Chưa có: nội dung N4 → N1${Object.keys(JP.data.audio || {}).length ? "" : ", giọng thu âm người bản ngữ"}.</li></ul>
       <h3>Nguồn và giấy phép</h3><ul class="bullets"><li>Dữ liệu thứ tự nét: <b>KanjiVG</b> (kanjivg.tagaini.net), © Ulrich Apel, giấy phép CC BY-SA 3.0.</li><li>Bài học, giải thích, ví dụ: soạn riêng cho app, không sao chép giáo trình có bản quyền.</li><li>Cấp độ JLPT của từ vựng dựa trên danh sách tham khảo phổ biến; JLPT không công bố danh sách chính thức. Mục đánh dấu "cần kiểm chứng" chưa chắc chắn về cấp độ.</li></ul>
       <h3>Lưu ý về JLPT</h3><p>JLPT chỉ đánh giá kiến thức ngôn ngữ, đọc và nghe. Điểm trong app là điểm luyện tập, không phải điểm thi chính thức. Hoàn thành N1 không đồng nghĩa với giao tiếp thành thạo, vì vậy app luôn có phần luyện nói, viết và hội thoại song song.</p></section>`;
   }

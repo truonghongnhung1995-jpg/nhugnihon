@@ -2,7 +2,7 @@
    - Lần đầu mở: tải và lưu mọi tệp trong APP_FILES.
    - Khi mở lại: trả tệp từ bộ nhớ đệm ngay (nhanh, chạy offline), đồng thời kiểm tra bản mới khi có mạng.
    - Phiên bản mới: tăng CACHE_VERSION. App hiện thanh "Cập nhật ngay"; dữ liệu học tập (IndexedDB) không bị ảnh hưởng. */
-const CACHE_VERSION = "v1.4.2";
+const CACHE_VERSION = "v1.5.0";
 const CACHE = "nihongo-" + CACHE_VERSION;
 const APP_FILES = [
   "./", "index.html", "manifest.webmanifest", "css/app.css",
@@ -35,9 +35,29 @@ self.addEventListener("message", async e => {
   }
 });
 
+/* Tệp thu âm: lưu ở bộ nhớ riêng, giữ qua các lần cập nhật. Safari xin từng đoạn (Range) nên phải cắt từ bản đầy đủ. */
+const AUDIO_CACHE = "nhg-audio-v1";
+async function audio(req) {
+  const c = await caches.open(AUDIO_CACHE);
+  let res = await c.match(req.url, {ignoreVary: true});
+  if (!res) {
+    try { res = await fetch(req.url); } catch (err) { return Response.error(); }
+    if (res.status !== 200) return res;
+    await c.put(req.url, res.clone()).catch(() => {});
+  }
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") || "");
+  if (!m || (!m[1] && !m[2])) return res;
+  const buf = await res.arrayBuffer(), size = buf.byteLength;
+  const start = m[1] ? +m[1] : Math.max(0, size - +m[2]), end = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+  if (start > end) return new Response(null, {status: 416, headers: {"Content-Range": "bytes */" + size}});
+  return new Response(buf.slice(start, end + 1), {status: 206, headers: {"Content-Type": res.headers.get("Content-Type") || "audio/mpeg",
+    "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": String(end - start + 1), "Accept-Ranges": "bytes"}});
+}
+
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return; /* Không can thiệp liên kết ngoài */
+  if (new URL(req.url).pathname.startsWith(new URL("audio/", self.registration.scope).pathname)) { e.respondWith(audio(req)); return; }
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     const hit = await c.match(req, {ignoreSearch: true});

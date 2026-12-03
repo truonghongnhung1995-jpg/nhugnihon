@@ -44,7 +44,7 @@ w-yama|山|やま|yama|núi|Danh từ|N5|やまに のぼります。|yama ni no
 w-yuki|雪|ゆき|yuki|tuyết|Danh từ|N5|ゆきが ふって います。|yuki ga futte imasu.|Tuyết đang rơi.|Giống あめ, dùng động từ ふる.|w-ame,w-fuyu
 w-yoru|夜|よる|yoru|buổi tối, ban đêm|Danh từ|N5|よる べんきょうします。|yoru benkyou shimasu.|Buổi tối tôi học.|Chào buổi tối là こんばんは, không dùng よる.|
 w-rainen|来年|らいねん|rainen|năm sau|Danh từ chỉ thời gian|N5|らいねん にほんへ いきます。|rainen nihon e ikimasu.|Năm sau tôi đi Nhật.|Không cần trợ từ に sau từ chỉ thời gian tương đối.|w-kyou
-w-ringo|りんご|りんご|ringo|quả táo|Danh từ|N5?|りんごを ふたつ ください。|ringo o futatsu kudasai.|Cho tôi hai quả táo.|Đếm hoa quả dùng ひとつ, ふたつ…|w-momo
+w-ringo|りんご|りんご|ringo|quả táo|Danh từ|Khác?|りんごを ふたつ ください。|ringo o futatsu kudasai.|Cho tôi hai quả táo.|Đếm hoa quả dùng ひとつ, ふたつ…|w-momo
 w-rusu|留守|るす|rusu|vắng nhà, đi vắng|Danh từ|N4?|ちちは いま るすです。|chichi wa ima rusu desu.|Bố tôi bây giờ đi vắng.|Hay gặp trong điện thoại: るすばんでんわ (máy nhắn tin tự động).|
 w-reizouko|冷蔵庫|れいぞうこ|reizouko|tủ lạnh|Danh từ|N5?|れいぞうこに みずが あります。|reizouko ni mizu ga arimasu.|Trong tủ lạnh có nước.|ぞう và こ là trường âm/âm thường: れ・い・ぞ・う・こ = 5 nhịp.|
 w-roku|六|ろく|roku|số sáu|Số từ|N5|ろくじに おきます。|rokuji ni okimasu.|Tôi dậy lúc 6 giờ.|6 giờ = ろくじ.|w-kyuu
@@ -151,7 +151,7 @@ w-gurasu|グラス|ぐらす|gurasu|cái ly (thủy tinh)|Danh từ|Khác|グラ
 w-gorufu|ゴルフ|ごるふ|gorufu|môn golf|Danh từ|Khác|ゴルフを します。|gorufu o shimasu.|Tôi chơi golf.|Chơi thể thao dùng する.|w-sakkaa
 w-piza|ピザ|ぴざ|piza|bánh pizza|Danh từ|Khác|ピザを たべましょう。|piza o tabemashou.|Chúng ta ăn pizza nhé.|〜ましょう = cùng làm … nhé.|
 w-juusu|ジュース|じゅーす|juusu|nước ép, nước ngọt|Danh từ|Khác|ジュースを ください。|juusu o kudasai.|Cho tôi nước ép.|Ở Nhật, ジュース chỉ chung các loại nước ngọt.|w-koohii
-w-zero|ゼロ|ぜろ|zero|số không|Số từ|N5?|ゼロから はじめます。|zero kara hajimemasu.|Tôi bắt đầu từ số 0.|Còn đọc là れい.|
+w-zero|ゼロ|ぜろ|zero|số không|Số từ|Khác?|ゼロから はじめます。|zero kara hajimemasu.|Tôi bắt đầu từ số 0.|Còn đọc là れい.|
 w-dansu|ダンス|だんす|dansu|nhảy, khiêu vũ|Danh từ|Khác|ダンスを ならいます。|dansu o naraimasu.|Tôi học nhảy.|ならう = học (từ ai đó).|
 w-depaato|デパート|でぱーと|depaato|trung tâm thương mại|Danh từ|N5|デパートで かいものを します。|depaato de kaimono o shimasu.|Tôi mua sắm ở trung tâm thương mại.|かいもの = mua sắm.|w-resutoran
 w-doa|ドア|どあ|doa|cửa ra vào|Danh từ|N5|ドアを しめて ください。|doa o shimete kudasai.|Hãy đóng cửa.|〜て ください: xin hãy làm.|w-mado

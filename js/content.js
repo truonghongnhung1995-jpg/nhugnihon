@@ -62,6 +62,10 @@ JP.C = (() => {
     const ex = (exs || "").split(";").map(s => s.trim()).filter(Boolean).map(s => { const [w, r, m] = s.split("="); return {w, r, vi: m}; });
     const k = {id: "kanji:" + ch, ch, hv, vi, ro: hv + " – " + vi, on: (on || "").split("、").filter(x => x && x !== "—"), kun: (kun || "").split("、").filter(x => x && x !== "—"),
       ex, lesson: (lv || "").replace("?", ""), verify: /\?$/.test(lv || ""), fields: f.length, line: i + 1, type: "kanji", say: ex[0] ? ex[0].r : ch};
+    const old = (D.kanjiOldLevel || {})[ch];
+    k.refNote = !k.verify || old === undefined ? "" : old === 4 ? "Tham khảo: thuộc cấp 4 cũ (trước 2010) theo KANJIDIC2, thang cũ gần với N5."
+      : old ? `Tham khảo: KANJIDIC2 xếp cấp ${old} cũ (trước 2010), cao hơn mức thấp nhất, nên chưa có căn cứ coi là N5.`
+      : "Tham khảo: KANJIDIC2 không ghi cấp độ cho chữ này.";
     kanji[ch] = k; kanjiList.push(k);
   });
 

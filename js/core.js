@@ -1,7 +1,7 @@
 /* Lõi ứng dụng: không gian tên, tiện ích, mạng, giọng nói. Không phụ thuộc thư viện ngoài. */
 window.JP = window.JP || {};
 JP.data = JP.data || {};
-JP.VERSION = "1.4.2";
+JP.VERSION = "1.5.0";
 
 /* ---------- Tiện ích ---------- */
 JP.u = (() => {
@@ -98,37 +98,81 @@ JP.speech = (() => {
     return {ok: true, voice: pick()};
   }
   /* Ưu tiên 1: file thu âm của người bản ngữ (gói audio, data/audio-index.js). Ưu tiên 2: giọng máy tốt nhất. */
-  let current = null;
-  function recorded(text) { const idx = JP.data.audio || {}; return idx[text] || null; }
+  let current = null, seq = 0;
+  const audioKey = text => String(JP.u.yomi(text)).replace(/[\s。、，．,.!?！？・「」『』]/g, "");
+  function recorded(text) { const idx = JP.data.audio || {}, k = audioKey(text); return Object.prototype.hasOwnProperty.call(idx, k) ? idx[k] : null; }
+  const sourceOf = rec => (JP.data.audioSources || {})[rec.source] || {name: rec.source || "?", license: "?"};
+  const recLabel = rec => `Người bản xứ thu âm · ${sourceOf(rec).name} (${sourceOf(rec).license})`;
+  const canSay = text => !!recorded(text) || status().ok;
+  /* Thẻ nhỏ sau mỗi lần phát: nguồn thật của âm thanh vừa nghe và nút nghe lại. Không ghi nội dung câu để không lộ đáp án. */
+  function chip(label, native, text, rate) {
+    if (!document.body) return;
+    let el = document.getElementById("voiceChip");
+    if (!el) {
+      el = document.createElement("div"); el.id = "voiceChip"; el.setAttribute("role", "status");
+      el.innerHTML = '<span></span><button type="button" class="btn small">Nghe lại</button><button type="button" class="vc-x" aria-label="Đóng">×</button>';
+      document.body.appendChild(el);
+      el.querySelector(".vc-x").onclick = () => { el.hidden = true; };
+      window.addEventListener("hashchange", () => { el.hidden = true; });
+    }
+    el.className = native ? "native" : "machine"; el.hidden = false;
+    el.querySelector("span").textContent = label;
+    el.querySelector("button").onclick = () => speak(text, rate);
+    clearTimeout(chip.t); chip.t = setTimeout(() => { el.hidden = true; }, 6000);
+  }
+  function stop() { if (current) { current.pause(); current = null; } if (synth) synth.cancel(); }
   function speak(text, rate) {
     text = JP.u.yomi(text); /* Đọc theo furigana để giọng máy không đọc sai Kanji */
     const rec = recorded(text);
     if (rec) {
       try {
-        if (current) current.pause();
-        current = new Audio(rec.file); current.playbackRate = rate || (JP.S ? JP.S.settings.rate : 1);
-        current.play().then(() => JP.speech.lastSource = "rec").catch(() => tts(text, rate));
+        stop(); const mine = ++seq;
+        const a = current = new Audio(rec.file); a.playbackRate = rate || (JP.S ? JP.S.settings.rate : 1);
+        a.play().then(() => { if (mine !== seq) return; JP.speech.lastSource = "rec"; chip(recLabel(rec), true, text, rate); })
+          .catch(() => { if (mine === seq) tts(text, rate, "Không mở được tệp thu âm. "); });
         return true;
       } catch (e) { /* rơi xuống giọng máy */ }
     }
     return tts(text, rate);
   }
-  function tts(text, rate) {
+  function tts(text, rate, why) {
     const st = status();
-    if (!st.ok) { JP.u.toast(st.reason + " Xem Hồ sơ → Âm thanh để cài giọng đọc."); return false; }
+    if (!st.ok) { JP.u.toast((why || "") + st.reason + " Xem Hồ sơ → Âm thanh để cài giọng đọc."); return false; }
     try {
-      synth.cancel();
+      stop(); ++seq;
       const u = new SpeechSynthesisUtterance(text);
       u.voice = st.voice; u.lang = st.voice.lang;
       u.rate = rate || (JP.S ? JP.S.settings.rate : 0.9);
-      synth.speak(u); JP.speech.lastSource = "tts"; return true;
+      synth.speak(u); JP.speech.lastSource = "tts"; chip((why || "") + "Giọng máy (không phải người bản xứ)", false, text, rate); return true;
     } catch (e) { JP.u.toast("Không phát được âm thanh."); return false; }
   }
   /* Nhãn nguồn âm thanh, hiển thị trung thực cho người học */
   function sourceLabel(text) {
-    if (recorded(JP.u.yomi(text))) return "Giọng thu âm người bản ngữ";
+    const rec = recorded(text); if (rec) return recLabel(rec);
     const st = status(); return st.ok ? "Giọng máy: " + st.voice.name : "Chưa có giọng đọc";
   }
+  /* Tải sẵn mọi tệp thu âm vào bộ nhớ riêng (không bị xóa khi app cập nhật) */
+  const AUDIO_CACHE = "nhg-audio-v1";
+  const audioFiles = () => [...new Set(Object.values(JP.data.audio || {}).map(r => r.file))];
+  async function savedCount() {
+    if (!window.caches) return 0;
+    const c = await caches.open(AUDIO_CACHE); let n = 0;
+    for (const f of audioFiles()) if (await c.match(f)) n++;
+    return n;
+  }
+  async function download(onProgress) {
+    if (!window.caches) throw new Error("Trình duyệt này không lưu được âm thanh để dùng offline.");
+    const c = await caches.open(AUDIO_CACHE), files = audioFiles(); let ok = 0, failed = 0;
+    for (const f of files) {
+      try {
+        if (!(await c.match(f))) { const r = await fetch(f, {cache: "reload"}); if (r.status !== 200) throw new Error("HTTP " + r.status); await c.put(f, r); }
+        ok++;
+      } catch (e) { failed++; }
+      if (onProgress) onProgress(ok, failed, files.length);
+    }
+    return {ok, failed, total: files.length};
+  }
+  const removeDownloads = () => window.caches ? caches.delete(AUDIO_CACHE) : Promise.resolve(false);
   /* Nhận diện giọng nói (Web Speech API). Trên Chrome/Edge, âm thanh được gửi lên máy chủ của trình duyệt nên cần Internet. */
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
   function recStatus() {
@@ -147,5 +191,5 @@ JP.speech = (() => {
       try { r.start(); } catch (e) { reject(new Error("Không khởi động được micro.")); }
     });
   }
-  return {speak, status, voices: () => voices, ranked, score, sourceLabel, recorded, recStatus, listen, reload: load, lastSource: null};
+  return {speak, stop, status, voices: () => voices, ranked, score, sourceLabel, recLabel, recorded, canSay, audioKey, audioFiles, savedCount, download, removeDownloads, recStatus, listen, reload: load, lastSource: null};
 })();
