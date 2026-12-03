@@ -12,4 +12,9 @@
      appId: "1:123456789:web:abc123"
    };
 */
-JP.syncConfig = null;
+JP.syncConfig = {
+  apiKey: "AIzaSyBhH9vviujK9vuD8u3gaVxxkmBUyT13GXU",
+  authDomain: "nhugnihon.firebaseapp.com",
+  projectId: "nhugnihon",
+  appId: "1:315805266373:web:347e10322006df8b975bac"
+};

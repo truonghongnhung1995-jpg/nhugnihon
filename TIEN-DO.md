@@ -2,6 +2,13 @@
 
 Cập nhật: 2026-12-03. Bản đang chạy: v1.0.3 (giai đoạn A+B đã xong và đã kiểm thử).
 
+## Đã đưa lên mạng (2026-12-03)
+- Link app: https://truonghongnhung1995-jpg.github.io/nhugnihon/
+- Kho: https://github.com/truonghongnhung1995-jpg/nhugnihon (công khai, nhánh main, GitHub Pages từ thư mục gốc).
+- Kho git trên máy nằm ngoài OneDrive: `C:\Users\hr01\nhugnihon-repo.git` (thư mục làm việc là `nihongo-app`).
+- Đẩy cập nhật (chỉ khi người dùng đồng ý): tăng phiên bản; `git --git-dir=C:\Users\hr01\nhugnihon-repo.git --work-tree=<nihongo-app> add -A` và `commit`; rồi `push` trong Terminal.
+- Bước Firebase (đồng bộ tiến độ) chưa làm.
+
 ## Sửa lỗi (v1.0.5, ngày 2026-12-03)
 - So sánh giọng nói giữ dấu trường âm ー (カレー khác カレ).
 - Mục trả lời đúng lần đầu được ghi lượt đúng và hẹn ôn ngày mai.
