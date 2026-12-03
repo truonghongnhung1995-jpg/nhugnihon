@@ -225,15 +225,16 @@ JP.views = JP.views || {};
           ${revealed ? `<div class="flash-back">${ui.spk(C.say(it))}<div>${back}</div></div>
             <p class="muted small src-label">${u.esc(JP.speech.sourceLabel(C.say(it)))}</p>` : ""}
         </div>
-        ${revealed ? `<div class="rate">${["Quên", "Khó", "Nhớ", "Dễ"].map((l, q) => `<button class="r${q}" data-q="${q}">${l}<small>${ivText(JP.srs.nextIv(c, q))}</small></button>`).join("")}</div><p class="keys muted small">Phím 1 2 3 4</p>`
+        ${revealed ? `${JP.srs.isOfficial(id) ? "" : `<p class="net-note center">Từ này chưa đến hạn (ôn ngày ${new Date(c.due).toLocaleDateString("vi-VN")}). Đánh giá lúc này là luyện thêm, không giãn lịch; chọn Quên thì từ quay lại hàng đợi.</p>`}
+          <div class="rate">${JP.srs.GRADE.map((l, q) => `<button class="r${q}" data-q="${q}">${l}<small>${JP.srs.isOfficial(id) ? ivText(JP.srs.nextIv(c, q, id), id) : q ? "giữ lịch" : "ôn ngay"}</small></button>`).join("")}</div><p class="keys muted small">Phím 1 2 3 4</p>`
           : `<div class="row center"><button class="btn primary wide" id="show">Hiện đáp án</button></div><p class="keys muted small">Phím Space</p>`}
         <div class="row center"><a class="btn ghost small" href="#home">Dừng ôn</a></div>`;
       if (revealed) { u.$$("[data-q]", root).forEach(b => b.onclick = () => rate(+b.dataset.q)); JP.speech.canSay(C.say(it)) && JP.speech.speak(C.say(it)); }
       else u.$("#show", root).onclick = () => { revealed = true; draw(); };
     }
     function rate(q) {
-      const id = queue[i]; JP.srs.grade(id, q); n++;
-      S.log({act: "answer", item: id, ok: q > 0, skill: "review", src: "srs"});
+      const id = queue[i], r = JP.srs.rate(id, q); n++;
+      S.log({act: "answer", item: id, ok: q > 0, skill: "review", src: "srs", q, k: r.official ? "review" : "practice", iv: r.card ? r.card.iv : 0});
       if (q === 0) { again++; queue.splice(Math.min(queue.length, i + 4), 0, id); }
       i++; revealed = false; draw();
     }
@@ -248,5 +249,5 @@ JP.views = JP.views || {};
       else if (revealed && ["1", "2", "3", "4"].includes(e.key)) rate(+e.key - 1);
     };
   };
-  const ivText = d => d === 0 ? "< 1 phút" : d < 30 ? d + " ngày" : d < 365 ? Math.round(d / 30) + " tháng" : (d / 365).toFixed(1) + " năm";
+  const ivText = (d, id) => d === 0 ? (C.vocab[id] ? "10 phút" : "< 1 phút") : d < 30 ? d + " ngày" : d < 365 ? Math.round(d / 30) + " tháng" : (d / 365).toFixed(1) + " năm";
 })();

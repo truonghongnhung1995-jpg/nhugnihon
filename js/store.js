@@ -104,10 +104,11 @@ JP.S = (() => {
   S.requestPersistOnce = () => { if (!askedPersist) { askedPersist = true; S.requestPersist(); } };
   /* skill: recog | read | listen | write | speak | vocab | grammar | test */
   S.answer = (itemId, ok, skill, src, extra) => {
-    S.log(Object.assign({act: "answer", item: itemId, ok: !!ok, skill, src}, extra));
+    const learning = !!(src && JP.C.lessons[src]); /* bài tập, kiểm tra của một bài học */
+    S.log(Object.assign({act: "answer", item: itemId, ok: !!ok, skill, src, k: learning ? "learn" : "practice"}, extra));
     /* Đúng nhờ chọn đáp án hoặc có gợi ý (trong trò chơi): chưa chứng tỏ tự nhớ được nên không giãn lịch ôn */
     /* noSrs: nội dung chỉ ghi lịch sử (hội thoại, phản xạ), không có thẻ ôn */
-    if (itemId && !(extra && extra.noSrs)) JP.srs.fromAnswer(itemId, ok, !!(extra && (extra.hint || extra.mode === "recog")));
+    if (itemId && !(extra && extra.noSrs)) JP.srs.fromAnswer(itemId, ok, !!(extra && (extra.hint || extra.mode === "recog")), learning);
   };
   S.addTest = rec => { rec.t = Date.now(); rec.day = u.dayKey(rec.t); S.tests.push(rec); saveKV("tests"); S.log({act: "test", item: rec.id, ok: rec.pass, score: rec.score, total: rec.total}); };
 
@@ -272,37 +273,64 @@ JP.srs = (() => {
   const fresh = id => ({id, ease: 2.5, iv: 0, reps: 0, lapses: 0, right: 0, wrong: 0, due: Date.now(), seen: Date.now(), last: 0});
   /* Đưa vào danh sách học (khi người học xem chữ/từ lần đầu) */
   function introduce(id) { if (!card(id)) save(fresh(id)); }
-  function nextIv(c, q) {
+  /* Từ vựng dùng quy tắc từ bản 1.8.0; Kana, Kanji, ngữ pháp giữ cách tính cũ */
+  const isWord = id => !!JP.C.vocab[id];
+  const MAX_IV = 365;
+  const nextDay = (now, iv) => u.startOfDay(now) + iv * u.DAY + 4 * 36e5; /* 04:00 của ngày thứ iv */
+  function nextIv(c, q, id) {
     if (q === 0) return 0;
+    const word = isWord(id || (c && c.id));
+    if (word && c && c.relearn) return Math.min(MAX_IV, Math.max(1, Math.round((c.prevIv || 0) * 0.25)));
     if (!c || c.iv < 1) return q === 3 ? 3 : 1;
     let iv = q === 1 ? c.iv * 1.2 : q === 2 ? c.iv * c.ease : c.iv * c.ease * 1.3;
-    return Math.max(c.iv + (q > 1 ? 1 : 0), Math.round(iv));
+    iv = Math.max(c.iv + (q > 1 || word ? 1 : 0), Math.round(iv));
+    return word ? Math.min(MAX_IV, iv) : iv;
   }
-  /* q: 0 Quên, 1 Khó, 2 Nhớ, 3 Dễ */
+  /* Lượt ôn chính thức. q: 0 Quên, 1 Khó, 2 Nhớ, 3 Dễ */
   function grade(id, q) {
-    const now = Date.now(); const c = Object.assign({}, card(id) || fresh(id));
-    const iv = nextIv(c, q);
-    if (q === 0) { c.lapses++; c.wrong++; c.ease = Math.max(1.3, c.ease - 0.2); c.iv = 0; c.due = now + 60e3; }
-    else {
+    const now = Date.now(); const c = Object.assign({}, card(id) || fresh(id)); const word = isWord(id);
+    const iv = nextIv(c, q, id);
+    if (q === 0) {
+      if (word && c.iv >= 1) { c.relearn = true; c.prevIv = c.iv; } /* nhớ khoảng cách cũ để học lại */
+      c.lapses++; c.wrong++; c.ease = Math.max(1.3, c.ease - 0.2); c.iv = 0; c.due = now + (word ? 600e3 : 60e3);
+    } else {
       c.right++;
       if (q === 1) c.ease = Math.max(1.3, c.ease - 0.15);
       if (q === 3) c.ease = Math.min(3.0, c.ease + 0.15);
-      c.iv = iv; c.reps++; c.due = u.startOfDay(now) + iv * u.DAY + 4 * 36e5;
+      c.iv = iv; c.reps++; c.due = nextDay(now, iv); delete c.relearn; delete c.prevIv;
     }
     c.last = now; save(c); return c;
   }
-  /* Câu trả lời trong bài tập: sai → ôn lại sớm; đúng lúc đến hạn → coi như "Nhớ" */
-  function fromAnswer(id, ok, weak) {
-    const c = card(id);
+  /* Một lượt đánh giá có được tính là ôn chính thức không. Từ chưa đến hạn thì chỉ là luyện thêm. */
+  function isOfficial(id) { const c = card(id); return !isWord(id) || !c || !!c.relearn || c.iv < 1 || c.due <= Date.now(); }
+  /* Trả lời sai ngoài lượt ôn: không đổi khoảng cách, chỉ kéo từ về hàng đợi ôn ngay */
+  function pull(id) { const c = card(id), now = Date.now(); if (c) save(Object.assign({}, c, {wrong: c.wrong + 1, due: Math.min(c.due, now), last: now})); }
+  /* Người học tự đánh giá trên thẻ lật */
+  function rate(id, q) {
+    if (isOfficial(id)) return {official: true, card: grade(id, q)};
+    if (q === 0) pull(id); else { const c = card(id); save(Object.assign({}, c, {right: c.right + 1})); }
+    return {official: false, card: card(id)};
+  }
+  /* Câu trả lời trong bài tập, trò chơi. learning: đang làm bài của một bài học */
+  function fromAnswer(id, ok, weak, learning) {
+    const c = card(id), now = Date.now();
+    if (isWord(id)) {
+      if (!c) {
+        if (!ok) save(Object.assign(fresh(id), {wrong: 1, due: now, last: now}));
+        else if (learning) save(Object.assign(fresh(id), {iv: 1, right: 1, due: nextDay(now, 1), last: now})); /* học xong → ôn ngày mai */
+      } else if (!ok) pull(id);
+      else save(Object.assign({}, c, {right: c.right + 1})); /* đúng khi luyện tập: không giãn lịch */
+      return;
+    }
     /* Gặp lần đầu qua bài tập: đúng → ghi lượt đúng, ôn lại ngày mai; sai → ôn lại sớm */
     if (!c) { grade(id, ok ? 2 : 0); return; }
     if (!ok) grade(id, 0);
-    else if (!weak && c.due <= Date.now()) grade(id, 2);
-    else { const d = Object.assign({}, c, {right: c.right + 1, last: Date.now()}); save(d); }
+    else if (!weak && c.due <= now) grade(id, 2);
+    else save(Object.assign({}, c, {right: c.right + 1, last: now}));
   }
   const due = (until = Date.now()) => cards().filter(c => c.due <= until)
-    /* Ưu tiên mục hay sai, rồi mục quá hạn lâu nhất */
-    .sort((a, b) => (b.lapses - a.lapses) || (a.due - b.due)).map(c => c.id);
+    /* Ưu tiên từ đang học lại, rồi mục hay quên, rồi mục quá hạn lâu nhất */
+    .sort((a, b) => (!!b.relearn - !!a.relearn) || (b.lapses - a.lapses) || (a.due - b.due)).map(c => c.id);
   function level(id) {
     const c = card(id); if (!c) return "none";
     if (c.iv >= 21) return "master"; if (c.iv >= 7) return "known"; return "learning";
@@ -311,7 +339,8 @@ JP.srs = (() => {
   /* Mục hay sai: tỉ lệ sai cao, có ít nhất 2 lần sai */
   const weak = (n = 20) => Object.values(S.srs).filter(c => JP.C.item(c.id) && c.wrong >= 2 && c.wrong / Math.max(1, c.wrong + c.right) >= 0.3)
     .sort((a, b) => b.wrong / (b.wrong + b.right) - a.wrong / (a.wrong + a.right)).slice(0, n).map(c => c.id);
-  return {card, cards, introduce, grade, nextIv, fromAnswer, due, level, LEVEL_LABEL, weak};
+  const GRADE = ["Quên", "Khó", "Nhớ", "Dễ"];
+  return {card, cards, introduce, grade, rate, isOfficial, nextIv, fromAnswer, due, level, LEVEL_LABEL, GRADE, weak};
 })();
 
 /* ---------- Đếm thời gian học thực tế ---------- */

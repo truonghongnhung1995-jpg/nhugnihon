@@ -561,3 +561,4 @@ ruby rt { font-size: .55em; color: var(--muted); font-weight: 400; letter-spacin
 .wnav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .vfbox summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent-ink); }
 .vfbox summary::before { content: "\25B8"; } .vfbox[open] summary::before { content: "\25BE"; }
+.view .rate, #vRun .rate { margin-top: 12px; }

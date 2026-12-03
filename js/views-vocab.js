@@ -176,7 +176,7 @@ JP.vocab = (() => {
     const roma = t => ro && t ? `<div class="ro">${u.esc(t)}</div>` : "";
     const kanji = [...w.jp].map(ch => C.kanji[ch]).filter(Boolean);
     const lessons = C.lessonOrder.map(i => C.lessons[i]).filter(L => L && C.lessonWords(L).includes(id));
-    const hist = S.events.filter(e => e.act === "answer" && e.item === id).slice(-5).reverse();
+    const answers = S.events.filter(e => e.act === "answer" && e.item === id), hist = answers.slice(-8).reverse(), okN = answers.filter(e => e.ok).length;
     const rel = w.rel.map(r => C.vocab[r]).filter(Boolean);
     root.innerHTML = `<nav class="crumb"><a href="#vocab" id="wBack">‹ Quay lại</a></nav>
       <header class="page-head">${JP.mascot.side("study", 56)}<h1 class="sr">Chi tiết từ</h1><span class="muted small num">${nb.i + 1}/${nb.n}</span></header>
@@ -195,9 +195,10 @@ JP.vocab = (() => {
       ${section("kanji", "Kanji trong từ", kanji.length ? `<ul class="bullets">${kanji.map(k => `<li><span class="jp big-inline" lang="ja">${u.esc(k.ch)}</span> ${u.esc(k.vi)} <span class="muted small">(âm Hán Việt: ${u.esc(k.hv)})</span></li>`).join("")}</ul>` : "")}
       ${section("rel", "Từ liên quan", rel.length ? `<div class="row wrap">${rel.map(r => `<a class="chip jp" href="#word/${r.id}" data-word="${r.id}">${u.esc(r.jp)} · ${u.esc(r.vi)}</a>`).join("")}</div>` : "")}
       ${section("mem", "Ghi nhớ và lịch sử", `<dl class="kv"><dt>Trạng thái</dt><dd>${JP.srs.LEVEL_LABEL[JP.srs.level(id)]}</dd>
-        <dt>Đúng / sai</dt><dd>${c ? `${c.right} / ${c.wrong}` : "chưa có"}</dd>
-        <dt>Lần ôn tới</dt><dd>${c ? (c.due <= Date.now() ? "đang đến hạn" : date(c.due)) : "chưa vào lịch ôn"}</dd></dl>
-        ${hist.length ? `<ul class="bullets small">${hist.map(e => `<li>${date(e.t)} · ${e.skill === "review" ? "ôn tập" : "luyện tập"} · ${e.ok ? "đúng" : "sai"}</li>`).join("")}</ul>` : `<p class="muted small">Chưa có lượt trả lời nào.</p>`}`)}
+        <dt>Đúng / sai</dt><dd>${answers.length ? `${okN} / ${answers.length - okN}` : "chưa có"}</dd>
+        <dt>Lần ôn tới</dt><dd>${c ? (c.due <= Date.now() ? "đang đến hạn" : date(c.due)) : "chưa vào lịch ôn"}</dd>
+        <dt>Khoảng cách</dt><dd>${c ? (c.relearn ? "đang học lại" : c.iv ? c.iv + " ngày" : "mới") : "–"}</dd></dl>
+        ${hist.length ? `<ul class="bullets small">${hist.map(e => `<li>${when(e)}</li>`).join("")}</ul>` : `<p class="muted small">Chưa có lượt trả lời nào.</p>`}`)}
       ${section("lesson", "Có trong bài học", lessons.length ? `<ul class="bullets">${lessons.map(L => `<li><a href="#lesson/${L.id}">${u.esc(L.title)}</a></li>`).join("")}</ul>` : "")}
       <div class="wnav"><button class="btn" id="wPrev" ${nb.prev ? "" : "disabled"}>‹ Từ trước</button><button class="btn primary" id="wNext" ${nb.next ? "" : "disabled"}>Từ sau ›</button></div>`;
     u.$$("details[data-sec]", root).forEach(d => d.ontoggle = () => { open[d.dataset.sec] = d.open; });
@@ -208,5 +209,37 @@ JP.vocab = (() => {
     u.$("#wBack", root).onclick = e => { if (nb.from && history.length > 1) { e.preventDefault(); history.back(); } };
   }
   JP.views.word = word;
-  return {library, filtered, score, posGroups, state: st};
+
+  /* ----- Ôn tập từ vựng: việc cần làm, lịch sắp tới, lịch sử ----- */
+  function review(root, head) {
+    JP.timer.set(null);
+    const now = Date.now(), cards = JP.srs.cards().filter(c => C.vocab[c.id]);
+    const dueIds = JP.srs.due().filter(id => C.vocab[id]), others = JP.srs.due().length - dueIds.length;
+    const endOf = d => u.startOfDay(now) + (d + 1) * u.DAY;
+    const later = cards.filter(c => c.due > now).sort((a, b) => a.due - b.due);
+    const stat = (v, l) => `<div class="stat-card"><b class="num">${v}</b><span>${l}</span></div>`;
+    const hist = S.events.filter(e => e.act === "answer" && C.vocab[e.item]).slice(-30).reverse();
+    const link = id => `<a href="#word/${id}" data-word="${id}"><span class="jp" lang="ja">${u.esc(C.vocab[id].jp)}</span> <span class="muted">${u.esc(C.vocab[id].vi)}</span></a>`;
+    root.innerHTML = `${head}
+      <section class="card"><h2>${dueIds.length ? `${dueIds.length} từ đến hạn ôn` : "Không có từ nào đến hạn"}</h2>
+        <p class="muted small">${dueIds.length ? "Từ đang học lại và từ hay quên được hỏi trước." : cards.length ? "Quay lại khi đến lịch, hoặc luyện thêm trong Thư viện." : "Từ sẽ vào lịch ôn khi bạn làm bài học, trả lời sai, hoặc tự đánh giá trên thẻ lật."}</p>
+        <div class="row wrap">${dueIds.length ? `<button class="btn primary" id="rvGo">Ôn ${Math.min(dueIds.length, 50)} từ</button>` : ""}${others ? `<a class="btn" href="#review">Ôn cả ${others} mục Kana, Kanji, ngữ pháp</a>` : ""}</div></section>
+      <div class="stat-grid">${stat(dueIds.length, "đang đến hạn")}${stat(later.filter(c => c.due < endOf(1)).length, "đến hạn thêm đến hết ngày mai")}${stat(later.filter(c => c.due < endOf(7)).length, "đến hạn thêm trong 7 ngày")}${stat(cards.length, "từ đang trong lịch ôn")}</div>
+      <section class="card"><h2>Sắp đến hạn</h2>${later.length ? later.slice(0, 10).map(c => `<div class="lvl-row">${link(c.id)}<span class="muted small num">${date(c.due)}</span></div>`).join("") : `<p class="muted small">Chưa có.</p>`}</section>
+      <section class="card"><h2>Lịch sử gần đây</h2>${hist.length ? hist.map(e => `<div class="lvl-row">${link(e.item)}<span class="small">${when(e)}</span></div>`).join("") : `<p class="muted small">Chưa có lượt trả lời nào về từ vựng.</p>`}</section>
+      <details class="card wsec"><summary><b>Cách tính lịch ôn</b></summary><ul class="bullets small">
+        <li>Chỉ <b>lượt ôn</b> (từ đến hạn) làm giãn lịch. <b>Quên</b>: hỏi lại sau 10 phút; nhớ lại thì khoảng cách còn một phần tư. <b>Khó</b>: tăng ít. <b>Nhớ</b>: ví dụ 1 → 3 → 8 → 20 → 50 ngày. <b>Dễ</b>: tăng nhanh hơn. Tối đa 365 ngày.</li>
+        <li>Luyện tập, trò chơi trả lời <b>đúng</b> không đổi lịch. Trả lời <b>sai</b> đưa từ về hàng đợi ôn ngay.</li>
+        <li>Làm đúng trong bài học: từ mới vào lịch, ôn lại ngày mai.</li>
+        <li>Chỉ xem từ hoặc lật thẻ mà không đánh giá thì không ghi gì.</li></ul></details>`;
+    const go = u.$("#rvGo", root); if (go) go.onclick = () => JP.views.review(root, dueIds.slice(0, 50), "Ôn từ vựng");
+  }
+  const KIND = {review: "Ôn", practice: "Luyện tập", learn: "Bài học"};
+  /* Bản ghi trước 1.8.0 không có loại lượt và mức đánh giá */
+  const when = e => {
+    const kind = KIND[e.k] || (e.skill === "review" ? "Ôn" : "Luyện tập");
+    const result = e.skill === "review" && e.q !== undefined ? JP.srs.GRADE[e.q] : e.ok ? "đúng" : "sai";
+    return `<span class="muted">${date(e.t)} · ${kind}</span> · <b class="${e.ok ? "ok-text" : "bad-text"}">${u.esc(result)}</b>`;
+  };
+  return {library, review, filtered, score, posGroups, when, state: st};
 })();
