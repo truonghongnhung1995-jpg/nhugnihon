@@ -89,7 +89,7 @@ JP.vocab = (() => {
   const toggles = w => `<button type="button" class="fav ${S.isFav(w.id) ? "on" : ""}" data-fav="${w.id}" aria-pressed="${S.isFav(w.id)}" aria-label="Yêu thích">★</button>
     <button type="button" class="later ${S.isLater(w.id) ? "on" : ""}" data-later="${w.id}" aria-pressed="${S.isLater(w.id)}" aria-label="Cần học lại" title="Cần học lại">↻</button>`;
   const level = w => `<span class="badge">${w.level === "Khác" ? (w.verify ? "Chưa rõ" : "Bổ trợ") : w.level + (w.verify ? "?" : "")}</span>`;
-  const item = w => `<article class="vitem">
+  const item = w => `<article class="vitem m-${JP.srs.level(w.id)}">
     <a class="vitem-main" href="#word/${w.id}" data-word="${w.id}">
       ${picture(w, 40)}<span class="vitem-jp jp" lang="ja">${u.esc(w.jp)}</span>
       <span class="vitem-text"><span class="jp muted" lang="ja">${w.jp !== w.reading ? u.esc(w.reading) : ""}</span><span class="vitem-vi">${u.esc(w.vi)}</span></span>

@@ -83,9 +83,13 @@
     const ORDER = ["rain", "build", "listen", "fill", "order", "speak", "kanji", "dialog", "reply", "flip"];
     root.innerHTML = `<nav class="crumb"><a href="#practice">Luyện tập</a> › Trò chơi</nav>
       <header class="page-head">${JP.mascot.side("cheer")}<h1>Trò chơi</h1><a class="btn small" href="#games/stats">Thống kê</a></header>
-      <p class="muted">Trò chơi lấy trước những mục đến hạn ôn và mục bạn hay sai. Đây là phần bổ sung cho bài học và ôn tập.</p>
-      <section class="card"><h2>Gợi ý hôm nay</h2>${tips.length ? tips.map(t => `<div class="lvl-row"><span><b>${GAMES[t.id].name}</b><br><span class="muted small">${u.esc(t.why)}</span></span><a class="btn small primary" href="#games/${t.id}">Chơi</a></div>`).join("") + `<p class="muted small">Không bắt buộc chơi hết. Mỗi trò chỉ cần 3–5 phút.</p>` : `<p class="muted small">Hãy bắt đầu bài Hiragana đầu tiên để mở trò chơi.</p><a class="btn small" href="#path">Đến lộ trình</a>`}</section>
-      <div class="game-list">${ORDER.map(k => { const g = GAMES[k], b = G.best(k); return `<a class="card game-card" href="#games/${k}"><span class="sc-g jp" aria-hidden="true">${g.glyph}</span><span><b>${g.name}</b><span class="muted small">${g.desc}</span>${gateOf(k) ? `<span class="badge">Chưa mở</span>` : b.score && k !== "speak" ? `<span class="small">Kỷ lục thử thách: ${b.score} điểm</span>` : ""}</span></a>`; }).join("")}</div>`;
+      <section class="card nextcard"><p class="eyebrow">Gợi ý hôm nay</p>${tips.length ? tips.map(t => `<div class="lvl-row"><span><b>${GAMES[t.id].name}</b><br><span class="muted small">${u.esc(t.why)}</span></span><a class="btn small primary" href="#games/${t.id}">Chơi</a></div>`).join("") + `<p class="muted small">Không bắt buộc chơi hết. Mỗi trò chỉ cần 3–5 phút.</p>` : `<p class="muted small">Hãy bắt đầu bài Hiragana đầu tiên để mở trò chơi.</p><a class="btn small" href="#path">Đến lộ trình</a>`}</section>
+      <div class="bt-grid">${ORDER.map((k, i) => {
+        const g = GAMES[k], b = G.best(k);
+        const state = gateOf(k) ? "Chưa mở" : g.voice && !JP.speech.status().ok ? "Cần giọng đọc" : b.score && k !== "speak" ? `Kỷ lục: ${b.score} điểm` : "Chưa có kỷ lục";
+        return JP.tiles.big({href: "#games/" + k, glyph: g.glyph, name: g.name, desc: `${u.esc(g.desc)}<br><i>${state}</i>`}, i);
+      }).join("")}</div>
+      <p class="muted small">Trò chơi lấy trước những mục đến hạn ôn và mục bạn hay sai. Đây là phần bổ sung cho bài học và ôn tập.</p>`;
   };
 
   function setup(root, id) {

@@ -4,8 +4,14 @@
 
   /* ================= BẢNG CHỮ ================= */
   let kanaScript = "hira";
-  JP.views.kana = root => {
+  JP.views.kana = (root, sc) => {
+    if (sc === "hira" || sc === "kata") kanaScript = sc;
     JP.timer.set("learn");
+    const letters = C.kanaList.filter(k => k.script === kanaScript), known = letters.filter(k => JP.srs.card(k.id)).length;
+    /* Bài đầu tiên chưa xong có chữ thuộc bảng đang xem */
+    const lesson = C.lessonOrder.map(id => C.lessons[id]).find(L => L && !S.isDone(L.id) && C.lessonChars(L).some(ch => C.kana[ch] && C.kana[ch].script === kanaScript));
+    const nextHere = JP.tiles.next({label: lesson ? (S.lesson(lesson.id) ? "Đang học" : "Bài tiếp theo") : "Đã xong", title: lesson ? lesson.title : "Bạn đã học hết bảng này", pct: u.pct(known, letters.length),
+      note: `${known}/${letters.length} chữ đã học`, href: lesson ? "#lesson/" + lesson.id : "#practice/recog", btn: lesson ? (S.lesson(lesson.id) ? "Học tiếp" : "Bắt đầu") : "Luyện tập"});
     const conv = ch => kanaScript === "kata" ? u.toKata(ch) : ch;
     const cell = c => { if (!c) return `<span class="kt-cell empty"></span>`; const k = C.kana[conv(c[0])]; return `<button class="kt-cell lv-${JP.srs.level(k.id)}" data-k="${u.esc(k.ch)}"><span class="jp" lang="ja">${u.esc(k.ch)}</span><small>${u.esc(k.ro)}</small></button>`; };
     const D = JP.data.kana;
@@ -14,6 +20,7 @@
     root.innerHTML = `<header class="page-head">${JP.mascot.side("write")}<h1>Bảng chữ 五十音</h1>
       <div class="seg" role="group" aria-label="Loại chữ"><button data-sc="hira" aria-pressed="${kanaScript === "hira"}">Hiragana</button><button data-sc="kata" aria-pressed="${kanaScript === "kata"}">Katakana</button></div></header>
       <p class="muted">Chạm vào chữ để xem thứ tự nét, nghe và luyện viết. Màu ô cho biết mức ghi nhớ.</p>
+      ${nextHere}
       <div class="legend"><span class="lv-none">Chưa học</span><span class="lv-learning">Đang học</span><span class="lv-known">Đã nhớ</span><span class="lv-master">Thành thạo</span></div>
       <h2 class="sub-h">Âm cơ bản</h2>${grid(D.seion)}
       <h2 class="sub-h">Âm đục và bán đục</h2>${grid(D.dakuon.concat(D.handakuon))}
@@ -45,7 +52,8 @@
     root.innerHTML = `${vocabHead("kanji", `<span class="muted small">${C.kanjiList.length} chữ</span>`)}
       <p class="muted small">Kanji N5 theo bài học. Chạm vào chữ để xem nghĩa Hán Việt, âm On, âm Kun, từ ví dụ, thứ tự nét và luyện viết. Chữ có dấu * xuất hiện ở một số danh sách N5 tham khảo nhưng chưa thống nhất.</p>
       <div class="search"><input id="kq" type="search" placeholder="Tìm theo chữ, âm Hán Việt hoặc nghĩa" value="${u.esc(kq)}" aria-label="Tìm Kanji"></div>
-      <div class="legend"><span class="lv-none">Chưa học</span><span class="lv-learning">Đang học</span><span class="lv-known">Đã nhớ</span><span class="lv-master">Thành thạo</span></div>
+      <div class="row between"><div class="legend"><span class="lv-none">Chưa học</span><span class="lv-learning">Đang học</span><span class="lv-known">Đã nhớ</span><span class="lv-master">Thành thạo</span></div>
+        <div class="seg small" role="group" aria-label="Kiểu hiển thị"><button data-kv="card" aria-pressed="${kanjiView() === "card"}">Thẻ</button><button data-kv="grid" aria-pressed="${kanjiView() === "grid"}">Gọn</button></div></div>
       <div id="kList"></div>
       <div class="row wrap"><a class="btn" href="#practice/kanji">Luyện Kanji</a><a class="btn" href="#practice/kanjiwrite">Luyện viết Kanji</a></div>`;
     const draw = () => {
@@ -54,17 +62,28 @@
       /* Khi chưa có bài học N5, chia chữ thành các nhóm theo thứ tự bài dự kiến */
       const Ls = n5Lessons().length ? n5Lessons() : u.uniq(C.kanjiList.map(k => k.lesson)).map((id, i) => ({id, title: "Nhóm " + (i + 1)}));
       const groups = Ls.map(L => [L, C.lessonKanji(L).filter(match)]).filter(([, ks]) => ks.length);
-      u.$("#kList", root).innerHTML = groups.length ? groups.map(([L, ks]) => `<h2 class="sub-h">${u.esc(L.title)}</h2><div class="kanji-grid">${ks.map(k => ui.kanjiCell(k).replace("</small>", k.verify ? "*</small>" : "</small>")).join("")}</div>`).join("")
+      const cards = kanjiView() === "card";
+      u.$("#kList", root).innerHTML = groups.length ? groups.map(([L, ks]) => `<h2 class="sub-h">${u.esc(L.title)} <span class="muted small num">${ks.filter(k => JP.srs.card(k.id)).length}/${ks.length} chữ</span></h2><div class="${cards ? "kj-grid" : "kanji-grid"}">${ks.map(k => cards ? kanjiBig(k) : ui.kanjiCell(k).replace("</small>", k.verify ? "*</small>" : "</small>")).join("")}</div>`).join("")
         : `<div class="empty">Không tìm thấy chữ phù hợp.</div>`;
     };
     draw();
     u.$("#kq", root).oninput = e => { kq = e.target.value; draw(); };
+    u.$$("[data-kv]", root).forEach(b => b.onclick = () => { try { localStorage.setItem("jp-kanji-view", b.dataset.kv); } catch (e) {} u.$$("[data-kv]", root).forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
+  }
+  const kanjiView = () => { try { return localStorage.getItem("jp-kanji-view") === "grid" ? "grid" : "card"; } catch (e) { return "card"; } };
+  /* Thẻ Kanji: chữ, âm On và Kun đầu tiên, nghĩa tiếng Việt; âm Hán Việt ghi nhỏ làm mẹo nhớ */
+  function kanjiBig(k) {
+    const read = [k.on[0], k.kun[0]].filter(Boolean).join(" · "), sample = k.ex[0];
+    return `<article class="kj m-${JP.srs.level(k.id)}"><button type="button" class="kj-main" data-kanji="${u.esc(k.ch)}">
+      <span class="ch jp" lang="ja">${u.esc(k.ch)}</span><span class="rd jp" lang="ja">${u.esc(read || "—")}</span><span class="vi">${u.esc(k.vi)}</span><span class="hv">Hán Việt: ${u.esc(k.hv.charAt(0) + k.hv.slice(1).toLowerCase())}${k.verify ? " *" : ""}</span></button>
+      ${sample ? ui.spk(sample.r, `Nghe từ ví dụ ${sample.w}`) : ""}</article>`;
   }
   /* ----- Ngữ pháp ----- */
   function grammarPage(root) {
     JP.timer.set("learn");
     root.innerHTML = `${vocabHead("grammar", `<span class="muted small">${C.grammarList.length} mẫu</span>`)}
       <p class="muted small">Các mẫu ngữ pháp N5 theo thứ tự bài học. Chạm vào từng mẫu để xem cách dùng và ví dụ.</p>
+      <div class="legend"><span class="lv-none">Chưa học</span><span class="lv-learning">Đang học</span><span class="lv-known">Đã nhớ</span><span class="lv-master">Thành thạo</span></div>
       ${n5Lessons().map(L => [L, C.lessonGrammar(L)]).filter(([, gs]) => gs.length).map(([L, gs]) => `<h2 class="sub-h"><a href="#lesson/${L.id}">${u.esc(L.title)}</a></h2><div class="grammar-list">${gs.map(g => ui.grammarCard(g, false)).join("")}</div>`).join("") || `<div class="empty">Chưa có nội dung ngữ pháp.</div>`}
       <div class="row wrap"><a class="btn" href="#practice/grammar">Luyện ngữ pháp</a></div>`;
   }
@@ -96,20 +115,28 @@
     if (sub) return runPractice(root, sub);
     JP.timer.set(null);
     const voice = JP.speech.status(), rec = JP.speech.recStatus();
+    const last = loadLast();
+    const tile = ([k, t, d, need], i) => {
+      const off = need === "voice" && !voice.ok ? voice.reason : "";
+      const tag = need === "voice-net" ? "Nghe mẫu cần giọng đọc · nhận diện cần Internet" : need === "voice" ? "Cần giọng đọc" : "Dùng offline";
+      const warn = need === "voice-net" && (!voice.ok || !rec.ok) ? "<br>Vẫn luyện được: đọc to rồi tự đánh giá." : "";
+      return JP.tiles.big({href: "#practice/" + k, glyph: GLYPH[k], name: t, desc: `${u.esc(d)}<br><i>${off ? u.esc(off) : tag}</i>${warn}`, off, color: i}, i);
+    };
     root.innerHTML = `<header class="page-head">${JP.mascot.side("cheer")}<h1>Luyện tập</h1>
       <div class="seg" role="group" aria-label="Phạm vi"><button data-sc="hira" aria-pressed="${scope === "hira"}">Hiragana</button><button data-sc="kata" aria-pressed="${scope === "kata"}">Katakana</button><button data-sc="all" aria-pressed="${scope === "all"}">Cả hai</button></div></header>
-      <p class="muted">Bài tập ưu tiên nội dung bạn đã học. Nếu chưa học đủ, app dùng toàn bộ nội dung có sẵn.</p>
-      <div class="game-list"><a class="card game-card" href="#games"><span class="sc-g jp" aria-hidden="true">遊</span><span><b>Trò chơi</b><span class="muted small">Mưa chữ, Nghe nhanh, Điền từ, Thử thách Kanji, hội thoại và nhiều trò khác. Có trang thống kê.</span></span></a></div>
+      ${last ? JP.tiles.next({label: "Làm tiếp", title: P.find(p => p[0] === last.k)[1], pct: u.pct(last.done, last.total), note: `Đã làm ${last.done}/${last.total} câu, còn ${last.total - last.done} câu mới`, href: "#practice/" + last.k, btn: "Làm tiếp", id: "pResume"}) : ""}
+      <a class="banner" href="#games"><span class="jp" aria-hidden="true">遊</span><span><b>Trò chơi</b><small>Mưa chữ, Nghe nhanh, Điền từ, Thử thách Kanji, hội thoại và nhiều trò khác. Có thống kê.</small></span></a>
+      <p class="muted small">Bài tập ưu tiên nội dung bạn đã học. Nếu chưa học đủ, app dùng toàn bộ nội dung có sẵn.</p>
       ${[["Bảng chữ và từ cơ bản (theo phạm vi chọn ở trên)", P.filter(p => !p[4] && !["weak", "quick", "placement"].includes(p[0]))], ["JLPT N5", P.filter(p => p[4] === "N5" && hasN5(p[0]))], ["Tổng hợp", P.filter(p => ["weak", "quick", "placement"].includes(p[0]))]].map(([h, list], i) => `<h2 class="sub-h">${JP.mascot.emblem([1, 4, 3][i])}${h}</h2>
-      <div class="practice-grid">${list.map(([k, t, d, need]) => {
-        const off = need === "voice" && !voice.ok ? voice.reason : "";
-        const tag = need === "voice-net" ? `<span class="badge">Nghe mẫu cần giọng đọc</span> <span class="badge net">Nhận diện cần Internet</span>` : need === "voice" ? `<span class="badge">Cần giọng đọc</span>` : `<span class="badge off-ok">Dùng offline</span>`;
-        const warn = need === "voice-net" ? [voice.ok ? "" : voice.reason + " Không nghe được mẫu.", rec.ok ? "" : rec.reason].filter(Boolean).join(" ") : "";
-        const note = warn ? `<span class="small muted">${u.esc(warn)} Bạn vẫn luyện được: đọc to chữ trên màn hình rồi tự đánh giá.</span>` : "";
-        return `<a class="pcard ${off ? "disabled" : ""}" ${off ? `aria-disabled="true"` : `href="#practice/${k}"`}><span class="pc-g jp" aria-hidden="true">${GLYPH[k]}</span><b>${t}</b><span class="small muted">${d}</span><span>${tag}</span>${note}${off ? `<span class="small bad-text">${u.esc(off)}</span>` : ""}</a>`;
-      }).join("")}</div>`).join("")}`;
+      <div class="bt-grid">${list.map(tile).join("")}</div>`).join("")}`;
     u.$$("[data-sc]", root).forEach(b => b.onclick = () => { scope = b.dataset.sc; JP.views.practice(root); });
+    const rs = u.$("#pResume", root); if (rs) rs.onclick = () => { resume = last; };
   };
+  /* Bài luyện đang làm dở (chỉ nhớ loại bài và số câu, trên máy này) */
+  const LAST = "jp-last-practice";
+  let resume = null;
+  const loadLast = () => { try { const o = JSON.parse(localStorage.getItem(LAST)); return o && P.some(p => p[0] === o.k) && o.done > 0 && o.done < o.total ? o : null; } catch (e) { return null; } };
+  const saveLast = o => { try { if (o) localStorage.setItem(LAST, JSON.stringify(o)); else localStorage.removeItem(LAST); } catch (e) {} };
   function runPractice(root, k) {
     const meta = P.find(p => p[0] === k);
     if (!meta) { location.hash = "#practice"; return; }
@@ -127,6 +154,19 @@
       };
     }
     else qs = JP.gen.practice(k, scope, 10);
+    if (k !== "quick" && k !== "placement") {
+      /* Làm tiếp: chỉ sinh số câu còn lại, tiến độ cộng dồn */
+      const from = resume && resume.k === k ? resume : null; resume = null;
+      const done0 = from ? from.done : 0;
+      if (from) {
+        const need = from.total - from.done;
+        /* Khi mới học ít chữ, một lượt sinh có thể ít câu hơn số còn lại: sinh thêm cho đủ */
+        for (let n = 0; n < 5 && qs.length && qs.length < need; n++) qs = qs.concat(JP.gen.practice(k, scope, 10));
+        qs = qs.slice(0, need);
+      }
+      const total = done0 + qs.length;
+      opts.onProgress = n => saveLast(done0 + n < total ? {k, done: done0 + n, total} : null);
+    }
     root.innerHTML = `<nav class="crumb"><a href="#practice">Luyện tập</a> › ${u.esc(meta[1])}</nav><div id="qz"></div>`;
     if (!qs.length) { u.$("#qz", root).innerHTML = JP.mascot.empty(k === "weak" ? "cheer" : "think", k === "weak" ? "Chưa có mục hay sai. Hãy làm thêm bài tập, app sẽ tự ghi nhận." : "Chưa có câu hỏi phù hợp."); return; }
     JP.quiz.run(u.$("#qz", root), Object.assign({questions: qs}, opts));

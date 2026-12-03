@@ -87,11 +87,11 @@ JP.ui = (() => {
     JP.write.pad(u.$("#kdPad"), k.ch, (ok, msg) => { S.answer(k.id, ok, "write", "self"); u.toast(msg); });
   }
   const kanjiCell = k => `<button class="kanji-cell lv-${JP.srs.level(k.id)}" data-kanji="${u.esc(k.ch)}"><span class="jp" lang="ja">${u.esc(k.ch)}</span><small>${u.esc(k.hv)}</small></button>`;
-  document.addEventListener("click", e => { const b = e.target.closest("[data-kanji]"); if (b && C.kanji[b.dataset.kanji]) { kanjiDetail(C.kanji[b.dataset.kanji]); b.className = "kanji-cell lv-" + JP.srs.level("kanji:" + b.dataset.kanji); } });
+  document.addEventListener("click", e => { const b = e.target.closest("[data-kanji]"); if (b && C.kanji[b.dataset.kanji]) { kanjiDetail(C.kanji[b.dataset.kanji]); const lv = JP.srs.level("kanji:" + b.dataset.kanji); if (b.classList.contains("kj-main")) b.parentNode.className = "kj m-" + lv; else b.className = "kanji-cell lv-" + lv; } });
 
   /* ----- Ngữ pháp ----- */
   function grammarCard(g, open) {
-    return `<details class="grammar card" ${open ? "open" : ""}><summary><span class="g-title jp">${u.ruby(g.title)}</span><span class="g-mean">${u.esc(g.meaning)}</span></summary>
+    return `<details class="grammar card gm m-${JP.srs.level(g.id)}" ${open ? "open" : ""}><summary><span class="g-title jp">${u.ruby(g.title)}</span><span class="g-mean">${u.esc(g.meaning)}</span></summary>
       ${g.form ? `<div class="g-form jp">${g.form.map(f => `<div>${u.ruby(f)}</div>`).join("")}</div>` : ""}
       <p>${u.fmt(g.explain)}</p>
       <div class="examples">${g.ex.map(x => `<div class="ex-row">${spk(x.jp)}<div><div class="jp ex-jp" lang="ja">${u.ruby(x.jp)}</div>${ro(x.ro)}<div class="ex-vi">${u.esc(x.vi)}</div></div></div>`).join("")}</div>

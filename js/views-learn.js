@@ -20,12 +20,24 @@ JP.views = JP.views || {};
     const metGoal = target > 0 && spent >= target, streak = S.streak();
     const pose = metGoal ? "cheer" : st && st.status === "started" ? "study" : "wave";
     const note = metGoal ? "Bạn đã đạt mục tiêu hôm nay." : due ? `Hôm nay có ${due} mục cần ôn.` : "Mỗi ngày một chút là đủ.";
+    /* Tiến độ bốn mảng học chính */
+    const have = list => list.filter(x => JP.srs.card(x.id)).length;
+    const area = (href, glyph, name, list, unit) => ({href, glyph, name, desc: `${have(list)}/${list.length} ${unit}`, pct: u.pct(have(list), list.length)});
+    const areas = [area("#kana/hira", "あ", "Hiragana", C.kanaList.filter(k => k.script === "hira"), "chữ"), area("#kana/kata", "ア", "Katakana", C.kanaList.filter(k => k.script === "kata"), "chữ"),
+      area("#vocab/kanji", "字", "Kanji N5", C.kanjiList, "chữ"), area("#vocab", "語", "Từ vựng", C.vocabList, "từ")];
+    const newToday = JP.vocab.todayNew(), goal = S.settings.newPerDay || 10, session = JP.vocab.loadSession();
     root.innerHTML = `
-    <section class="greet card"><div class="greet-pig">${JP.mascot.svg(pose, {size: 132})}</div>
+    <section class="greet card">${JP.tiles.fuji}<div class="greet-pig">${JP.mascot.svg(pose, {size: 120})}</div>
       <div class="greet-text"><p class="jp greet-ja" lang="ja">${ja}</p><h1>${vi}${u.esc(name)}</h1><p class="muted">${note}</p>
       <div class="greet-chips"><span class="badge">${u.esc(ui.levelLabel())}</span>${streak ? `<span class="badge ok">${streak} ngày liên tục</span>` : ""}</div></div></section>
     ${fresh ? `<section class="card welcome"><h2>Bắt đầu từ đâu?</h2><p>Nếu bạn chưa biết gì về tiếng Nhật, hãy bắt đầu từ bài nhập môn. Nếu đã biết một ít chữ cái, hãy làm bài kiểm tra đầu vào để app gợi ý điểm bắt đầu.</p>
       <div class="row wrap"><a class="btn primary" href="#lesson/L0-01">Học bài đầu tiên</a><a class="btn" href="#practice/placement">Kiểm tra đầu vào (20 câu)</a></div></section>` : ""}
+    ${JP.tiles.lessonCard()}
+    <section><p class="eyebrow">Học gì hôm nay</p><div class="bt-grid four">${areas.map(JP.tiles.big).join("")}</div></section>
+    <div class="duo">
+      <section class="card"><p class="eyebrow">Cần ôn</p><b class="num">${due} mục</b>${due ? "" : `<span class="muted small">${nextDueText()}</span>`}<a class="btn small ${due ? "primary" : ""}" href="#review">${due ? "Ôn ngay" : "Xem thẻ ôn"}</a></section>
+      <section class="card"><p class="eyebrow">Từ mới hôm nay</p><b class="num">${newToday}/${goal}</b>${session ? `<span class="muted small">Đang có phiên dở</span>` : ""}<a class="btn small" href="${session ? "#vocab/session" : "#vocab/learn"}">${session ? "Học tiếp" : "Học từ mới"}</a></section>
+    </div>
     <section class="card plan">
       <div class="plan-head"><div><p class="eyebrow">Mục tiêu hôm nay</p><h2>${S.settings.minutes} phút học</h2><p class="muted small">Thời gian tính khi bạn thực sự thao tác trong bài. Không bắt buộc đủ phút mới được học tiếp.</p></div>
         ${ring(spent / target, Math.round(spent / 60) + "/" + Math.round(target / 60), "phút")}</div>
@@ -34,22 +46,8 @@ JP.views = JP.views || {};
         return `<li class="${done ? "done" : ""}"><span class="plan-dot" aria-hidden="true">${done ? "✓" : ""}</span><div><b>${p.label}</b><span class="muted small">${Math.round(p.spent / 60)}/${Math.round(p.target / 60)} phút${p.k === "review" ? ` · ${due} mục đến hạn` : p.k === "learn" && next ? ` · ${u.esc(next.title)}` : ""}</span></div><a class="btn small ${done ? "ghost" : ""}" href="${action[p.k]}">${done ? "Làm thêm" : "Bắt đầu"}</a></li>`;
       }).join("")}</ol>
     </section>
-    <div class="grid2">
-      <section class="card">
-        <p class="eyebrow">${!next ? "Đã hoàn tất" : st && st.status === "started" ? "Học tiếp bài đang dở" : "Bài tiếp theo"}</p>
-        ${next ? `<h3>${u.esc(next.title)}</h3><p class="muted small">${u.esc(C.stageOf(next.stage).name)} · khoảng ${next.minutes} phút</p>
-          <div class="progress"><i style="width:${u.pct(doneL, totalL)}%"></i></div><p class="muted small">${doneL}/${totalL} bài đã hoàn thành (giai đoạn đã có nội dung)</p>
-          <a class="btn primary" href="#lesson/${next.id}">${st ? "Học tiếp" : "Bắt đầu bài"}</a>` : `<h3>Bạn đã hoàn thành tất cả bài hiện có</h3><p class="muted small">${doneL}/${totalL} bài. Hãy tiếp tục ôn tập để nhớ lâu.</p><a class="btn" href="#path">Xem lại lộ trình</a>`}
-      </section>
-      <section class="card">
-        <p class="eyebrow">Cần ôn hôm nay</p>
-        <h3 class="num">${due} mục</h3>
-        <p class="muted small">${due ? "Ôn đúng lúc sắp quên giúp nhớ lâu với ít thời gian nhất." : nextDueText()}</p>
-        <a class="btn ${due ? "primary" : ""}" href="#review">${due ? "Ôn ngay" : "Xem thẻ ôn tập"}</a>
-      </section>
-    </div>
-    <section><p class="eyebrow">Lối tắt</p><div class="shortcuts">
-      ${[["#kana", "あ", "Bảng chữ"], ["#practice/write", "筆", "Luyện viết"], ["#practice/listen", "耳", "Luyện nghe"], ["#practice/speak", "話", "Luyện nói"], ["#vocab", "語", "Từ vựng"], ["#tutor", "師", "Gia sư AI"]]
+    <section><p class="eyebrow">Lối tắt</p><div class="shortcuts four">
+      ${[["#practice/write", "筆", "Luyện viết"], ["#practice/listen", "耳", "Luyện nghe"], ["#practice/speak", "話", "Luyện nói"], ["#tutor", "師", "Gia sư AI"]]
         .map(([h, g, l]) => `<a href="${h}" class="shortcut"><span class="sc-g jp" aria-hidden="true">${g}</span>${l}</a>`).join("")}</div></section>
     <section class="card stats-row">
       ${stat(S.streak(), "ngày học liên tục")}${stat(learnedKana, "chữ kana đã học")}${stat(learnedWords, "từ vựng đã học")}${stat(week.n ? u.pct(week.ok, week.n) + "%" : "–", "đúng trong 7 ngày")}
@@ -77,11 +75,10 @@ JP.views = JP.views || {};
   JP.views.path = root => {
     JP.timer.set(null);
     const mode = S.settings.mode, ready = ui.readyLessons(), doneN = ready.filter(S.isDone).length, next = ui.nextLesson();
-    root.innerHTML = `<header class="page-head"><h1>Lộ trình</h1>
+    root.innerHTML = `<header class="page-head">${JP.mascot.side(next ? "wave" : "award")}<h1>Lộ trình</h1>
       <div class="seg" role="group" aria-label="Chế độ học"><button data-mode="path" aria-pressed="${mode === "path"}">Theo lộ trình</button><button data-mode="free" aria-pressed="${mode === "free"}">Học tự do</button></div></header>
-      <section class="card hero"><div class="hero-pig">${JP.mascot.svg(next ? "wave" : "award", {size: 96})}</div>
-        <div class="hero-text"><b>${next ? "Mình dẫn đường nhé!" : "Bạn đã đi hết các chặng hiện có!"}</b><div class="progress"><i style="width:${u.pct(doneN, ready.length)}%"></i></div>
-        <p class="muted small">${doneN}/${ready.length} bài đã hoàn thành${next ? ` · tiếp theo: <a href="#lesson/${next.id}">${u.esc(next.title)}</a>` : ""}</p></div></section>
+      ${JP.tiles.lessonCard()}
+      <p class="muted small">${doneN}/${ready.length} bài đã hoàn thành</p>
       <p class="muted">${mode === "path" ? "Học theo thứ tự. Bài sau mở khi bạn hoàn thành bài trước (đạt điều kiện kiểm tra cuối bài)." : "Mở mọi bài. App sẽ cảnh báo nếu bạn chưa học kiến thức nền cần thiết."}</p>
       <div class="row wrap"><a class="btn small" href="#practice/placement">Kiểm tra đầu vào</a>${S.placement ? `<span class="muted small">Lần trước: ${S.placement.score}/${S.placement.total}</span>` : ""}</div>
       ${C.stages.map(stageHTML).join("")}`;
@@ -89,13 +86,14 @@ JP.views = JP.views || {};
   };
   function stageHTML(s, i) {
     const badge = `<span class="stage-no">${JP.mascot.emblem(i)}<b>${s.no}</b></span>`;
-    if (s.status !== "ready") return `<section class="stage planned"><div class="stage-head">${badge}<div><h2>${u.esc(s.name)}</h2><p class="muted small">${u.esc(s.goal)}</p></div><span class="badge">Chưa có nội dung</span></div>
-      <p class="small">Nội dung dự kiến: ${s.topics.map(u.esc).join(" · ")}</p><p class="muted small">Sẽ triển khai ở giai đoạn ${s.phase} của kế hoạch phát triển. Hiện chưa có bài học để mở.</p></section>`;
+    if (s.status !== "ready") return `<details class="stage planned"><summary><div class="stage-head">${badge}<div><h2>${u.esc(s.name)}</h2><p class="muted small">${u.esc(s.goal)}</p></div><span class="badge">Chưa có nội dung</span></div></summary>
+      <p class="small">Nội dung dự kiến: ${s.topics.map(u.esc).join(" · ")}</p><p class="muted small">Sẽ triển khai ở giai đoạn ${s.phase} của kế hoạch phát triển. Hiện chưa có bài học để mở.</p></details>`;
     const p = ui.stageProgress(s);
     const next = ui.nextLesson(), full = p.total > 0 && p.done === p.total, here = !!next && s.chapters.some(c => c.lessons.includes(next.id));
-    return `<section class="stage${full ? " complete" : here ? " current" : ""}"><div class="stage-head">${badge}<div><h2>${u.esc(s.name)}</h2><p class="muted small">${u.esc(s.goal)}</p></div><span class="badge num${full ? " ok" : ""}">${full ? "Hoàn thành " : here ? "Đang học " : ""}${p.done}/${p.total}</span></div>
-      <div class="progress"><i style="width:${u.pct(p.done, p.total)}%"></i></div>
-      ${s.chapters.map(c => `<h3 class="chapter">${u.esc(c.title)}</h3><ol class="lessons">${c.lessons.map(id => lessonRow(C.lessons[id])).join("")}</ol>`).join("")}</section>`;
+    /* Chỉ mở sẵn chặng đang học */
+    return `<details class="stage${full ? " complete" : here ? " current" : ""}"${here ? " open" : ""}><summary><div class="stage-head">${badge}<div><h2>${u.esc(s.name)}</h2><p class="muted small">${u.esc(s.goal)}</p></div><span class="badge num${full ? " ok" : ""}">${full ? "Hoàn thành " : here ? "Đang học " : ""}${p.done}/${p.total}</span></div>
+      <div class="progress"><i style="width:${u.pct(p.done, p.total)}%"></i></div></summary>
+      ${s.chapters.map(c => `<h3 class="chapter">${u.esc(c.title)}</h3><ol class="lessons">${c.lessons.map(id => lessonRow(C.lessons[id])).join("")}</ol>`).join("")}</details>`;
   }
   function lessonRow(L) {
     const st = S.lesson(L.id), done = S.isDone(L.id), lock = ui.locked(L);

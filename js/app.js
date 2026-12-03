@@ -32,6 +32,7 @@
       else if (key === "vocab") JP.views.vocab(view, a);
       else if (key === "games") JP.views.games(view, a);
       else if (key === "word") JP.views.word(view, a);
+      else if (key === "kana") JP.views.kana(view, a);
       else JP.views[key](view);
     } catch (e) {
       console.error(e);

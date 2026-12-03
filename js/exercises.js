@@ -321,6 +321,7 @@ JP.quiz = (() => {
     function record(q, ok) {
       if (q.selfOnly && ok === null) return;
       st.answered = true;
+      if (opts.onProgress) opts.onProgress(st.i + 1);
       if (ok) st.score++; else st.wrong.push(q);
       const s = st.skills[q.skill] || (st.skills[q.skill] = {ok: 0, n: 0}); s.n++; if (ok) s.ok++;
       JP.S.answer(q.itemId, ok, q.skill, q.src || opts.src || "");

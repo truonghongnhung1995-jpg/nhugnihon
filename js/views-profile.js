@@ -26,9 +26,14 @@
       <section class="card hero"><div class="hero-pig">${JP.mascot.svg(streak >= 7 ? "award" : "wave", {size: 96})}</div>
         <div class="hero-text"><h2>${u.esc(S.settings.name || "Người học")}</h2><div class="greet-chips"><span class="badge">${u.esc(ui.levelLabel())}</span><span class="badge ok">${streak} ngày liên tục</span><span class="badge">${lv.known + lv.master} mục đã ghi nhớ</span></div>
         <p class="muted small">Đã học: đã mở và vào lịch ôn. Đã hoàn thành: bài đạt kiểm tra. Đã ghi nhớ: khoảng cách ôn từ 7 ngày trở lên.</p></div></section>
+      <div class="bt-grid four">${(() => {
+        const kanjiN = C.kanjiList.filter(k => JP.srs.card(k.id)).length;
+        const t = (href, glyph, n, all, name, color) => ({href, glyph, name: n + "/" + all, desc: name, pct: u.pct(n, all), color});
+        return [t("#kana", "あ", kanaN, C.kanaList.length, "chữ kana đã học", 0), t("#vocab/me", "語", wordN, C.vocabList.length, "từ vựng đã học", 3),
+          t("#vocab/kanji", "字", kanjiN, C.kanjiList.length, "Kanji đã học", 2), t("#path", "✓", doneL, lessons.length, "bài đã hoàn thành", 1)].map(JP.tiles.big).join("");
+      })()}</div>
       <div class="stat-grid">
-        ${card(doneL + "/" + lessons.length, "bài đã hoàn thành")}${card(kanaN + "/" + C.kanaList.length, "chữ kana đã học")}${card(wordN + "/" + C.vocabList.length, "từ vựng đã học")}
-        ${card(C.kanjiList.filter(k => JP.srs.card(k.id)).length + "/" + C.kanjiList.length, "Kanji đã học")}${card(C.grammarList.filter(g => JP.srs.card(g.id)).length, "cấu trúc ngữ pháp", C.grammarList.length ? "" : "Chưa có nội dung ngữ pháp")}${card(S.streak(), "ngày học liên tục")}
+        ${card(C.grammarList.filter(g => JP.srs.card(g.id)).length, "cấu trúc ngữ pháp", C.grammarList.length ? "" : "Chưa có nội dung ngữ pháp")}${card(S.streak(), "ngày học liên tục")}
         ${card(ans.length ? u.pct(okN, ans.length) + "%" : "–", "tỉ lệ trả lời đúng", ans.length + " câu")}${card(JP.srs.due().length, "mục cần ôn")}
       </div>
       <section class="card"><div class="row between"><h2>Thời gian học</h2><div class="seg small" role="group"><button data-r="7" aria-pressed="${chartRange === 7}">7 ngày</button><button data-r="30" aria-pressed="${chartRange === 30}">30 ngày</button></div></div>${chart(chartRange)}</section>
