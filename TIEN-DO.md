@@ -2,6 +2,19 @@
 
 Cập nhật: 2026-12-03. Bản đang chạy: v1.0.3 (giai đoạn A+B đã xong và đã kiểm thử).
 
+## Trò chơi (v1.1.0, 2026-12-03; theo KE-HOACH-TRO-CHOI.md)
+- Xong G0 + G1: `js/games-core.js`, `js/games.js`, `css/games.css`; trang `#games` (vào từ Luyện tập); Mưa chữ, Xếp chữ thành từ.
+- SRS: đúng nhờ gợi ý/chọn không giãn lịch (`S.answer` thêm tham số `extra`). Gộp đồng bộ chỉ ghi thêm bản ghi mới.
+- Đã thử trên trình duyệt máy tính (kể cả cỡ điện thoại, giao diện tối). **Chưa thử:** offline với tệp mới, iPhone thật, giọng đọc trong câu nghe.
+- Hạn chế: chỉ phạm vi Hiragana/Katakana/hay sai; bản xem trước kana khi gõ "ji/zu" ra じ/ず (đáp án romaji theo dữ liệu vẫn được nhận); chuỗi và kỷ lục chỉ tính ở chế độ Thử thách.
+- Còn lại: G2 (Nghe nhanh, Lật thẻ), G3, G4 (thống kê, 7/30 ngày, đề xuất 2–3 trò), G5 (sau nội dung N5).
+
+## Làm việc trên máy khác (không dùng chung OneDrive)
+- GitHub là bản chung. Gốc của kho chính là nội dung thư mục `nihongo-app`.
+- Máy mới: cài Git, `git clone https://github.com/truonghongnhung1995-jpg/nhugnihon`, người dùng tự đăng nhập GitHub khi đẩy lần đầu.
+- Trước khi sửa: luôn lấy bản mới nhất từ GitHub (`git pull`). Sửa xong và người dùng đồng ý thì đẩy lên ngay.
+- Máy cũ (git dir `C:\Users\hr01\nhugnihon-repo.git`, thư mục làm việc trên OneDrive) cũng phải `pull` trước khi sửa.
+
 ## Đã đưa lên mạng (2026-12-03)
 - Link app: https://truonghongnhung1995-jpg.github.io/nhugnihon/
 - Kho: https://github.com/truonghongnhung1995-jpg/nhugnihon (công khai, nhánh main, GitHub Pages từ thư mục gốc).
@@ -10,7 +23,7 @@ Cập nhật: 2026-12-03. Bản đang chạy: v1.0.3 (giai đoạn A+B đã xong
 - Firebase đã cấu hình (v1.0.6): dự án `nhugnihon`, đăng nhập Google, domain github.io, Firestore ở asia-southeast1, Rules chỉ cho chủ tài khoản. Truy cập ẩn danh bị từ chối (403).
 - v1.0.7 đã lên mạng (bỏ signInWithRedirect). Người dùng xác nhận đăng nhập được trên máy tính và điện thoại.
 - **Chưa xác nhận:** tiến độ đồng bộ đúng giữa hai máy.
-- v1.0.8 (sửa đồng bộ): hẹn giờ gửi không bị lùi mãi khi đang học; cờ "chưa gửi" được lưu lại; không ghi đè bản online khi đọc lỗi; tự kiểm tra mỗi phút và khi quay lại cửa sổ; không gửi qua gửi lại khi hai bên giống nhau. Đã thử bằng Firebase giả lập; chờ thử thật trên hai máy.
+- v1.0.8 (sửa đồng bộ): hẹn giờ gửi không bị lùi mãi khi đang học; cờ "chưa gửi" được lưu lại; không ghi đè bản online khi đọc lỗi; tự kiểm tra mỗi phút và khi quay lại cửa sổ; không gửi qua gửi lại khi hai bên giống nhau. Đã thử bằng Firebase giả lập. Người dùng xác nhận đã đồng bộ giữa điện thoại và máy tính (2026-12-03).
 - **Việc tiếp theo:** nội dung N5 (bước 1 ở mục "Còn lại").
 
 ## Sửa lỗi (v1.0.5, ngày 2026-12-03)

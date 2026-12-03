@@ -1,0 +1,24 @@
+/* Trò chơi: dùng biến màu của app.css nên tự theo giao diện sáng/tối */
+.game-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:16px}
+.game-card{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:inherit}
+.game-card b{display:block}
+.game-card span span{display:block}
+.game-card .sc-g{flex:none}
+.sky{position:relative;height:170px;overflow:hidden;border-radius:14px;margin:8px 0 12px;background:rgba(140,126,216,.09)}
+.sky:not(.falling){height:120px}
+.sky.flat,.sky.flat:not(.falling){height:auto;min-height:90px;padding:10px 0}
+.game .typein .btn{white-space:nowrap}
+.game .typein input{min-width:0}
+.drop{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 8px}
+.sky.flat .drop{position:static;transform:none}
+.sky.falling .drop{top:0;transform:none;animation:g-fall linear forwards}
+@keyframes g-fall{from{top:0}to{top:calc(100% - 74px)}}
+.drop .q-big{display:inline-block;line-height:1.25;margin:0}
+.drop .q-vi{display:inline-block;margin:12px 0}
+.kana-live{min-height:1.8em;text-align:center;font-size:1.4rem}
+.kana-kb{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;max-height:210px;overflow:auto;margin:8px 0}
+.kana-kb[hidden]{display:none}
+.kana-kb button{padding:8px 0;border-radius:8px;border:1px solid rgba(140,126,216,.35);background:transparent;color:inherit;font:inherit;font-size:1.1rem;cursor:pointer}
+.game .center{text-align:center;justify-content:center}
+.g-opt{margin:0 0 6px}
+@media (prefers-reduced-motion:reduce){.sky.falling .drop{animation-timing-function:steps(4)}}

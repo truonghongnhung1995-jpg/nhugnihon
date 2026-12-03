@@ -99,9 +99,10 @@ JP.S = (() => {
   let askedPersist = false;
   S.requestPersistOnce = () => { if (!askedPersist) { askedPersist = true; S.requestPersist(); } };
   /* skill: recog | read | listen | write | speak | vocab | grammar | test */
-  S.answer = (itemId, ok, skill, src) => {
-    S.log({act: "answer", item: itemId, ok: !!ok, skill, src});
-    if (itemId) JP.srs.fromAnswer(itemId, ok);
+  S.answer = (itemId, ok, skill, src, extra) => {
+    S.log(Object.assign({act: "answer", item: itemId, ok: !!ok, skill, src}, extra));
+    /* Đúng nhờ chọn đáp án hoặc có gợi ý (trong trò chơi): chưa chứng tỏ tự nhớ được nên không giãn lịch ôn */
+    if (itemId) JP.srs.fromAnswer(itemId, ok, !!(extra && (extra.hint || extra.mode === "recog")));
   };
   S.addTest = rec => { rec.t = Date.now(); rec.day = u.dayKey(rec.t); S.tests.push(rec); saveKV("tests"); S.log({act: "test", item: rec.id, ok: rec.pass, score: rec.score, total: rec.total}); };
 
@@ -167,6 +168,7 @@ JP.S = (() => {
   /* mode: "merge" gộp (giữ phần mới hơn), "replace" thay thế toàn bộ (chỉ khi người dùng xác nhận) */
   S.importData = async (o, mode) => {
     const strip = a => a.map(x => { const y = Object.assign({}, x); delete y.id; return y; });
+    const newEvents = [], newNotes = [];
     if (mode === "replace") {
       for (const k of KV) S[k] = o.kv[k] !== undefined ? o.kv[k] : S[k];
       S.settings = Object.assign({name: "", minutes: 30, romaji: "auto", mode: "path", theme: "system", rate: 0.9, voice: ""}, o.kv.settings || {});
@@ -190,19 +192,27 @@ JP.S = (() => {
       if (!S.placement && o.kv.placement) S.placement = o.kv.placement;
       o.srs.forEach(c => { if (c && c.id && (!S.srs[c.id] || (c.last || 0) > (S.srs[c.id].last || 0))) S.srs[c.id] = c; });
       const ek = e => e.t + "|" + e.act + "|" + (e.item || ""); const seenE = new Set(S.events.map(ek));
-      strip(o.events).forEach(e => { if (!seenE.has(ek(e))) S.events.push(e); });
+      strip(o.events).forEach(e => { if (!seenE.has(ek(e))) { S.events.push(e); newEvents.push(e); } });
       const nk = n => n.t + "|" + (n.title || ""); const seenN = new Set(S.notes.map(nk));
-      strip(o.notes).forEach(n => { if (!seenN.has(nk(n))) S.notes.push(n); });
-      if (S.storageOk) { await JP.db.clear("events"); await JP.db.clear("notes"); }
+      strip(o.notes).forEach(n => { if (!seenN.has(nk(n))) { S.notes.push(n); newNotes.push(n); } });
     }
     if (S.storageOk) {
       for (const k of KV) await JP.db.put("kv", S[k], k);
       await JP.db.bulkPut("srs", Object.values(S.srs));
-      const evs = S.events.map(e => { const y = Object.assign({}, e); delete y.id; return y; });
-      for (const e of evs) e.id = await JP.db.add("events", e);
-      S.events = evs;
-      for (const n of S.notes) { delete n.id; n.id = await JP.db.add("notes", n); }
+      /* Gộp: chỉ ghi thêm phần mới (lịch sử có thể rất dài). Thay thế: kho đã xóa nên ghi lại tất cả. */
+      await addAll("events", mode === "replace" ? S.events : newEvents);
+      await addAll("notes", mode === "replace" ? S.notes : newNotes);
     }
+  };
+  /* Ghi nhiều bản ghi mới trong một giao dịch và nhận lại mã */
+  const addAll = async (store, list) => {
+    if (!list.length) return;
+    const d = await JP.db.open();
+    await new Promise((resolve, reject) => {
+      const t = d.transaction(store, "readwrite"), s = t.objectStore(store);
+      list.forEach(x => { delete x.id; const r = s.add(x); r.onsuccess = () => { x.id = r.result; }; });
+      t.oncomplete = resolve; t.onerror = t.onabort = () => reject(t.error);
+    });
   };
   return S;
 })();
@@ -235,12 +245,12 @@ JP.srs = (() => {
     c.last = now; save(c); return c;
   }
   /* Câu trả lời trong bài tập: sai → ôn lại sớm; đúng lúc đến hạn → coi như "Nhớ" */
-  function fromAnswer(id, ok) {
+  function fromAnswer(id, ok, weak) {
     const c = card(id);
     /* Gặp lần đầu qua bài tập: đúng → ghi lượt đúng, ôn lại ngày mai; sai → ôn lại sớm */
     if (!c) { grade(id, ok ? 2 : 0); return; }
     if (!ok) grade(id, 0);
-    else if (c.due <= Date.now()) grade(id, 2);
+    else if (!weak && c.due <= Date.now()) grade(id, 2);
     else { const d = Object.assign({}, c, {right: c.right + 1, last: Date.now()}); save(d); }
   }
   const due = (until = Date.now()) => Object.values(S.srs).filter(c => JP.C.item(c.id) && c.due <= until)

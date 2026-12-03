@@ -126,6 +126,7 @@
     root.innerHTML = `<header class="page-head"><h1>Luyện tập</h1>
       <div class="seg" role="group" aria-label="Phạm vi"><button data-sc="hira" aria-pressed="${scope === "hira"}">Hiragana</button><button data-sc="kata" aria-pressed="${scope === "kata"}">Katakana</button><button data-sc="all" aria-pressed="${scope === "all"}">Cả hai</button></div></header>
       <p class="muted">Bài tập ưu tiên nội dung bạn đã học. Nếu chưa học đủ, app dùng toàn bộ nội dung có sẵn.</p>
+      <div class="game-list"><a class="card game-card" href="#games"><span class="sc-g jp" aria-hidden="true">遊</span><span><b>Trò chơi</b><span class="muted small">Mưa chữ, Xếp chữ thành từ. Ưu tiên mục sắp quên và mục hay sai.</span></span></a></div>
       ${[["Bảng chữ và từ cơ bản (theo phạm vi chọn ở trên)", P.filter(p => !p[4] && !["weak", "quick", "placement"].includes(p[0]))], ["JLPT N5", P.filter(p => p[4] === "N5")], ["Tổng hợp", P.filter(p => ["weak", "quick", "placement"].includes(p[0]))]].map(([h, list]) => `<h2 class="sub-h">${h}</h2>
       <div class="practice-grid">${list.map(([k, t, d, need]) => {
         const off = need === "voice" && !voice.ok ? voice.reason : "";

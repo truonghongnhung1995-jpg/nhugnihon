@@ -1,8 +1,8 @@
 /* Khởi động app: định tuyến theo hash, giao diện sáng/tối, trạng thái mạng, service worker (offline). */
 (() => {
   const u = JP.u, S = JP.S;
-  const NAV = {home: "home", path: "path", lesson: "path", review: "home", kana: "path", vocab: "vocab", practice: "practice", tutor: "tutor", profile: "profile"};
-  const TITLE = {home: "Trang chủ", path: "Lộ trình", lesson: "Bài học", review: "Ôn tập", kana: "Bảng chữ", vocab: "Từ vựng", practice: "Luyện tập", tutor: "Gia sư AI", profile: "Hồ sơ"};
+  const NAV = {home: "home", path: "path", lesson: "path", review: "home", kana: "path", vocab: "vocab", practice: "practice", games: "practice", tutor: "tutor", profile: "profile"};
+  const TITLE = {home: "Trang chủ", path: "Lộ trình", lesson: "Bài học", review: "Ôn tập", kana: "Bảng chữ", vocab: "Từ vựng", practice: "Luyện tập", games: "Trò chơi", tutor: "Gia sư AI", profile: "Hồ sơ"};
 
   /* ----- Giao diện sáng/tối ----- */
   JP.applyTheme = () => {
@@ -19,6 +19,7 @@
     const [name, a, b] = (location.hash.replace(/^#\/?/, "") || "home").split("/").map(decodeURIComponent);
     const key = JP.views[name] && TITLE[name] ? name : "home";
     JP.ui.close();
+    if (JP.games) JP.games.stop();
     if (window.speechSynthesis) speechSynthesis.cancel();
     u.$$(".nav a").forEach(x => x.setAttribute("aria-current", x.dataset.nav === NAV[key] ? "page" : "false"));
     document.title = TITLE[key] + " · Nhugnihon";
@@ -27,6 +28,7 @@
       else if (key === "practice") JP.views.practice(view, a);
       else if (key === "profile") JP.views.profile(view, a);
       else if (key === "vocab") JP.views.vocab(view, a);
+      else if (key === "games") JP.views.games(view, a);
       else JP.views[key](view);
     } catch (e) {
       console.error(e);
