@@ -8,13 +8,13 @@
     build: {name: "Xếp chữ thành từ", glyph: "積", desc: "Xem nghĩa hoặc nghe, rồi xếp các ô kana thành từ đúng.",
       howto: "Ví dụ: nghĩa “mưa” thì bấm あ rồi め. Bí thì bấm Gợi ý để được chỉ ô tiếp theo."},
     listen: {name: "Nghe nhanh", glyph: "聞", desc: "Nghe rồi chọn hoặc gõ đáp án. Luyện âm dài, âm ngắt, âm đục.", voice: true, answerStyle: true,
-      scopes: [["hira", "Hiragana"], ["kata", "Katakana"], ["pairs", "Âm dễ nhầm"], ["weak", "Mục hay sai"]],
+      scopes: [["hira", "Hiragana"], ["kata", "Katakana"], ["n5", "Từ N5"], ["pairs", "Âm dễ nhầm"], ["weak", "Mục hay sai"]],
       howto: "Ví dụ ở phạm vi Âm dễ nhầm: nghe rồi phân biệt きて và きって. Người mới nghe chậm; Thử thách đọc nhanh dần."},
     fill: {name: "Điền từ vào câu", glyph: "文", desc: "Câu tiếng Nhật thiếu một từ, bạn tự nhớ và gõ vào.", stage: 3,
-      scopes: [["hira", "Câu Hiragana"], ["kata", "Câu có từ Katakana"], ["weak", "Mục hay sai"]],
+      scopes: [["hira", "Câu Hiragana"], ["kata", "Câu có từ Katakana"], ["n5", "Câu N5"], ["weak", "Mục hay sai"]],
       howto: "Ví dụ: ＿＿＿が ふって います (trời đang mưa) thì gõ ame."}
   };
-  const SCOPES = [["hira", "Hiragana"], ["kata", "Katakana"], ["weak", "Mục hay sai"]];
+  const SCOPES = [["hira", "Hiragana"], ["kata", "Katakana"], ["n5", "Từ N5"], ["weak", "Mục hay sai"]];
   const LENS = [[3, "Nhanh · 3 phút"], [5, "Chuẩn · 5 phút"], [10, "Sâu · 10 phút"], [0, "Tự do"]];
   const COUNT = {3: 10, 5: 18, 10: 35, 0: Infinity}; /* chế độ người mới: tính theo số câu, không bấm giờ */
   const pref = {scope: "hira", len: 3, mode: "new", answer: "choose", unit: "word"};
@@ -43,7 +43,13 @@
   const TAIL = /^(が|は|を|に|で|の|と|も|へ|や|か|よ|ね|です|でした|だ|から|まで|。|、|！|？)*$/;
   /* Tìm đúng từ trong câu ví dụ (đứng đầu một cụm, sau nó chỉ là trợ từ hoặc です) rồi thay bằng chỗ trống */
   function blank(w) {
-    const tokens = (w.ex.jp || "").split(/(\s+)/);
+    /* Câu N5 có furigana: tìm đúng {từ:cách đọc} hoặc từ viết kana; động, tính từ đã chia thì bỏ qua */
+    if (w.set === "n5") {
+      const raw = w.ex.raw || "", mark = `{${w.jp}:${w.reading}}`;
+      if (raw.includes(mark)) return raw.replace(mark, "＿＿＿");
+      if (/[{}]/.test(w.jp)) return null;
+    }
+    const tokens = ((w.set === "n5" ? w.ex.raw : w.ex.jp) || "").split(/(\s+)/);
     for (let i = 0; i < tokens.length; i++) for (const f of [w.jp, w.reading]) {
       if (f && tokens[i].startsWith(f) && TAIL.test(tokens[i].slice(f.length))) { const t = tokens.slice(); t[i] = "＿＿＿" + tokens[i].slice(f.length); return t.join(""); }
     }
@@ -56,7 +62,7 @@
     if (game === "fill") {
       const ok = w => w.type === "word" && blank(w);
       const list = G.pool(scope).filter(ok);
-      if (list.length < 8 && scope !== "weak") C.vocabList.filter(w => w.set === "kana" && ok(w) && G.scriptOfWord(w) === scope && !list.includes(w)).slice(0, 8 - list.length).forEach(w => list.push(w));
+      if (list.length < 8 && scope !== "weak" && scope !== "n5") C.vocabList.filter(w => w.set === "kana" && ok(w) && G.scriptOfWord(w) === scope && !list.includes(w)).slice(0, 8 - list.length).forEach(w => list.push(w));
       return list;
     }
     return G.pool(scope);
@@ -85,7 +91,7 @@
     const open = g.noScript ? true : pref.scope === "pairs" ? G.unlocked("hira") || G.unlocked("kata") : G.unlocked(pref.scope);
     const voice = JP.speech.status();
     const n = open && !gate ? itemsOf(id, pref.scope).length : 0;
-    const first = G.firstLesson(pref.scope === "kata" ? "kata" : "hira");
+    const first = G.firstLesson(pref.scope === "kata" || pref.scope === "n5" ? pref.scope : "hira");
     const seg = (key, list) => `<div class="row wrap" role="group">${list.map(([v, l]) => `<button class="pchip g-opt" data-k="${key}" data-v="${v}" aria-pressed="${String(pref[key]) === String(v)}">${l}</button>`).join("")}</div>`;
     root.innerHTML = `<nav class="crumb"><a href="#practice">Luyện tập</a> › <a href="#games">Trò chơi</a> › ${g.name}</nav>
       <header class="page-head"><h1>${g.name}</h1></header>
@@ -99,7 +105,7 @@
         ${S.settings.mode === "free" ? `<div class="callout warn"><p>Bạn đang ở chế độ Học tự do: trò chơi dùng cả chữ chưa học.</p></div>` : ""}
         ${gate ? `<div class="callout tip"><b>Chưa mở</b><p>${u.esc(gate.text)}</p><a class="btn primary small" href="#lesson/${gate.lesson}">Xem bài đó</a> <a class="btn ghost small" href="#profile/settings">Đổi chế độ học</a></div>`
           : g.voice && !voice.ok ? `<div class="callout warn"><b>Cần giọng đọc tiếng Nhật</b><p>${u.esc(voice.reason)}</p><a class="btn small" href="#profile/audio">Cách cài giọng đọc</a></div>`
-          : !open ? `<div class="callout tip"><b>Chưa mở</b><p>Hãy bắt đầu bài ${pref.scope === "kata" ? "Katakana" : "Hiragana"} đầu tiên, trò chơi sẽ mở với đúng những chữ bạn đang học.</p>${first ? `<a class="btn primary small" href="#lesson/${first.id}">Đến bài ${u.esc(first.title)}</a>` : ""}</div>`
+          : !open ? `<div class="callout tip"><b>Chưa mở</b><p>Hãy bắt đầu bài ${pref.scope === "kata" ? "Katakana" : pref.scope === "n5" ? "N5" : "Hiragana"} đầu tiên, trò chơi sẽ mở với đúng những chữ bạn đang học.</p>${first ? `<a class="btn primary small" href="#lesson/${first.id}">Đến bài ${u.esc(first.title)}</a>` : ""}</div>`
           : n ? `<p class="small muted">${n} mục trong phạm vi này.</p><button class="btn primary" id="gStart">Bắt đầu chơi</button>`
           : `<div class="empty">${pref.scope === "weak" ? "Chưa có mục hay sai phù hợp. Hãy chơi hoặc làm bài tập thêm." : "Chưa có mục phù hợp."}</div>`}
       </section>`;
@@ -219,7 +225,7 @@
     const r = st.root, card = u.$("#gCard", r), listen = q.skill === "listen", challenge = st.mode === "challenge";
     u.$("#gNext", r).hidden = true;
     const rate = () => st.mode === "new" ? 0.75 : Math.min(1.25, 0.9 + (st.level - 1) * 0.1 + Math.floor(st.streak / 5) * 0.05);
-    const prompt = listen ? `<button class="speak big" id="gSay" aria-label="Nghe lại">${JP.ICON_SPK}</button>` : q.sentence ? `<span class="q-sentence jp" lang="ja">${u.esc(q.sentence)}</span>${q.vi ? `<span class="muted g-vi">${u.esc(q.vi)}</span>` : ""}` : q.vi && !q.show ? `<span class="q-vi">${u.esc(q.vi)}</span>` : `<span class="${q.long ? "q-sentence" : "q-big"} jp" lang="ja">${u.esc(q.show || "")}</span>`;
+    const prompt = listen ? `<button class="speak big" id="gSay" aria-label="Nghe lại">${JP.ICON_SPK}</button>` : q.sentence ? `<span class="q-sentence jp" lang="ja">${u.ruby(q.sentence)}</span>${q.vi ? `<span class="muted g-vi">${u.esc(q.vi)}</span>` : ""}` : q.vi && !q.show ? `<span class="q-vi">${u.esc(q.vi)}</span>` : `<span class="${q.long ? "q-sentence" : "q-big"} jp" lang="ja">${u.esc(q.show || "")}</span>`;
     const secs = q.limit ? Math.max(6, q.limit - st.level - Math.floor(st.streak / 3)) : Math.max(5, 14 - st.level * 2 - Math.floor(st.streak / 3)) + (q.type === "ro" ? 0 : 5);
     const falling = challenge && (st.game === "rain" || !!q.limit);
     card.innerHTML = `<p class="q-ask">${u.esc(q.ask)}</p>

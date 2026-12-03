@@ -47,10 +47,17 @@ JP.GC = (() => {
   /* ----- Phạm vi và mở khóa theo bài đã học ----- */
   const scriptOfWord = w => u.isKata(w.reading) ? "kata" : "hira";
   const scriptLessons = sc => C.lessonOrder.map(id => C.lessons[id]).filter(L => L && L.script === sc);
-  const unlocked = sc => S.settings.mode === "free" || sc === "weak" ||
-    scriptLessons(sc).some(L => S.lesson(L.id)) || C.kanaList.some(k => k.script === sc && JP.srs.card(k.id));
-  const firstLesson = sc => scriptLessons(sc).find(L => C.lessonChars(L).length);
+  /* Phạm vi N5: từ của các bài N5 đã bắt đầu (Học tự do: mọi bài) */
+  const n5Lessons = () => C.lessonOrder.map(id => C.lessons[id]).filter(L => L && L.stage === "s2" && L.kind === "n5");
+  const n5Words = () => {
+    const Ls = n5Lessons().filter(L => S.settings.mode === "free" || S.lesson(L.id));
+    return [...new Set(Ls.flatMap(C.lessonWords))].map(id => C.vocab[id]).concat(C.vocabList.filter(w => w.set === "n5" && JP.srs.card(w.id))).filter((w, i, a) => a.indexOf(w) === i);
+  };
+  const unlocked = sc => S.settings.mode === "free" || sc === "weak" || (sc === "n5" ? n5Words().length > 0 :
+    scriptLessons(sc).some(L => S.lesson(L.id)) || C.kanaList.some(k => k.script === sc && JP.srs.card(k.id)));
+  const firstLesson = sc => sc === "n5" ? n5Lessons()[0] : scriptLessons(sc).find(L => C.lessonChars(L).length);
   function pool(scope) {
+    if (scope === "n5") return n5Words();
     if (scope === "weak") return JP.srs.weak(30).map(C.item).filter(it => it && (it.type === "word" || (it.script && C.kana[it.ch])));
     const Ls = S.settings.mode === "free" ? scriptLessons(scope) : scriptLessons(scope).filter(L => S.lesson(L.id));
     const items = [];
@@ -65,7 +72,7 @@ JP.GC = (() => {
   function wordPool(scope) {
     const ok = w => w.type === "word" && JP.gen.morae(w.reading).length >= 2;
     const words = pool(scope).filter(ok);
-    if (words.length < 8 && scope !== "weak") {
+    if (words.length < 8 && scope !== "weak" && scope !== "n5") {
       const have = new Set(words.map(w => w.id));
       C.vocabList.filter(w => w.set === "kana" && ok(w) && scriptOfWord(w) === scope && !have.has(w.id))
         .sort((a, b) => a.reading.length - b.reading.length).slice(0, 8 - words.length).forEach(w => words.push(w));

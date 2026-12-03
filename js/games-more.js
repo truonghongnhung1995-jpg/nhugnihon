@@ -13,7 +13,7 @@
     return learned.concat(C.kanjiList.filter(k => !JP.srs.card(k.id)).slice(0, 8));
   }
   const tokens = w => (w.ex.jp || "").trim().split(/\s+/);
-  const sentences = scope => (scope === "weak" ? weakOf("word") : C.vocabList.filter(w => w.set === "kana" && G.scriptOfWord(w) === scope)).filter(w => tokens(w).length >= 3);
+  const sentences = scope => (scope === "weak" ? weakOf("word") : scope === "n5" ? G.pool("n5") : C.vocabList.filter(w => w.set === "kana" && G.scriptOfWord(w) === scope)).filter(w => tokens(w).length >= 3);
   const dialogs = () => (JP.data.dialogs || []).map((d, i) => Object.assign({id: "dlg:" + i, type: "dialog"}, d));
   const replies = () => (JP.data.replies || []).map((r, i) => ({id: "rep:" + i, type: "reply", r}));
 
@@ -63,7 +63,7 @@
       scopes: [["learn", "Đang học + 8 chữ mới"], ["similar", "Chữ giống nhau"], ["weak", "Mục hay sai"]],
       howto: "105 chữ Kanji trong bộ N5. Âm On, Kun được học qua từ ví dụ.", items: kanjiItems, make: kanjiQ},
     order: {name: "Sắp xếp câu", glyph: "並", desc: "Xếp các cụm từ thành câu đúng theo nghĩa tiếng Việt.", stage: 3,
-      scopes: [["hira", "Câu Hiragana"], ["kata", "Câu có từ Katakana"], ["weak", "Mục hay sai"]],
+      scopes: [["hira", "Câu Hiragana"], ["kata", "Câu có từ Katakana"], ["n5", "Câu N5"], ["weak", "Mục hay sai"]],
       howto: "Ví dụ: “Trời đang mưa” → あめが ／ ふって ／ います。", items: sentences, make: orderQ},
     dialog: {name: "Nghe hội thoại", glyph: "会", desc: "Nghe đoạn hội thoại ngắn rồi trả lời câu hỏi.", stage: 4, noScript: true, voice: true,
       scopes: [["all", "Hội thoại nhập môn"]], howto: "Giọng máy đọc cả hai vai. Lời thoại và bản dịch hiện sau khi trả lời.", items: dialogs, make: dialogQ},
@@ -136,7 +136,7 @@
       <section class="card"><h2>Đã thuộc (${mastered.length})</h2><p class="muted small">Phải tự nhớ đúng, không gợi ý, ở hai lần cách nhau từ 7 ngày, ở nhiều kỹ năng. Nhớ nghĩa thôi chưa tính.</p>${names(mastered)}
         <h2>Chưa thuộc (${ids.length - mastered.length})</h2>${names(ids.filter(id => !mastered.includes(id)))}</section>
       <section class="card"><h2>Tiến độ theo cấp độ</h2>${level("Bảng chữ", C.kanaList)}${level("Từ vựng N5", C.vocabList.filter(w => w.level === "N5"))}${level("Kanji N5", C.kanjiList)}${level("Từ vựng N4", C.vocabList.filter(w => w.level === "N4"))}
-        <p class="muted small">Ngữ pháp N5 và nội dung N3–N1 chưa có. Danh sách cấp độ chỉ để tham khảo.</p></section>`;
+        ${level("Ngữ pháp N5", C.grammarList)}<p class="muted small">Nội dung N3–N1 chưa có. Danh sách cấp độ chỉ để tham khảo.</p></section>`;
   }
   H.stats = stats; H.suggest = suggest; H.isMastered = isMastered; H.retention = retention;
 })();

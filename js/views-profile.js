@@ -198,7 +198,7 @@
     };
     u.$("#val", el).onclick = () => {
       const r = JP.validate();
-      u.$("#valOut", el).innerHTML = `<p class="small">${r.stats.kana} kana · ${r.stats.words} từ · ${r.stats.lessons} bài · ${r.stats.exercises} câu hỏi soạn sẵn · ${r.stats.prompts} prompt</p>
+      u.$("#valOut", el).innerHTML = `<p class="small">${r.stats.kana} kana · ${r.stats.words} từ · ${r.stats.kanji} Kanji · ${r.stats.grammar} mẫu ngữ pháp · ${r.stats.lessons} bài · ${r.stats.exercises} câu hỏi soạn sẵn · ${r.stats.prompts} prompt</p>
         <p class="${r.errors.length ? "bad-text" : "ok-text"}"><b>${r.errors.length} lỗi</b>, ${r.warnings.length} cảnh báo</p>
         ${r.errors.length ? `<ul class="bullets small">${r.errors.map(x => `<li class="bad-text">${u.esc(x)}</li>`).join("")}</ul>` : ""}
         ${r.warnings.length ? `<details><summary class="small">Xem cảnh báo</summary><ul class="bullets small">${r.warnings.map(x => `<li>${u.esc(x)}</li>`).join("")}</ul></details>` : ""}`;
@@ -229,7 +229,7 @@
   function about(el) {
     el.innerHTML = `<section class="card prose"><h2>Nhugnihon ${JP.VERSION}</h2>
       <p>App học tiếng Nhật miễn phí cho người Việt, chạy offline, dữ liệu lưu trên thiết bị. Có thể đăng nhập Google (không bắt buộc) để tự đồng bộ tiến độ giữa các máy. Không quảng cáo, không API trả phí.</p>
-      <h3>Phạm vi phiên bản này</h3><ul class="bullets"><li>Có đầy đủ: Nhập môn, Hiragana, Katakana (âm đục, bán đục, âm ghép, âm ngắt, trường âm, âm mở rộng), thứ tự nét, luyện viết, nghe, nói, ôn tập ngắt quãng, kiểm tra, gia sư AI qua prompt, sao lưu.</li><li>Trò chơi học: 10 trò, kèm thống kê. 105 chữ Kanji N5, một số hội thoại nhập môn.</li><li>Chưa có: bài học N5 (từ vựng theo bài, ngữ pháp, đọc, nghe, đề thi thử) và nội dung N4 → N1. Các phần này hiển thị rõ "chưa có nội dung".</li></ul>
+      <h3>Phạm vi phiên bản này</h3><ul class="bullets"><li>Có đầy đủ: Nhập môn, Hiragana, Katakana (âm đục, bán đục, âm ghép, âm ngắt, trường âm, âm mở rộng), thứ tự nét, luyện viết, nghe, nói, ôn tập ngắt quãng, kiểm tra, gia sư AI qua prompt, sao lưu.</li><li>Trò chơi học: 10 trò, kèm thống kê.</li><li>JLPT N5: 26 bài gồm từ vựng, 105 Kanji, ngữ pháp, đọc, nghe, kiểm tra chương và đề thi thử. Nội dung soạn riêng, nên được người rành tiếng Nhật rà lại.</li><li>Chưa có: nội dung N4 → N1, giọng thu âm người bản ngữ.</li></ul>
       <h3>Nguồn và giấy phép</h3><ul class="bullets"><li>Dữ liệu thứ tự nét: <b>KanjiVG</b> (kanjivg.tagaini.net), © Ulrich Apel, giấy phép CC BY-SA 3.0.</li><li>Bài học, giải thích, ví dụ: soạn riêng cho app, không sao chép giáo trình có bản quyền.</li><li>Cấp độ JLPT của từ vựng dựa trên danh sách tham khảo phổ biến; JLPT không công bố danh sách chính thức. Mục đánh dấu "cần kiểm chứng" chưa chắc chắn về cấp độ.</li></ul>
       <h3>Lưu ý về JLPT</h3><p>JLPT chỉ đánh giá kiến thức ngôn ngữ, đọc và nghe. Điểm trong app là điểm luyện tập, không phải điểm thi chính thức. Hoàn thành N1 không đồng nghĩa với giao tiếp thành thạo, vì vậy app luôn có phần luyện nói, viết và hội thoại song song.</p></section>`;
   }

@@ -13,6 +13,11 @@ Cập nhật: 2026-12-03. Bản đang chạy: v1.0.3 (giai đoạn A+B đã xong
 - Kanji, hội thoại mở sau bài L1-26 hoặc ở chế độ Học tự do.
 - Hạn chế: chưa có giọng người bản ngữ, hình cho thẻ, chấm phát âm; bài học N5 (từ vựng theo bài, ngữ pháp) vẫn chưa soạn; N4–N1 chưa có. Chưa thử offline thật, giọng và micro thật, iPhone.
 
+## Nội dung N5 (v1.4.0, 2026-12-03)
+- Xong: `data/n5-base.js`, `data/n5-c1.js`…`n5-c4.js`: 26 bài (L2-01…L2-26), 241 từ mới, 51 mẫu ngữ pháp, bài đọc, bài nghe, 4 kiểm tra chương, thi thử 50 câu. Trò chơi có thêm phạm vi N5. Mục "Còn lại" 1–7 bên dưới đã hoàn tất.
+- Kiểm tra dữ liệu: 0 lỗi. Đã thử mọi bài và bài thi thử trên trình duyệt máy tính. **Chưa thử** iPhone, offline, giọng thật.
+- Hạn chế: từ vựng còn ít hơn mức N5 thường nêu (khoảng 800); bài đọc 3 đoạn, bài nghe 8 câu; nội dung soạn riêng, chưa được người bản ngữ rà.
+
 ## Làm việc trên máy khác (không dùng chung OneDrive)
 - GitHub là bản chung. Gốc của kho chính là nội dung thư mục `nihongo-app`.
 - Máy mới: cài Git, `git clone https://github.com/truonghongnhung1995-jpg/nhugnihon`, người dùng tự đăng nhập GitHub khi đẩy lần đầu.

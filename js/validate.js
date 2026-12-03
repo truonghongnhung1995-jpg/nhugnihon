@@ -1,7 +1,7 @@
 /* Kiểm tra chất lượng dữ liệu: trùng mã, thiếu trường, liên kết sai, đáp án không hợp lệ.
    Chạy khi khởi động (ghi ra console) và trong Hồ sơ → Kiểm tra dữ liệu. */
 JP.validate = function () {
-  const C = JP.C, D = JP.data, E = [], W = [];
+  const C = JP.C, D = JP.data, u = JP.u, E = [], W = [];
   const err = m => E.push(m), warn = m => W.push(m);
 
   /* Kana */
@@ -37,7 +37,7 @@ JP.validate = function () {
   const dupL = lids.filter((c, i) => lids.indexOf(c) !== i); if (dupL.length) err("Mã bài trùng: " + dupL.join(", "));
   C.lessonOrder.forEach(id => { if (!C.lessons[id]) err(`Chương học trỏ tới bài không tồn tại: ${id}`); });
   lids.forEach(id => { if (!C.lessonOrder.includes(id)) err(`Bài ${id} không nằm trong chương nào`); });
-  const BT = ["p", "list", "tip", "warn", "ex", "table", "dialog", "kana", "pairs"];
+  const BT = ["p", "list", "tip", "warn", "ex", "table", "dialog", "kana", "pairs", "reading", "listen"];
   D.lessons.forEach(L => {
     const at = `Bài ${L.id}`;
     ["title", "stage", "chapter", "kind"].forEach(f => { if (!L[f]) err(`${at}: thiếu ${f}`); });
@@ -49,7 +49,10 @@ JP.validate = function () {
     if (!L.blocks || !L.blocks.length) err(`${at}: không có nội dung`);
     (L.words || []).forEach(w => { if (!C.vocab[w]) err(`${at}: từ không tồn tại ${w}`); });
     if ((L.kind === "kana" || L.kind === "review") && !C.lessonChars(L).length) err(`${at}: không có chữ nào để học`);
-    if (L.kind === "test" && (!L.test || !["hira", "kata", "all"].includes(L.test.scope))) err(`${at}: phạm vi kiểm tra không hợp lệ`);
+    if (L.kind === "test" && L.test && L.test.lessons) L.test.lessons.forEach(id => { if (!C.lessons[id]) err(`${at}: bài trong phạm vi kiểm tra không tồn tại: ${id}`); });
+    else if (L.kind === "test" && (!L.test || !["hira", "kata", "all"].includes(L.test.scope))) err(`${at}: phạm vi kiểm tra không hợp lệ`);
+    if (L.kind === "n5" && (!C.lessonWords(L).length || !C.lessonGrammar(L).length)) err(`${at}: thiếu từ vựng hoặc ngữ pháp`);
+    if ((L.kind === "reading" || L.kind === "listening") && !(L.exercises || []).length) err(`${at}: thiếu bài tập`);
     if (L.kind === "intro" && !(L.exercises || []).length) err(`${at}: bài nhập môn thiếu bài tập`);
     (L.exercises || []).forEach((x, i) => {
       const q = `${at} câu ${i + 1}`;
@@ -61,6 +64,19 @@ JP.validate = function () {
     });
     if (L.pass !== undefined && !(L.pass > 0 && L.pass <= 1)) err(`${at}: tỉ lệ đạt không hợp lệ`);
   });
+
+  /* Ngữ pháp, furigana, từ gắn vào bài */
+  const braces = s => /[{}]/.test(u.plain(s));
+  const gids = C.grammarList.map(g => g.key); gids.filter((c, i) => gids.indexOf(c) !== i).forEach(c => err("Mã ngữ pháp trùng: " + c));
+  C.grammarList.forEach(g => {
+    const at = "Ngữ pháp " + g.key;
+    if (!C.lessons[g.lesson] || !g.title || !g.meaning || !g.explain || !g.ex.length || !(g.quiz || []).length) err(at + ": thiếu dữ liệu");
+    g.ex.forEach(x => { if (!x.jp || !x.ro || !x.vi || braces(x.jp)) err(at + ": ví dụ lỗi " + x.jp); });
+    (g.quiz || []).forEach((x, i) => { if (!x.q || !x.why || !(x.a >= 0 && x.a < x.opts.length) || new Set(x.opts).size !== x.opts.length || x.opts.concat(x.show || "").some(braces)) err(`${at} câu ${i + 1} không hợp lệ`); });
+  });
+  C.vocabList.forEach(w => { if (braces(w.ex.raw || "") || braces(w.jp)) err(`Từ ${w.id}: furigana sai cú pháp`); });
+  (D.vocabN5 || []).join("\n").split("\n").filter(l => l.startsWith("#")).forEach(l => l.split(/\s+/).filter(r => r.startsWith("@")).forEach(r => { if (!C.vocab[r.slice(1)]) err("Bài N5 trỏ tới từ không tồn tại: " + r); }));
+  const jps = {}; C.vocabList.forEach(w => { const k = w.jp + "|" + w.reading; if (jps[k]) warn(`Từ trùng chữ và cách đọc: ${jps[k]} và ${w.id}`); jps[k] = w.id; });
 
   /* Kanji và dữ liệu trò chơi */
   C.kanjiList.forEach(k => {
@@ -79,6 +95,6 @@ JP.validate = function () {
     (p.body.match(/{{(\w+)}}/g) || []).forEach(m => { const k = m.slice(2, -2); if (!keys.includes(k)) err(`Prompt ${p.id}: chỗ trống {{${k}}} không có ô nhập`); });
   });
 
-  return {errors: E, warnings: W, stats: {kana: C.kanaList.length, words: C.vocabList.length, lessons: D.lessons.length,
+  return {errors: E, warnings: W, stats: {kana: C.kanaList.length, words: C.vocabList.length, kanji: C.kanjiList.length, grammar: C.grammarList.length, lessons: D.lessons.length,
     exercises: D.lessons.reduce((n, l) => n + (l.exercises || []).length, 0), prompts: D.tutor.prompts.length}};
 };

@@ -4,7 +4,7 @@
   const u = JP.u, C = JP.C, S = JP.S, G = JP.GC, H = JP.games;
   Object.assign(H.GAMES, {
     speak: {name: "Nghe và nhắc lại", glyph: "話", desc: "Nghe mẫu, đọc theo, ghi âm và tự so sánh.", stage: 3, voice: true, unitStyle: true,
-      scopes: [["hira", "Hiragana"], ["kata", "Katakana"], ["weak", "Mục hay sai"]],
+      scopes: [["hira", "Hiragana"], ["kata", "Katakana"], ["n5", "Từ N5"], ["weak", "Mục hay sai"]],
       howto: "Giọng mẫu là giọng máy. App không chấm điểm phát âm: bạn nghe lại giọng mình rồi tự đánh giá. Bản ghi không được lưu và không gửi đi đâu.", start: speakGame},
     flip: {name: "Lật thẻ ghi nhớ", glyph: "札", desc: "Ghép chữ với cách đọc hoặc nghĩa. Trò thư giãn, không thay cho ôn tập.",
       howto: "Lật hai thẻ: ghép chữ か với ka, hoặc từ với nghĩa. Trò này không làm thay đổi lịch ôn.", start: flipGame}
@@ -98,7 +98,7 @@
       const rs = JP.speech.recStatus();
       root.innerHTML = `<div class="quiz game"><div class="q-head"><span class="pill">Lượt ${st.asked}${!st.end && total !== Infinity ? "/" + total : ""}</span><span class="badge">Giọng máy</span><span class="muted small num">Giống mẫu ${st.good}</span></div>
         <div class="q-card"><p class="q-ask">Nghe mẫu rồi đọc theo</p>
-          <div class="${sentence ? "q-sentence" : "q-big"} jp" lang="ja">${u.esc(text)}</div>
+          <div class="${sentence ? "q-sentence" : "q-big"} jp" lang="ja">${sentence ? u.ruby(w.ex.raw || text) : u.esc(text)}</div>
           ${pref.mode === "new" ? `<div class="muted small center">${u.esc(ro)}</div><div class="q-vi">${u.esc(vi)}</div>` : ""}
           <div class="row center wrap"><button class="btn" id="sSay">${JP.ICON_SPK} Nghe mẫu</button><button class="btn ghost" id="sSlow">Nghe chậm</button></div>
           <div class="row center wrap"><button class="btn primary" id="sRec" ${canRec ? "" : "disabled"}>Ghi âm</button><button class="btn" id="sPlay" disabled>Nghe lại giọng mình</button>
