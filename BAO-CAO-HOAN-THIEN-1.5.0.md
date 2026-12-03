@@ -1,6 +1,6 @@
 # Báo cáo hoàn thiện – bản 1.5.0
 
-Ngày 2026-12-03. Thử trên Windows, trình duyệt Chromium trong ứng dụng Claude. **Chưa đẩy lên GitHub.**
+Ngày 2026-12-03. Thử trên Windows, trình duyệt Chromium trong ứng dụng Claude. **Đã đẩy lên GitHub.** Trên link thật: trang đang giữ bản cũ nâng lên 1.5.0 được (chưa có dữ liệu học), kiểm tra dữ liệu 0 lỗi, service worker thật trả đúng từng đoạn (206) và lưu tệp âm thanh đã nghe.
 
 ## Tóm tắt
 
