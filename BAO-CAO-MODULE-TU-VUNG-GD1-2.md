@@ -183,7 +183,9 @@ Không tự kiểm được: điện thoại thật, Safari, đồng bộ hai m�
 
 **Đã thử** với dữ liệu dựng lại như bị lỗi (414 thẻ chỉ xem, 1 thẻ đã trả lời, 1 thẻ Kana, 1 bài đã bắt đầu): số thẻ được tính còn 7 (5 từ trong bài, 1 từ đã trả lời, 1 Kana), 415 thẻ gốc còn nguyên trong ảnh chụp và bản xuất; xem chi tiết và lật thẻ không đổi gì; tự đánh giá thêm đúng 1 thẻ; gộp lại ảnh chụp không nhân đôi; 11 trang mở được; kiểm tra dữ liệu 0 lỗi.
 
-**Chưa thử:** nâng cấp qua service worker trên link thật, điện thoại thật.
+**Đã đẩy lên GitHub.** Trên link thật, nâng từ 1.6.0 với 5 thẻ tạo do chỉ xem: sau cập nhật số mục đến hạn từ 5 về 0, đủ 6 thẻ gốc và lịch sử, có ảnh chụp, xem chi tiết không tạo thẻ mới.
+
+**Chưa thử:** điện thoại thật.
 
 ## Cần bạn quyết
 

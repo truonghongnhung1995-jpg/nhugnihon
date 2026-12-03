@@ -1,6 +1,6 @@
 # Tiến độ dự án Nhugnihon
 
-Cập nhật: 2026-12-03. **Bản trong thư mục này: 1.6.1 (vá lỗi tạo thẻ ôn khi chỉ xem; chưa đẩy). Trên mạng: 1.6.0.**
+Cập nhật: 2026-12-03. **Bản trong thư mục này và trên mạng: 1.6.1 (vá lỗi tạo thẻ ôn khi chỉ xem).**
 
 Module Từ vựng: xem `BAO-CAO-MODULE-TU-VUNG-GD1-2.md`; chờ người dùng quyết điều hướng, quy tắc SRS và hình minh họa trước khi làm Đợt 1.
 
