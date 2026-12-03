@@ -135,6 +135,18 @@ JP.S = (() => {
     S.notes = S.notes.filter(n => n.id !== id); if (S.storageOk) await JP.db.del("notes", id);
   };
 
+  /* ----- Ảnh chụp dữ liệu học trước khi đổi cách tính (chỉ lưu trên máy, tạo một lần) ----- */
+  const SNAP = "snapshot-truoc-1.6.1";
+  S.snapshotOnce = async () => {
+    if (!S.storageOk) return;
+    try {
+      if (await JP.db.get("kv", SNAP) !== undefined) return;
+      const has = Object.keys(S.srs).length || S.events.length || S.notes.length;
+      await JP.db.put("kv", has ? S.exportData() : "", SNAP);
+    } catch (e) { console.warn("Không lưu được ảnh chụp dữ liệu", e); }
+  };
+  S.getSnapshot = async () => { try { return S.storageOk ? (await JP.db.get("kv", SNAP)) || "" : ""; } catch (e) { return ""; } };
+
   /* ----- Xuất / nhập dữ liệu ----- */
   S.exportData = () => JSON.stringify({
     app: "nihongo-app", schema: 1, version: JP.VERSION, exportedAt: new Date().toISOString(),
@@ -236,7 +248,21 @@ JP.S = (() => {
 /* ---------- Lặp lại ngắt quãng (biến thể SM-2) ---------- */
 JP.srs = (() => {
   const u = JP.u, S = JP.S;
-  const card = id => S.srs[id] || null;
+  /* Bản trước 1.6.1 tạo thẻ cho từ vựng chỉ vì người học mở xem (hoặc bấm Flashcard).
+     Thẻ như vậy chưa có lượt trả lời nào. Nếu từ cũng không thuộc bài đã bắt đầu thì coi như chưa học:
+     không vào hàng đợi ôn và không tính vào thống kê. Dữ liệu thẻ vẫn giữ nguyên, không xóa, không sửa. */
+  let wordLessons = null;
+  function inStartedLesson(id) {
+    if (!wordLessons) {
+      wordLessons = {};
+      Object.values(JP.C.lessons).forEach(L => JP.C.lessonWords(L).forEach(w => (wordLessons[w] = wordLessons[w] || []).push(L.id)));
+    }
+    return (wordLessons[id] || []).some(l => S.lessons[l]);
+  }
+  const seenOnly = c => !c.last && !c.reps && !c.right && !c.wrong && !c.lapses && !!JP.C.vocab[c.id] && !inStartedLesson(c.id);
+  const card = id => { const c = S.srs[id]; return c && !seenOnly(c) ? c : null; };
+  /* Mọi thẻ đang được tính là đã học */
+  const cards = () => Object.values(S.srs).filter(c => JP.C.item(c.id) && !seenOnly(c));
   const save = c => { S.srs[c.id] = c; if (S.storageOk) JP.db.put("srs", c).catch(e => console.warn(e)); };
   const fresh = id => ({id, ease: 2.5, iv: 0, reps: 0, lapses: 0, right: 0, wrong: 0, due: Date.now(), seen: Date.now(), last: 0});
   /* Đưa vào danh sách học (khi người học xem chữ/từ lần đầu) */
@@ -269,7 +295,7 @@ JP.srs = (() => {
     else if (!weak && c.due <= Date.now()) grade(id, 2);
     else { const d = Object.assign({}, c, {right: c.right + 1, last: Date.now()}); save(d); }
   }
-  const due = (until = Date.now()) => Object.values(S.srs).filter(c => JP.C.item(c.id) && c.due <= until)
+  const due = (until = Date.now()) => cards().filter(c => c.due <= until)
     /* Ưu tiên mục hay sai, rồi mục quá hạn lâu nhất */
     .sort((a, b) => (b.lapses - a.lapses) || (a.due - b.due)).map(c => c.id);
   function level(id) {
@@ -280,7 +306,7 @@ JP.srs = (() => {
   /* Mục hay sai: tỉ lệ sai cao, có ít nhất 2 lần sai */
   const weak = (n = 20) => Object.values(S.srs).filter(c => JP.C.item(c.id) && c.wrong >= 2 && c.wrong / Math.max(1, c.wrong + c.right) >= 0.3)
     .sort((a, b) => b.wrong / (b.wrong + b.right) - a.wrong / (a.wrong + a.right)).slice(0, n).map(c => c.id);
-  return {card, introduce, grade, nextIv, fromAnswer, due, level, LEVEL_LABEL, weak};
+  return {card, cards, introduce, grade, nextIv, fromAnswer, due, level, LEVEL_LABEL, weak};
 })();
 
 /* ---------- Đếm thời gian học thực tế ---------- */

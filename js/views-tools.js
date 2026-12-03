@@ -62,7 +62,7 @@
     draw();
     u.$("#vq", root).oninput = e => { vs.q = e.target.value; draw(); };
     u.$$("[data-f]", root).forEach(b => b.onclick = () => { vs.f = b.dataset.f; JP.views.vocab(root); });
-    u.$("#vFlash", root).onclick = () => { const ids = list().map(w => w.id); if (!ids.length) return u.toast("Không có từ nào trong danh sách."); ids.forEach(JP.srs.introduce); JP.views.review(root, u.shuffle(ids).slice(0, 30), "Flashcard từ vựng"); };
+    u.$("#vFlash", root).onclick = () => { const ids = list().map(w => w.id); if (!ids.length) return u.toast("Không có từ nào trong danh sách."); JP.views.review(root, u.shuffle(ids).slice(0, 30), "Flashcard từ vựng"); }; /* thẻ chỉ được tạo khi bạn tự đánh giá */
     u.$("#vQuiz", root).onclick = () => {
       const ws = list(); if (ws.length < 1) return u.toast("Không có từ nào trong danh sách.");
       const g = JP.gen; const qs = u.sample(ws, 10).map((w, i) => [g.wordMeaning, g.wordRead, g.wordFromVi, g.fillBlank, g.sentenceOrder][i % 5](w));

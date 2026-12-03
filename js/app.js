@@ -92,6 +92,7 @@
   /* ----- Khởi động ----- */
   async function boot() {
     await S.load();
+    await S.snapshotOnce(); /* trước mọi thao tác học của bản mới */
     JP.applyTheme();
     JP.net.online = navigator.onLine; document.documentElement.classList.toggle("is-offline", !navigator.onLine); netBadge(navigator.onLine);
     const r = JP.validate();

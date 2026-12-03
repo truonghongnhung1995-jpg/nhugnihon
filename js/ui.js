@@ -72,8 +72,7 @@ JP.ui = (() => {
 
   function wordDetail(w) {
     if (!w) return;
-    JP.srs.introduce(w.id);
-    const c = JP.srs.card(w.id);
+    const c = JP.srs.card(w.id); /* chỉ xem thì không tính là đã học */
     const fav = S.isFav(w.id);
     open(`<div class="word-detail">
       <div class="wd-head">${spk(w.reading)}<div><div class="jp wd-jp" lang="ja">${u.esc(w.jp)}</div>${w.jp !== w.reading ? `<div class="jp muted">${u.esc(w.reading)}</div>` : ""}${ro(w.ro)}</div>

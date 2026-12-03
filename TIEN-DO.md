@@ -1,6 +1,8 @@
 # Tiến độ dự án Nhugnihon
 
-Cập nhật: 2026-12-03. **Bản trong thư mục này: 1.6.0 (chưa đẩy).**
+Cập nhật: 2026-12-03. **Bản trong thư mục này: 1.6.1 (vá lỗi tạo thẻ ôn khi chỉ xem; chưa đẩy). Trên mạng: 1.6.0.**
+
+Module Từ vựng: xem `BAO-CAO-MODULE-TU-VUNG-GD1-2.md`; chờ người dùng quyết điều hướng, quy tắc SRS và hình minh họa trước khi làm Đợt 1.
 
 1.6.0: giao diện mới trên toàn app, linh vật heo "Mochi" (`js/mascot.js`), biểu tượng app mới, xem `BAO-CAO-GIAO-DIEN-1.6.0.md`. Chưa làm: XP/huy hiệu (cần người dùng quyết), kèm tệp font. Bản trên GitHub Pages có thể cũ hơn cho đến khi được đẩy lên (xem `JP.VERSION` trên link).
 

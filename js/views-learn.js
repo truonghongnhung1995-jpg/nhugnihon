@@ -68,7 +68,7 @@ JP.views = JP.views || {};
   }
   JP.views.recentAnswers = recentAnswers;
   function nextDueText() {
-    const cs = Object.values(S.srs).filter(c => C.item(c.id)); if (!cs.length) return "Chưa có mục nào. Học bài mới để bắt đầu danh sách ôn.";
+    const cs = JP.srs.cards(); if (!cs.length) return "Chưa có mục nào. Học bài mới để bắt đầu danh sách ôn.";
     const t = Math.min(...cs.map(c => c.due)); const d = Math.ceil((t - Date.now()) / u.DAY);
     return d <= 1 ? "Mục tiếp theo đến hạn trong vòng 1 ngày." : `Mục tiếp theo đến hạn sau ${d} ngày.`;
   }
@@ -150,7 +150,7 @@ JP.views = JP.views || {};
         + (kanjis.length ? `<h2 class="sub-h">Kanji trong bài (${kanjis.length})</h2><p class="muted small">Chạm vào chữ để xem nghĩa, cách đọc, thứ tự nét và luyện viết.</p><div class="kanji-grid">${kanjis.map(ui.kanjiCell).join("")}</div>` : "")
         + (words.length ? `<h2 class="sub-h">${L.kind === "n5" ? `Từ vựng (${words.length})` : "Từ ví dụ trong bài"}</h2><div class="word-list">${words.map(ui.wordLine).join("")}</div>` : "")
         + `<div class="row"><a class="btn primary" href="#lesson/${L.id}/practice">Tiếp: Luyện tập</a></div>`;
-      words.forEach(w => JP.srs.introduce(w.id)); kanjis.forEach(k => JP.srs.introduce(k.id));
+      kanjis.forEach(k => JP.srs.introduce(k.id)); /* từ vựng chỉ vào lịch ôn khi đã trả lời hoặc tự đánh giá */
       u.$$("[data-k]", body).forEach(b => b.onclick = () => { ui.kanaDetail(C.kana[b.dataset.k]); b.className = "kana-cell lv-" + JP.srs.level(C.kana[b.dataset.k].id); });
     } else if (tab === "practice") {
       const qs = L.kind === "intro" ? JP.gen.lessonQuiz(L) : JP.gen.lessonPractice(L);

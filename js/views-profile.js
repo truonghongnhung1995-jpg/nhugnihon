@@ -120,7 +120,7 @@
       <section class="card"><h2>Sao lưu và khôi phục</h2>
         <p class="small">Bản sao lưu gồm: tiến độ bài học, lịch ôn tập, lịch sử trả lời, kết quả kiểm tra, từ yêu thích, ghi chú gia sư và cài đặt.</p>
         <div class="row wrap"><button class="btn primary" id="exp">Xuất dữ liệu (.json)</button><label class="btn" for="impFile">Chọn tệp để nhập</label><input type="file" id="impFile" accept="application/json,.json" hidden></div>
-        <div id="impBox"></div></section>
+        <div id="impBox"></div><div id="snapBox"></div></section>
       <section class="card"><h2>Kiểm tra dữ liệu giáo trình</h2><p class="muted small">Tìm dữ liệu trùng, thiếu trường, liên kết sai hoặc đáp án không hợp lệ.</p><button class="btn" id="val">Chạy kiểm tra</button><div id="valOut"></div></section>
       <section class="card"><h2>Tính năng cần Internet</h2><ul class="bullets small">
         <li>Nhận diện giọng nói trong Luyện nói (trình duyệt gửi âm thanh lên máy chủ của trình duyệt để nhận diện).</li>
@@ -193,6 +193,11 @@
     };
     u.$("#upd", el).onclick = () => JP.checkUpdate(true);
     u.$("#exp", el).onclick = () => { u.download("nihongo-sao-luu-" + u.dayKey() + ".json", S.exportData()); u.toast("Đã tạo tệp sao lưu."); };
+    S.getSnapshot().then(snap => {
+      const box = u.$("#snapBox", el); if (!snap || !box) return;
+      box.innerHTML = `<p class="small muted">App đã giữ một ảnh chụp tiến độ trên máy này trước khi cập nhật lên 1.6.1.</p><button class="btn small" id="snapGet">Tải ảnh chụp đó (.json)</button>`;
+      u.$("#snapGet", box).onclick = () => u.download("nhugnihon-truoc-1.6.1.json", snap);
+    });
     u.$("#impFile", el).onchange = async e => {
       const f = e.target.files[0]; if (!f) return; const box = u.$("#impBox", el);
       try {
