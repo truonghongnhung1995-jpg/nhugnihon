@@ -491,7 +491,7 @@ ruby rt { font-size: .55em; color: var(--muted); font-weight: 400; letter-spacin
 @keyframes pig-bob { 50% { transform: translateY(-5px); } }
 @keyframes pig-wave { 50% { transform: rotate(10deg); } }
 @keyframes pig-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
-.brand-mark .pig { width: 36px; }
+.brand-mark { overflow: hidden; } .brand-mark img { display: block; width: 100%; height: 100%; }
 .greet.card { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, var(--surface) 35%, var(--accent-soft)); }
 .greet-pig { flex: none; width: 96px; } @media (min-width: 640px) { .greet-pig { width: 132px; } }
 .greet-text { min-width: 0; } .greet-text p { margin: 2px 0 0; }

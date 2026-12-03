@@ -1,6 +1,6 @@
 # Tiến độ dự án Nhugnihon
 
-Cập nhật: 2026-12-03. **Bản trong thư mục này: 1.11.0 (bố cục mới, xem `BAO-CAO-BO-CUC-1.11.0.md`; chưa đẩy). Trên mạng: 1.10.0.** Module Từ vựng đã xong cả 6 đợt. Xem `BAO-CAO-TU-VUNG-DOT-3-5.md`. Còn mở: thử trên điện thoại thật, người rành tiếng Nhật rà nội dung. Xem `BAO-CAO-TU-VUNG-DOT-2.md`. Tiếp theo: Đợt 3 (học từ mới theo ngày, phiên dở, flashcard).
+Cập nhật: 2026-12-03. **Bản trong thư mục này: 1.11.1 (bố cục mới 1.11.0, xem `BAO-CAO-BO-CUC-1.11.0.md`; 1.11.1 đổi biểu tượng app sang mẫu N1 người dùng chọn: heo đội nón lá, hoa anh đào, không quai nón; chưa đẩy). Trên mạng: 1.10.0.** Module Từ vựng đã xong cả 6 đợt. Xem `BAO-CAO-TU-VUNG-DOT-3-5.md`. Còn mở: thử trên điện thoại thật, người rành tiếng Nhật rà nội dung. Xem `BAO-CAO-TU-VUNG-DOT-2.md`. Tiếp theo: Đợt 3 (học từ mới theo ngày, phiên dở, flashcard).
 
 Module Từ vựng: phương án ở `BAO-CAO-MODULE-TU-VUNG-GD1-2.md` (đã chọn điều hướng A và quy tắc ôn trong báo cáo); Đợt 1 ở `BAO-CAO-TU-VUNG-DOT-1.md`. Tiếp theo: Đợt 2 (SRS mới, tách luyện tập và ôn, lịch sử). Nguồn hình minh họa chưa quyết.
 
