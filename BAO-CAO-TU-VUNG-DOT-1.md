@@ -1,6 +1,6 @@
 # Module Từ vựng – Đợt 1 (bản 1.7.0)
 
-Ngày 2026-12-03. Điều hướng theo phương án A (giữ thanh chính). Thử trên Windows, trình duyệt Chromium trong ứng dụng Claude với khung điện thoại, máy tính bảng, máy tính. **Chưa đẩy lên GitHub.**
+Ngày 2026-12-03. Điều hướng theo phương án A (giữ thanh chính). Thử trên Windows, trình duyệt Chromium trong ứng dụng Claude với khung điện thoại, máy tính bảng, máy tính. **Đã đẩy lên GitHub.** Trên link thật: nâng từ 1.6.1 bằng "Cập nhật ngay" giữ nguyên dữ liệu thử (6 thẻ, lịch sử, bài đã mở, từ yêu thích); đủ 414 từ, kiểm tra dữ liệu 0 lỗi; tìm không dấu, trang chi tiết và giọng người bản xứ chạy được.
 
 ## Đã làm
 
