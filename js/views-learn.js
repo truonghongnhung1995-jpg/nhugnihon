@@ -76,19 +76,24 @@ JP.views = JP.views || {};
   /* ================= LỘ TRÌNH ================= */
   JP.views.path = root => {
     JP.timer.set(null);
-    const mode = S.settings.mode;
+    const mode = S.settings.mode, ready = ui.readyLessons(), doneN = ready.filter(S.isDone).length, next = ui.nextLesson();
     root.innerHTML = `<header class="page-head"><h1>Lộ trình</h1>
       <div class="seg" role="group" aria-label="Chế độ học"><button data-mode="path" aria-pressed="${mode === "path"}">Theo lộ trình</button><button data-mode="free" aria-pressed="${mode === "free"}">Học tự do</button></div></header>
+      <section class="card hero"><div class="hero-pig">${JP.mascot.svg(next ? "wave" : "award", {size: 96})}</div>
+        <div class="hero-text"><b>${next ? "Mình dẫn đường nhé!" : "Bạn đã đi hết các chặng hiện có!"}</b><div class="progress"><i style="width:${u.pct(doneN, ready.length)}%"></i></div>
+        <p class="muted small">${doneN}/${ready.length} bài đã hoàn thành${next ? ` · tiếp theo: <a href="#lesson/${next.id}">${u.esc(next.title)}</a>` : ""}</p></div></section>
       <p class="muted">${mode === "path" ? "Học theo thứ tự. Bài sau mở khi bạn hoàn thành bài trước (đạt điều kiện kiểm tra cuối bài)." : "Mở mọi bài. App sẽ cảnh báo nếu bạn chưa học kiến thức nền cần thiết."}</p>
       <div class="row wrap"><a class="btn small" href="#practice/placement">Kiểm tra đầu vào</a>${S.placement ? `<span class="muted small">Lần trước: ${S.placement.score}/${S.placement.total}</span>` : ""}</div>
       ${C.stages.map(stageHTML).join("")}`;
     u.$$("[data-mode]", root).forEach(b => b.onclick = () => { S.setSetting("mode", b.dataset.mode); JP.views.path(root); });
   };
-  function stageHTML(s) {
-    if (s.status !== "ready") return `<section class="stage planned"><div class="stage-head"><span class="stage-no">${s.no}</span><div><h2>${u.esc(s.name)}</h2><p class="muted small">${u.esc(s.goal)}</p></div><span class="badge">Chưa có nội dung</span></div>
+  function stageHTML(s, i) {
+    const badge = `<span class="stage-no">${JP.mascot.emblem(i)}<b>${s.no}</b></span>`;
+    if (s.status !== "ready") return `<section class="stage planned"><div class="stage-head">${badge}<div><h2>${u.esc(s.name)}</h2><p class="muted small">${u.esc(s.goal)}</p></div><span class="badge">Chưa có nội dung</span></div>
       <p class="small">Nội dung dự kiến: ${s.topics.map(u.esc).join(" · ")}</p><p class="muted small">Sẽ triển khai ở giai đoạn ${s.phase} của kế hoạch phát triển. Hiện chưa có bài học để mở.</p></section>`;
     const p = ui.stageProgress(s);
-    return `<section class="stage"><div class="stage-head"><span class="stage-no">${s.no}</span><div><h2>${u.esc(s.name)}</h2><p class="muted small">${u.esc(s.goal)}</p></div><span class="badge num">${p.done}/${p.total}</span></div>
+    const next = ui.nextLesson(), full = p.total > 0 && p.done === p.total, here = !!next && s.chapters.some(c => c.lessons.includes(next.id));
+    return `<section class="stage${full ? " complete" : here ? " current" : ""}"><div class="stage-head">${badge}<div><h2>${u.esc(s.name)}</h2><p class="muted small">${u.esc(s.goal)}</p></div><span class="badge num${full ? " ok" : ""}">${full ? "Hoàn thành " : here ? "Đang học " : ""}${p.done}/${p.total}</span></div>
       <div class="progress"><i style="width:${u.pct(p.done, p.total)}%"></i></div>
       ${s.chapters.map(c => `<h3 class="chapter">${u.esc(c.title)}</h3><ol class="lessons">${c.lessons.map(id => lessonRow(C.lessons[id])).join("")}</ol>`).join("")}</section>`;
   }
@@ -105,10 +110,10 @@ JP.views = JP.views || {};
   /* ================= BÀI HỌC ================= */
   JP.views.lesson = (root, id, tab) => {
     const L = C.lessons[id];
-    if (!L) { root.innerHTML = `<div class="empty">Không tìm thấy bài học "${u.esc(id)}". <a href="#path">Về lộ trình</a></div>`; return; }
+    if (!L) { root.innerHTML = JP.mascot.empty("think", `Không tìm thấy bài học "${u.esc(id)}". <a href="#path">Về lộ trình</a>`); return; }
     if (ui.locked(L)) {
       const miss = (L.prereq || []).filter(p => !S.isDone(p)).map(p => C.lessons[p]);
-      root.innerHTML = `<div class="card"><h1>${u.esc(L.title)}</h1><p>Bài này chưa mở ở chế độ <b>Theo lộ trình</b>. Hãy hoàn thành trước: ${miss.map(m => `<a href="#lesson/${m.id}">${u.esc(m.title)}</a>`).join(", ")}.</p>
+      root.innerHTML = `<div class="card"><div class="result-pig">${JP.mascot.svg("think", {size: 110})}</div><h1>${u.esc(L.title)}</h1><p>Bài này chưa mở ở chế độ <b>Theo lộ trình</b>. Hãy hoàn thành trước: ${miss.map(m => `<a href="#lesson/${m.id}">${u.esc(m.title)}</a>`).join(", ")}.</p>
         <p class="muted small">Muốn xem trước, bạn có thể chuyển sang <b>Học tự do</b> trong trang Lộ trình.</p><a class="btn primary" href="#lesson/${miss[0].id}">Đến bài cần học trước</a></div>`;
       return;
     }
@@ -126,8 +131,8 @@ JP.views = JP.views || {};
     const missing = (L.prereq || []).filter(p => !S.isDone(p));
     const i = C.lessonOrder.indexOf(L.id), next = C.lessons[C.lessonOrder[i + 1]];
     root.innerHTML = `<nav class="crumb"><a href="#path">Lộ trình</a> › ${u.esc(stage.name)}</nav>
-      <header class="lesson-head"><h1>${u.esc(L.title)}</h1>
-        <p class="muted small">${S.isDone(L.id) ? `<span class="badge ok">Đã hoàn thành</span> ` : ""}Hoàn thành khi đạt từ ${Math.round(pass * 100)}% ở bài kiểm tra${st.best ? ` · tốt nhất ${Math.round(st.best * 100)}%` : ""}</p></header>
+      <header class="lesson-head"><div><h1>${u.esc(L.title)}</h1>
+        <p class="muted small">${S.isDone(L.id) ? `<span class="badge ok">Đã hoàn thành</span> ` : ""}Hoàn thành khi đạt từ ${Math.round(pass * 100)}% ở bài kiểm tra${st.best ? ` · tốt nhất ${Math.round(st.best * 100)}%` : ""}</p></div>${tab === "practice" || tab === "quiz" ? "" : JP.mascot.side("study", 68)}</header>
       ${missing.length ? `<div class="callout warn"><b>Kiến thức nền</b><p>Bài này cần biết trước: ${missing.map(m => `<a href="#lesson/${m}">${u.esc(C.lessons[m].title)}</a>`).join(", ")}. Bạn vẫn có thể học, nhưng có thể gặp phần chưa hiểu.</p></div>` : ""}
       <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<a role="tab" href="#lesson/${L.id}/${k}" aria-selected="${k === tab}">${l}</a>`).join("")}</div>
       <div id="lessonBody" class="lesson-body"></div>`;
@@ -192,7 +197,7 @@ JP.views = JP.views || {};
     if (!queue.length) {
       JP.timer.set(null);
       const weak = JP.srs.weak(10);
-      root.innerHTML = `<header class="page-head"><h1>Ôn tập</h1></header><div class="card empty-state"><h2>Không có mục nào đến hạn</h2><p class="muted">${nextDueText()}</p>
+      root.innerHTML = `<header class="page-head"><h1>Ôn tập</h1></header><div class="card empty-state"><div class="result-pig">${JP.mascot.svg("rest", {size: 130})}</div><h2>Không có mục nào đến hạn</h2><p class="muted">${nextDueText()}</p>
         <div class="row wrap center">${weak.length ? `<a class="btn primary" href="#practice/weak">Luyện ${weak.length} mục hay sai</a>` : ""}<a class="btn" href="#path">Học bài mới</a></div></div>`;
       return;
     }
@@ -234,7 +239,7 @@ JP.views = JP.views || {};
     }
     function done() {
       JP.timer.set(null);
-      root.innerHTML = `<div class="card empty-state"><h2>Xong lượt ôn</h2><p>${n} lượt ôn, ${again} lần quên. Các mục quên sẽ quay lại sớm hơn.</p><div class="row center"><a class="btn primary" href="#home">Về trang chủ</a><a class="btn" href="#practice">Luyện tập thêm</a></div></div>`;
+      root.innerHTML = `<div class="card empty-state"><div class="result-pig">${JP.mascot.svg("done", {size: 140})}</div><h2>Xong lượt ôn</h2><p>${n} lượt ôn, ${again} lần quên. Các mục quên sẽ quay lại sớm hơn.</p><div class="row center"><a class="btn primary" href="#home">Về trang chủ</a><a class="btn" href="#practice">Luyện tập thêm</a></div></div>`;
     }
     root.onkeydown = null;
     document.onkeydown = e => {

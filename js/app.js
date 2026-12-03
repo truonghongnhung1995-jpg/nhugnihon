@@ -34,7 +34,7 @@
       else JP.views[key](view);
     } catch (e) {
       console.error(e);
-      view.innerHTML = `<div class="card empty-state"><h2>Có lỗi khi mở trang này</h2><p class="muted small">${u.esc(e.message)}</p><a class="btn primary" href="#home">Về trang chủ</a></div>`;
+      view.innerHTML = `<div class="card empty-state"><div class="result-pig">${JP.mascot ? JP.mascot.svg("retry", {size: 110}) : ""}</div><h2>Có lỗi khi mở trang này</h2><p class="muted small">${u.esc(e.message)}</p><a class="btn primary" href="#home">Về trang chủ</a></div>`;
     }
     window.scrollTo(0, 0);
     const h = view.querySelector("h1"); if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); }

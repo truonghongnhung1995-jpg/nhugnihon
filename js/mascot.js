@@ -105,5 +105,21 @@ JP.mascot = (() => {
       + (x.lift ? el(120, 228, 52, 6, C.eye, 'opacity=".08"') : el(120, 221, 76, 8, C.eye, 'opacity=".09"'))
       + `<g class="pig-bob"><g transform="translate(0 ${x.lift || 0}) rotate(${x.tilt || 0} 120 190)">${core}${x.front || ""}</g></g></svg>`;
   }
-  return {svg, poses: Object.keys(POSES)};
+  /* ----- Cách đặt heo dùng chung: mỗi màn hình nhiều nhất một chú ----- */
+  const side = (pose, size = 64) => `<span class="ph-pig" style="width:${size}px">${svg(pose, {size, still: true})}</span>`;
+  const empty = (pose, html, cls = "empty") => `<div class="${cls} with-pig">${svg(pose, {size: 104})}<div>${html}</div></div>`;
+  function result(good, total, perfect) { return !total ? "rest" : !good ? "retry" : perfect ? "award" : "done"; }
+
+  /* Hình nhỏ theo chủ đề Nhật Bản cho từng chặng của lộ trình (cùng bảng màu với heo) */
+  const EMBLEMS = [
+    /* cổng torii */ p("M8 14Q24 8 40 14L39 19Q24 14 9 19Z", "#E79AB2", 1.8) + p("M12 24H36", "none", 3.4, "#E79AB2") + p("M15 19V40M33 19V40", "none", 4, "#E79AB2"),
+    /* hoa anh đào */ [0, 72, 144, 216, 288].map(a => `<path transform="translate(24 24) rotate(${a})" d="M0 0C-9 -5 -8 -16 -2.5 -15L0 -12L2.5 -15C8 -16 9 -5 0 0Z" fill="#F5C5D2" stroke="#A9607A" stroke-width="1.4"/>`).join("") + el(24, 24, 3.4, 3.4, "#F6D56B"),
+    /* đèn lồng */ p("M24 5V11", "none", 2.4, C.lavd) + el(24, 25, 13, 14, C.lav, `stroke="${C.lavd}" stroke-width="1.8"`) + p("M17 12H31M17 38H31", "none", 3.4, C.lavd) + p("M24 38V45", "none", 2, C.gold) + p("M12 25H36", "none", 1.4, "#fff"),
+    /* quạt giấy */ p("M24 40L7 18Q24 3 41 18Z", C.lavl, 1.8, C.lavd) + p("M24 40L15 12M24 40V10M24 40L33 12", "none", 1.4, C.lavd) + el(24, 40, 3, 3, C.gold),
+    /* núi Phú Sĩ */ el(36, 11, 5, 5, "#F6D56B") + p("M4 40L18 15Q24 10 30 15L44 40Z", C.lav, 1.8, C.lavd) + p("M18 15Q24 10 30 15L33 21L29 19L26 23L23 19L19 22L15 21Z", "#fff", 1.4, C.lavd),
+    /* sóng biển */ el(24, 24, 19, 19, "#C6E0F7", 'stroke="#2F6696" stroke-width="1.6"') + p("M8 26Q14 18 20 26T32 26T41 24M10 33Q16 27 22 33T34 33", "none", 2.2, "#2F6696")
+  ];
+  const emblem = i => `<svg class="emblem" viewBox="0 0 48 48" aria-hidden="true">${EMBLEMS[((i % EMBLEMS.length) + EMBLEMS.length) % EMBLEMS.length]}</svg>`;
+
+  return {svg, side, empty, result, emblem, poses: Object.keys(POSES)};
 })();

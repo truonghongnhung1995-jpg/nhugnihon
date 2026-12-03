@@ -10,8 +10,8 @@
       howto: "Lật hai thẻ: ghép chữ か với ka, hoặc từ với nghĩa. Trò này không làm thay đổi lịch ôn.", start: flipGame, noLen: true}
   });
 
-  function result(root, game, head, lines, again) {
-    root.innerHTML = `<div class="quiz-result card"><p class="eyebrow">${H.GAMES[game].name} · kết quả</p><div class="score num">${head}</div>${lines}
+  function result(root, game, head, lines, again, pose) {
+    root.innerHTML = `<div class="quiz-result card"><div class="result-pig">${JP.mascot.svg(pose, {size: 140})}</div><p class="eyebrow">${H.GAMES[game].name} · kết quả</p><div class="score num">${head}</div>${lines}
       <div class="row center"><button class="btn" id="gAgain">Chơi lại</button><a class="btn primary" href="#games">Chọn trò khác</a></div></div>`;
     u.$("#gAgain", root).onclick = again;
   }
@@ -28,7 +28,7 @@
     });
     if (pairs.length < 2) {
       H.stop(); JP.timer.set(null);
-      root.innerHTML = `<div class="card empty-state"><h2>Chưa đủ thẻ để chơi</h2><p class="muted small">Cần ít nhất 2 cặp khác nhau, phạm vi này mới có ${pairs.length}. Hãy học thêm hoặc chọn phạm vi khác.</p><a class="btn primary" href="#games">Chọn trò khác</a> <button class="btn ghost" id="fBack">Đổi phạm vi</button></div>`;
+      root.innerHTML = `<div class="card empty-state"><div class="result-pig">${JP.mascot.svg("think", {size: 110})}</div><h2>Chưa đủ thẻ để chơi</h2><p class="muted small">Cần ít nhất 2 cặp khác nhau, phạm vi này mới có ${pairs.length}. Hãy học thêm hoặc chọn phạm vi khác.</p><a class="btn primary" href="#games">Chọn trò khác</a> <button class="btn ghost" id="fBack">Đổi phạm vi</button></div>`;
       u.$("#fBack", root).onclick = () => JP.views.games(root, "flip");
       return;
     }
@@ -59,7 +59,7 @@
         if (st.found === pairs.length) {
           const secs = Math.round((Date.now() - st.t0) / 1000), score = Math.max(10, pairs.length * 20 - (st.moves - pairs.length) * 5);
           G.finish("flip", {score, total: pairs.length, streak: 0, mode: pref.mode});
-          st.fallT = setTimeout(() => { if (!H.isLive(st)) return; H.stop(); JP.timer.set(null); result(root, "flip", `${pairs.length}/${pairs.length}`, `<p>${st.moves} lượt lật${challenge ? ` · ${secs} giây · ${score} điểm` : ""}</p>`, () => flipGame(root, pref)); }, 700);
+          st.fallT = setTimeout(() => { if (!H.isLive(st)) return; H.stop(); JP.timer.set(null); result(root, "flip", `${pairs.length}/${pairs.length}`, `<p>${st.moves} lượt lật${challenge ? ` · ${secs} giây · ${score} điểm` : ""}</p>`, () => flipGame(root, pref), "done"); }, 700);
         }
       } else { st.lock = true; st.fallT = setTimeout(() => { if (!H.isLive(st)) return; show(a, false); show(b, false); st.lock = false; }, 1100); }
       head();
@@ -84,7 +84,7 @@
       if (!st.end) return pref.mode === "new" ? "Không bấm giờ" : "Tự do";
       const left = Math.max(0, Math.round((st.end - Date.now()) / 1000)); return `Còn ${Math.floor(left / 60)}:${u.pad(left % 60)}`;
     };
-    if (!words.length) { H.stop(); root.innerHTML = `<div class="empty">Chưa có ${pref.unit === "sentence" ? "câu" : "từ"} phù hợp trong phạm vi này.</div><div class="row center"><a class="btn" href="#games">Chọn trò khác</a></div>`; return; }
+    if (!words.length) { H.stop(); root.innerHTML = `${JP.mascot.empty("think", `Chưa có ${pref.unit === "sentence" ? "câu" : "từ"} phù hợp trong phạm vi này.`)}<div class="row center"><a class="btn" href="#games">Chọn trò khác</a></div>`; return; }
     JP.timer.set("practice");
     next();
     /* Đồng hồ: hết giờ thì tự kết thúc, kể cả khi đang đọc hoặc đang ghi âm */
@@ -98,7 +98,7 @@
       const asked = st.answered || 0;
       st.finished = true; H.stop(); JP.timer.set(null);
       if (asked) G.finish("speak", {score: st.good, total: asked, streak: 0, mode: pref.mode});
-      result(root, "speak", `${st.good}/${asked}`, `<p class="muted small">Số lần bạn tự đánh giá “giống mẫu”. Đây không phải điểm phát âm.</p>${st.bad.size ? `<h3>Nên luyện thêm</h3><p class="jp">${[...st.bad].map(u.esc).join("、")}</p>` : ""}`, () => speakGame(root, pref));
+      result(root, "speak", `${st.good}/${asked}`, `<p class="muted small">Số lần bạn tự đánh giá “giống mẫu”. Đây không phải điểm phát âm.</p>${st.bad.size ? `<h3>Nên luyện thêm</h3><p class="jp">${[...st.bad].map(u.esc).join("、")}</p>` : ""}`, () => speakGame(root, pref), asked ? "cheer" : "rest");
     }
     function next() {
       if (!H.isLive(st)) return;

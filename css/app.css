@@ -501,3 +501,26 @@ ruby rt { font-size: .55em; color: var(--muted); font-weight: 400; letter-spacin
 .quiz-result h2 { margin: 0 0 6px; }
 .result-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .result-chips .badge { font-size: .85rem; padding: 4px 12px; }
+
+/* ---------- Đặt linh vật và hình minh họa trên các màn ---------- */
+.page-head h1, .page-head h2 { margin: 0 auto 0 0; min-width: 0; }
+.ph-pig { display: inline-block; flex: none; margin-right: -4px; }
+.empty.with-pig, .with-pig { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.hero.card { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, var(--surface) 35%, var(--accent-soft)); }
+.hero-pig { flex: none; width: 96px; } .hero-text { min-width: 0; flex: 1; } .hero-text h2 { margin: 0; } .hero-text p { margin: 6px 0 0; }
+.lesson-head { display: flex; align-items: center; gap: 10px; } .lesson-head > div { flex: 1; min-width: 0; }
+.emblem { width: 34px; height: 34px; }
+.sub-h .emblem { width: 28px; height: 28px; vertical-align: -8px; margin-right: 8px; }
+.stage-no { position: relative; width: 52px; height: 52px; }
+.stage-no b { position: absolute; right: -5px; bottom: -5px; min-width: 22px; height: 22px; display: grid; place-items: center; border-radius: 99px; font-size: .75rem; background: var(--surface); border: 1px solid var(--line); color: var(--accent-ink); }
+.stage.current { border: 2px solid var(--accent); }
+.stage.complete { background: linear-gradient(180deg, var(--mint-soft), var(--surface) 110px); border-color: var(--mint); }
+.pc-g { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 1.25rem; margin-bottom: 4px; background: var(--accent-soft); color: var(--accent-ink); }
+.practice-grid .pcard:nth-child(4n+1) .pc-g { background: var(--pink-soft); color: var(--pink-ink); }
+.practice-grid .pcard:nth-child(4n+2) .pc-g { background: var(--mint-soft); color: var(--mint-ink); }
+.practice-grid .pcard:nth-child(4n+3) .pc-g { background: var(--sky-soft); color: var(--sky-ink); }
+.badge.due { background: var(--peach-soft); color: var(--peach-ink); border-color: var(--peach); margin-left: 4px; }
+.g-askrow { display: flex; align-items: center; gap: 8px; } .g-askrow .q-ask { flex: 1; margin: 0; padding-left: 56px; }
+.g-pig { flex: none; width: 48px; }
+.hero.card { margin-bottom: 16px; }
+@media (max-width: 520px) { .stage-head { grid-template-columns: auto 1fr; } .stage-head > .badge { grid-column: 2; justify-self: start; } }

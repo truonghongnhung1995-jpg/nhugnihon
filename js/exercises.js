@@ -314,7 +314,7 @@ JP.quiz = (() => {
   function run(root, opts) {
     const qs = opts.questions.filter(Boolean);
     const st = {i: 0, score: 0, wrong: [], skills: {}, answered: false};
-    if (!qs.length) { root.innerHTML = `<div class="empty">Chưa có câu hỏi phù hợp. Hãy học thêm bài trước.</div>`; return; }
+    if (!qs.length) { root.innerHTML = JP.mascot.empty("think", "Chưa có câu hỏi phù hợp. Hãy học thêm bài trước."); return; }
     JP.timer.set(opts.timeKind || "practice");
     render();
 

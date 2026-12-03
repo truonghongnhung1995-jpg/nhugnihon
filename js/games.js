@@ -82,7 +82,7 @@
     const tips = JP.games.suggest();
     const ORDER = ["rain", "build", "listen", "fill", "order", "speak", "kanji", "dialog", "reply", "flip"];
     root.innerHTML = `<nav class="crumb"><a href="#practice">Luyện tập</a> › Trò chơi</nav>
-      <header class="page-head"><h1>Trò chơi</h1><a class="btn small" href="#games/stats">Thống kê</a></header>
+      <header class="page-head">${JP.mascot.side("cheer")}<h1>Trò chơi</h1><a class="btn small" href="#games/stats">Thống kê</a></header>
       <p class="muted">Trò chơi lấy trước những mục đến hạn ôn và mục bạn hay sai. Đây là phần bổ sung cho bài học và ôn tập.</p>
       <section class="card"><h2>Gợi ý hôm nay</h2>${tips.length ? tips.map(t => `<div class="lvl-row"><span><b>${GAMES[t.id].name}</b><br><span class="muted small">${u.esc(t.why)}</span></span><a class="btn small primary" href="#games/${t.id}">Chơi</a></div>`).join("") + `<p class="muted small">Không bắt buộc chơi hết. Mỗi trò chỉ cần 3–5 phút.</p>` : `<p class="muted small">Hãy bắt đầu bài Hiragana đầu tiên để mở trò chơi.</p><a class="btn small" href="#path">Đến lộ trình</a>`}</section>
       <div class="game-list">${ORDER.map(k => { const g = GAMES[k], b = G.best(k); return `<a class="card game-card" href="#games/${k}"><span class="sc-g jp" aria-hidden="true">${g.glyph}</span><span><b>${g.name}</b><span class="muted small">${g.desc}</span>${gateOf(k) ? `<span class="badge">Chưa mở</span>` : b.score && k !== "speak" ? `<span class="small">Kỷ lục thử thách: ${b.score} điểm</span>` : ""}</span></a>`; }).join("")}</div>`;
@@ -99,7 +99,7 @@
     const first = G.firstLesson(pref.scope === "kata" || pref.scope === "n5" ? pref.scope : "hira");
     const seg = (key, list) => `<div class="row wrap" role="group">${list.map(([v, l]) => `<button class="pchip g-opt" data-k="${key}" data-v="${v}" aria-pressed="${String(pref[key]) === String(v)}">${l}</button>`).join("")}</div>`;
     root.innerHTML = `<nav class="crumb"><a href="#practice">Luyện tập</a> › <a href="#games">Trò chơi</a> › ${g.name}</nav>
-      <header class="page-head"><h1>${g.name}</h1></header>
+      <header class="page-head">${JP.mascot.side({rain: "think", build: "write", listen: "listen", fill: "write", order: "think", speak: "listen", kanji: "study", dialog: "listen", reply: "cheer", flip: "review"}[id] || "wave")}<h1>${g.name}</h1></header>
       <section class="card"><p>${g.desc}</p><p class="muted small">${g.howto}</p></section>
       <section class="card"><h2>Chế độ</h2>${seg("mode", [["new", "Người mới"], ["challenge", "Thử thách"]])}
         <p class="muted small">${pref.mode === "new" ? "Không bấm giờ, có gợi ý, sai không bị trừ điểm. Độ khó tự điều chỉnh." : "Có đồng hồ, tốc độ tăng dần, tính điểm và chuỗi đúng, không có gợi ý."}</p>
@@ -249,7 +249,7 @@
     const prompt = listen ? `<button class="speak big" id="gSay" aria-label="Nghe lại">${JP.ICON_SPK}</button>` : q.sentence ? `<span class="q-sentence jp" lang="ja">${u.ruby(q.sentence)}</span>${q.aid ? `<span class="muted small g-aid">Romaji: ${u.esc(q.aid)}</span>` : ""}${q.vi ? `<span class="muted g-vi">${u.esc(q.vi)}</span>` : ""}` : q.vi && !q.show ? `<span class="q-vi">${u.esc(q.vi)}</span>` : `<span class="${q.long ? "q-sentence" : "q-big"} jp" lang="ja">${u.esc(q.show || "")}</span>`;
     const secs = q.limit ? Math.max(6, q.limit - st.level - Math.floor(st.streak / 3)) : Math.max(5, 14 - st.level * 2 - Math.floor(st.streak / 3)) + (q.type === "ro" ? 0 : 5);
     const falling = challenge && (st.game === "rain" || !!q.limit);
-    card.innerHTML = `<p class="q-ask">${u.esc(q.ask)}</p>
+    card.innerHTML = `<div class="g-askrow"><p class="q-ask">${u.esc(q.ask)}</p><span class="g-pig" id="gPig">${JP.mascot.svg(listen ? "listen" : "think", {size: 48, still: true})}</span></div>
       <div class="sky${falling ? " falling" : ""}${st.game === "rain" && !q.sentence ? "" : " flat"}"><div class="drop"${falling ? ` style="animation-duration:${secs}s"` : ""}>${prompt}</div></div>
       ${q.type === "choice" ? `<div class="opts${q.opts.some(o => o.length > 10) ? " one" : ""}">${q.opts.map((o, j) => `<button class="opt jp" data-j="${j}">${u.esc(o)}</button>`).join("")}</div>
           <div class="row center">${listen && !challenge ? `<button class="btn ghost small" id="gSlow">Nghe chậm hơn</button>` : ""}<button class="btn ghost small" id="gSkip">Chưa biết</button></div>`
@@ -366,6 +366,7 @@
     u.$$("#gCard input, #gCard .typein button, #gHint, #gSkip, #gCheck, #gBack, #gSlow", r).forEach(x => x.disabled = true);
     u.$("#gSelf", r).innerHTML = canHear() ? `<button class="btn ghost small" id="gHear">${JP.ICON_SPK} Nghe mẫu</button>` : "";
     const hear = u.$("#gHear", r); if (hear) hear.onclick = () => JP.speech.speak(q.say);
+    const pig = u.$("#gPig", r); if (pig) pig.innerHTML = JP.mascot.svg(ok ? "correct" : "retry", {size: 48, still: true});
     const fb = u.$("#gFb", r);
     fb.className = "feedback " + (ok ? "ok" : "bad");
     fb.textContent = (ok ? "Đúng. " : "Chưa đúng. ") + q.answer + (info ? ". " + info : "") + (ok ? "" : why(q)) + (q.note ? " · " + q.note : "");
@@ -392,7 +393,8 @@
     if (total > 0) G.finish(game, res);
     const wrong = [...st.wrong.values()], right = st.right, challenge = st.mode === "challenge";
     st.finished = true; stop(); JP.timer.set(null);
-    r.innerHTML = `<div class="quiz-result card"><p class="eyebrow">${GAMES[game].name} · kết quả</p>
+    const good = total > 0 && right / total >= 0.7;
+    r.innerHTML = `<div class="quiz-result card"><div class="result-pig">${JP.mascot.svg(JP.mascot.result(good, total > 0, right === total && total >= 10), {size: 140})}</div><h2>${total <= 0 ? "Chưa trả lời câu nào" : good ? "Làm tốt lắm!" : "Cố lên, ôn lại là nhớ!"}</h2><p class="eyebrow">${GAMES[game].name} · kết quả</p>
       <div class="score num">${right}/${Math.max(0, total)}<small>${u.pct(right, total)}%</small></div>
       ${challenge ? `<p>${res.score} điểm · chuỗi đúng dài nhất ${res.streak} · kỷ lục ${G.best(game).score} điểm</p>` : ""}
       ${wrong.length ? `<h3>Cần xem lại</h3><ul class="wrong-list">${wrong.map(w => `<li><span class="jp">${u.esc(w.text)}</span> <span class="muted">· sai ${w.n} lần</span></li>`).join("")}</ul><p class="muted small">Các mục sai đã được đưa vào lịch ôn sớm.</p>` : total > 0 ? "<p>Không có câu sai.</p>" : "<p>Chưa trả lời câu nào.</p>"}

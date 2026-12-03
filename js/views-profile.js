@@ -21,7 +21,11 @@
     const skills = {}; ans.forEach(e => { if (!e.skill) return; const s = skills[e.skill] || (skills[e.skill] = {ok: 0, n: 0}); s.n++; if (e.ok) s.ok++; });
     const ranked = Object.entries(skills).filter(([, s]) => s.n >= 10).map(([k, s]) => [k, s.ok / s.n, s.n]).sort((a, b) => b[1] - a[1]);
     const tests = S.tests.slice().sort((a, b) => b.t - a.t).slice(0, 8);
+    const streak = S.streak();
     el.innerHTML = `
+      <section class="card hero"><div class="hero-pig">${JP.mascot.svg(streak >= 7 ? "award" : "wave", {size: 96})}</div>
+        <div class="hero-text"><h2>${u.esc(S.settings.name || "Người học")}</h2><div class="greet-chips"><span class="badge">${u.esc(ui.levelLabel())}</span><span class="badge ok">${streak} ngày liên tục</span><span class="badge">${lv.known + lv.master} mục đã ghi nhớ</span></div>
+        <p class="muted small">Đã học: đã mở và vào lịch ôn. Đã hoàn thành: bài đạt kiểm tra. Đã ghi nhớ: khoảng cách ôn từ 7 ngày trở lên.</p></div></section>
       <div class="stat-grid">
         ${card(doneL + "/" + lessons.length, "bài đã hoàn thành")}${card(kanaN + "/" + C.kanaList.length, "chữ kana đã học")}${card(wordN + "/" + C.vocabList.length, "từ vựng đã học")}
         ${card(C.kanjiList.filter(k => JP.srs.card(k.id)).length + "/" + C.kanjiList.length, "Kanji đã học")}${card(C.grammarList.filter(g => JP.srs.card(g.id)).length, "cấu trúc ngữ pháp", C.grammarList.length ? "" : "Chưa có nội dung ngữ pháp")}${card(S.streak(), "ngày học liên tục")}
@@ -63,7 +67,7 @@
       const a = S.events.filter(e => e.day === d && e.act === "answer"); const ok = a.filter(e => e.ok).length;
       const fin = Object.entries(S.lessons).filter(([, v]) => v.doneAt && u.dayKey(v.doneAt) === d).map(([id]) => C.lessons[id] ? C.lessons[id].title : id);
       return `<tr><td class="num">${d.split("-").reverse().join("/")}</td><td class="num">${Math.round(S.dayTotal(d) / 60)} phút</td><td class="num">${a.length}</td><td class="num">${a.length ? u.pct(ok, a.length) + "%" : "–"}</td><td>${fin.map(u.esc).join(", ") || "–"}</td></tr>`;
-    }).join("")}</tbody></table></div>` : `<div class="empty">Chưa có lịch sử học. Lịch sử sẽ xuất hiện sau buổi học đầu tiên.</div>`;
+    }).join("")}</tbody></table></div>` : JP.mascot.empty("rest", "Chưa có lịch sử học. Lịch sử sẽ xuất hiện sau buổi học đầu tiên.");
   }
 
   /* ----- Cài đặt ----- */
@@ -222,7 +226,7 @@
     const nRec = Object.keys(JP.data.audio || {}).length, nFile = JP.speech.audioFiles().length;
     const sources = Object.values(JP.data.audioSources || {});
     const link = (url, text) => /^https:\/\//.test(url || "") ? `<a href="${u.esc(url)}" target="_blank" rel="noopener">${u.esc(text)}</a>` : u.esc(text);
-    el.innerHTML = `<section class="card"><h2>Nguồn âm thanh</h2>
+    el.innerHTML = `<section class="card"><div class="page-head">${JP.mascot.side("listen", 60)}<h2>Nguồn âm thanh</h2></div>
       <ol class="bullets small"><li><b>Ưu tiên 1 – Thu âm người Nhật bản ngữ:</b> ${nRec ? nFile + " tệp thu âm cho một phần từ vựng và từ ví dụ Kanji. Kana đơn, câu, hội thoại và các từ còn lại vẫn đọc bằng giọng máy." : "chưa có tệp thu âm nào, nên mọi âm thanh hiện tại là giọng máy."}</li>
         <li><b>Ưu tiên 2 – Giọng đọc của thiết bị:</b> app tự chọn giọng tiếng Nhật tự nhiên nhất (ví dụ Microsoft Nanami, Google 日本語, Apple Kyoko). Đây là giọng máy, không phải người thật đọc.</li></ol>
       <p>${st.ok ? `Đang dùng: <b>${u.esc(st.voice.name)}</b>${st.voice.localService ? " (có sẵn trên máy, dùng được offline)" : " (giọng trực tuyến, cần Internet)"}` : `<span class="bad-text">${u.esc(st.reason)}</span>`}</p>
@@ -257,7 +261,7 @@
 
   /* ----- Giới thiệu ----- */
   function about(el) {
-    el.innerHTML = `<section class="card prose"><h2>Nhugnihon ${JP.VERSION}</h2>
+    el.innerHTML = `<section class="card prose"><div class="result-pig">${JP.mascot.svg("wave", {size: 120})}</div><h2>Nhugnihon ${JP.VERSION}</h2>
       <p>App học tiếng Nhật miễn phí cho người Việt, chạy offline, dữ liệu lưu trên thiết bị. Có thể đăng nhập Google (không bắt buộc) để tự đồng bộ tiến độ giữa các máy. Không quảng cáo, không API trả phí.</p>
       <h3>Phạm vi phiên bản này</h3><ul class="bullets"><li>Có đầy đủ: Nhập môn, Hiragana, Katakana (âm đục, bán đục, âm ghép, âm ngắt, trường âm, âm mở rộng), thứ tự nét, luyện viết, nghe, nói, ôn tập ngắt quãng, kiểm tra, gia sư AI qua prompt, sao lưu.</li><li>Trò chơi học: 10 trò, kèm thống kê.</li><li>JLPT N5: 26 bài gồm từ vựng, 105 Kanji, ngữ pháp, đọc, nghe, kiểm tra chương và đề thi thử. Nội dung soạn riêng, nên được người rành tiếng Nhật rà lại.</li><li>Chưa có: nội dung N4 → N1${Object.keys(JP.data.audio || {}).length ? "" : ", giọng thu âm người bản ngữ"}.</li></ul>
       <h3>Nguồn và giấy phép</h3><ul class="bullets"><li>Dữ liệu thứ tự nét: <b>KanjiVG</b> (kanjivg.tagaini.net), © Ulrich Apel, giấy phép CC BY-SA 3.0.</li><li>Bài học, giải thích, ví dụ: soạn riêng cho app, không sao chép giáo trình có bản quyền.</li><li>Âm thanh người bản xứ: <b>Kanji alive</b>, giấy phép CC BY 4.0 (xem Hồ sơ → Âm thanh).</li><li>Đối chiếu cách đọc và cấp độ cũ: <b>JMdict, KANJIDIC2</b> của EDRDG (edrdg.org), giấy phép CC BY-SA 4.0.</li><li>Cấp độ JLPT của từ vựng dựa trên danh sách tham khảo phổ biến; JLPT không công bố danh sách chính thức. Mục đánh dấu "cần kiểm chứng" chưa chắc chắn về cấp độ.</li></ul>

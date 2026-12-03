@@ -137,7 +137,7 @@
       return `<div class="lvl-row"><span>${name}</span><div class="progress"><i style="width:${u.pct(p, list.length)}%"></i></div><span class="small num">${p}/${list.length} đã luyện · ${m} đã thuộc</span></div>`; };
     const names = list => list.length ? `<div class="row wrap">${list.slice(0, 40).map(id => `<span class="chip jp">${u.esc(C.label(C.item(id)))}</span>`).join("")}</div>` : `<p class="muted small">Chưa có.</p>`;
     root.innerHTML = `<nav class="crumb"><a href="#practice">Luyện tập</a> › <a href="#games">Trò chơi</a> › Thống kê</nav>
-      <header class="page-head"><h1>Thống kê luyện tập</h1></header>
+      <header class="page-head">${JP.mascot.side("study")}<h1>Thống kê luyện tập</h1></header>
       <p class="muted small">Tính từ mọi câu trả lời trong trò chơi, bài tập và ôn tập. Tốc độ và điểm số không được dùng để xác định đã thuộc.</p>
       <div class="stat-grid">${card(words, "từ đã luyện")}${card(ids.length, "mục đã luyện (chữ, từ, Kanji, mẫu câu)")}${card(answers.length ? u.pct(okN, answers.length) + "%" : "–", "tỉ lệ trả lời đúng")}${card(answers.length - okN, "lần trả lời sai")}${keep(7)}${keep(30)}</div>
       <section class="card"><h2>Kỹ năng</h2>${Object.entries(G.SKILLS).map(([k, l]) => { const s = sk[k], p = u.pct(s.ok, s.n);

@@ -11,7 +11,7 @@
     const D = JP.data.kana;
     const grid = rows => `<div class="kt">${rows.map(r => D.rows[r].map(cell).join("")).join("")}</div>`;
     const yo = C.kanaList.filter(k => k.group === "yoon" && k.script === kanaScript);
-    root.innerHTML = `<header class="page-head"><h1>Bảng chữ 五十音</h1>
+    root.innerHTML = `<header class="page-head">${JP.mascot.side("write")}<h1>Bảng chữ 五十音</h1>
       <div class="seg" role="group" aria-label="Loại chữ"><button data-sc="hira" aria-pressed="${kanaScript === "hira"}">Hiragana</button><button data-sc="kata" aria-pressed="${kanaScript === "kata"}">Katakana</button></div></header>
       <p class="muted">Chạm vào chữ để xem thứ tự nét, nghe và luyện viết. Màu ô cho biết mức ghi nhớ.</p>
       <div class="legend"><span class="lv-none">Chưa học</span><span class="lv-learning">Đang học</span><span class="lv-known">Đã nhớ</span><span class="lv-master">Thành thạo</span></div>
@@ -26,7 +26,7 @@
   /* ================= TỪ VỰNG ================= */
   const vs = {q: "", f: "all"};
   const VT = [["", "Từ vựng"], ["kanji", "Kanji"], ["grammar", "Ngữ pháp"]];
-  const vocabHead = (sub, extra) => `<header class="page-head"><h1>${VT.find(t => t[0] === sub)[1]}</h1>${extra || ""}</header>
+  const vocabHead = (sub, extra) => `<header class="page-head">${JP.mascot.side({"": "review", kanji: "write", grammar: "study"}[sub])}<h1>${VT.find(t => t[0] === sub)[1]}</h1>${extra || ""}</header>
     <div class="tabs" role="tablist">${VT.map(([k, l]) => `<a role="tab" href="#vocab${k ? "/" + k : ""}" aria-selected="${k === sub}">${l}</a>`).join("")}</div>`;
   const n5Lessons = () => C.lessonOrder.map(id => C.lessons[id]).filter(L => L && L.stage === "s2");
   JP.views.vocab = (root, sub) => {
@@ -40,6 +40,7 @@
       <div class="search"><input id="vq" type="search" placeholder="Tìm theo chữ Nhật, romaji hoặc nghĩa" value="${u.esc(vs.q)}" aria-label="Tìm từ vựng"></div>
       <div class="row wrap chips">${F.map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${vs.f === k}">${l}</button>`).join("")}</div>
       <div class="row wrap"><button class="btn small" id="vFlash">Flashcard các từ đang lọc</button><button class="btn small" id="vQuiz">Kiểm tra nhanh các từ đang lọc</button></div>
+      <div class="legend"><span class="lv-none">Chưa học</span><span class="lv-learning">Đang học</span><span class="lv-known">Đã nhớ</span><span class="lv-master">Thành thạo</span><span>★ Yêu thích</span></div>
       <div id="vList" class="vlist"></div><div id="vRun"></div>`;
     const list = () => {
       const weak = new Set(JP.srs.weak(200)); const q = vs.q.trim().toLowerCase();
@@ -55,8 +56,8 @@
     };
     const draw = () => {
       const l = list();
-      u.$("#vList", root).innerHTML = l.length ? l.map(w => `<button class="vrow" data-word="${w.id}"><span class="lvdot lv-${JP.srs.level(w.id)}" aria-hidden="true"></span><span class="jp vjp" lang="ja">${u.esc(w.jp)}</span><span class="vvi">${u.esc(w.vi)}</span><span class="badge">${w.level === "Khác" ? "Bổ trợ" : w.level}${w.verify ? "?" : ""}</span>${S.isFav(w.id) ? '<span class="star" aria-label="Yêu thích">★</span>' : ""}</button>`).join("")
-        : `<div class="empty">${vs.f === "fav" ? "Chưa có từ yêu thích. Mở chi tiết một từ và bấm ★ để thêm." : vs.f === "weak" ? "Chưa có từ hay sai. Tốt lắm!" : vs.f === "learned" ? "Chưa học từ nào. Từ sẽ được thêm khi bạn học bài." : "Không tìm thấy từ phù hợp."}</div>`;
+      u.$("#vList", root).innerHTML = l.length ? l.map(w => `<button class="vrow" data-word="${w.id}"><span class="lvdot lv-${JP.srs.level(w.id)}" aria-hidden="true"></span><span class="jp vjp" lang="ja">${u.esc(w.jp)}</span><span class="vvi">${u.esc(w.vi)}${JP.srs.card(w.id) && JP.srs.card(w.id).due <= Date.now() ? ' <span class="badge due">Cần ôn</span>' : ""}</span><span class="badge">${w.level === "Khác" ? "Bổ trợ" : w.level}${w.verify ? "?" : ""}</span>${S.isFav(w.id) ? '<span class="star" aria-label="Yêu thích">★</span>' : ""}</button>`).join("")
+        : `<div class="empty">${vs.f === "fav" ? "Chưa có từ yêu thích. Mở chi tiết một từ và bấm ★ để thêm." : vs.f === "weak" ? "Chưa có từ hay sai. Tốt lắm!" : vs.f === "learned" ? "Chưa học từ nào. Từ sẽ được thêm khi bạn học bài." : "Không tìm thấy từ phù hợp."}</div>`; /* đầu trang đã có heo */
     };
     draw();
     u.$("#vq", root).oninput = e => { vs.q = e.target.value; draw(); };
@@ -120,6 +121,7 @@
     ["quick", "Kiểm tra nhanh 10 câu", "Tổng hợp, ghi vào kết quả kiểm tra.", ""],
     ["placement", "Kiểm tra đầu vào", "20 câu, gợi ý nên bắt đầu từ đâu.", ""]
   ];
+  const GLYPH = {recog: "あ", confuse: "シ", type: "打", listen: "耳", words: "語", build: "組", sentence: "文", write: "筆", speak: "話", n5words: "言", kanji: "字", kanjiwrite: "書", grammar: "法", weak: "再", quick: "試", placement: "始"};
   /* Chỉ hiện mục luyện N5 khi đã có dữ liệu tương ứng */
   const hasN5 = k => k === "grammar" ? C.grammarList.length > 0 : k === "n5words" ? n5Lessons().some(L => C.lessonWords(L).length) : C.kanjiList.length > 0;
   let scope = "all";
@@ -127,17 +129,17 @@
     if (sub) return runPractice(root, sub);
     JP.timer.set(null);
     const voice = JP.speech.status(), rec = JP.speech.recStatus();
-    root.innerHTML = `<header class="page-head"><h1>Luyện tập</h1>
+    root.innerHTML = `<header class="page-head">${JP.mascot.side("cheer")}<h1>Luyện tập</h1>
       <div class="seg" role="group" aria-label="Phạm vi"><button data-sc="hira" aria-pressed="${scope === "hira"}">Hiragana</button><button data-sc="kata" aria-pressed="${scope === "kata"}">Katakana</button><button data-sc="all" aria-pressed="${scope === "all"}">Cả hai</button></div></header>
       <p class="muted">Bài tập ưu tiên nội dung bạn đã học. Nếu chưa học đủ, app dùng toàn bộ nội dung có sẵn.</p>
       <div class="game-list"><a class="card game-card" href="#games"><span class="sc-g jp" aria-hidden="true">遊</span><span><b>Trò chơi</b><span class="muted small">Mưa chữ, Nghe nhanh, Điền từ, Thử thách Kanji, hội thoại và nhiều trò khác. Có trang thống kê.</span></span></a></div>
-      ${[["Bảng chữ và từ cơ bản (theo phạm vi chọn ở trên)", P.filter(p => !p[4] && !["weak", "quick", "placement"].includes(p[0]))], ["JLPT N5", P.filter(p => p[4] === "N5" && hasN5(p[0]))], ["Tổng hợp", P.filter(p => ["weak", "quick", "placement"].includes(p[0]))]].map(([h, list]) => `<h2 class="sub-h">${h}</h2>
+      ${[["Bảng chữ và từ cơ bản (theo phạm vi chọn ở trên)", P.filter(p => !p[4] && !["weak", "quick", "placement"].includes(p[0]))], ["JLPT N5", P.filter(p => p[4] === "N5" && hasN5(p[0]))], ["Tổng hợp", P.filter(p => ["weak", "quick", "placement"].includes(p[0]))]].map(([h, list], i) => `<h2 class="sub-h">${JP.mascot.emblem([1, 4, 3][i])}${h}</h2>
       <div class="practice-grid">${list.map(([k, t, d, need]) => {
         const off = need === "voice" && !voice.ok ? voice.reason : "";
         const tag = need === "voice-net" ? `<span class="badge">Nghe mẫu cần giọng đọc</span> <span class="badge net">Nhận diện cần Internet</span>` : need === "voice" ? `<span class="badge">Cần giọng đọc</span>` : `<span class="badge off-ok">Dùng offline</span>`;
         const warn = need === "voice-net" ? [voice.ok ? "" : voice.reason + " Không nghe được mẫu.", rec.ok ? "" : rec.reason].filter(Boolean).join(" ") : "";
         const note = warn ? `<span class="small muted">${u.esc(warn)} Bạn vẫn luyện được: đọc to chữ trên màn hình rồi tự đánh giá.</span>` : "";
-        return `<a class="pcard ${off ? "disabled" : ""}" ${off ? `aria-disabled="true"` : `href="#practice/${k}"`}><b>${t}</b><span class="small muted">${d}</span><span>${tag}</span>${note}${off ? `<span class="small bad-text">${u.esc(off)}</span>` : ""}</a>`;
+        return `<a class="pcard ${off ? "disabled" : ""}" ${off ? `aria-disabled="true"` : `href="#practice/${k}"`}><span class="pc-g jp" aria-hidden="true">${GLYPH[k]}</span><b>${t}</b><span class="small muted">${d}</span><span>${tag}</span>${note}${off ? `<span class="small bad-text">${u.esc(off)}</span>` : ""}</a>`;
       }).join("")}</div>`).join("")}`;
     u.$$("[data-sc]", root).forEach(b => b.onclick = () => { scope = b.dataset.sc; JP.views.practice(root); });
   };
@@ -159,7 +161,7 @@
     }
     else qs = JP.gen.practice(k, scope, 10);
     root.innerHTML = `<nav class="crumb"><a href="#practice">Luyện tập</a> › ${u.esc(meta[1])}</nav><div id="qz"></div>`;
-    if (!qs.length) { u.$("#qz", root).innerHTML = `<div class="empty">${k === "weak" ? "Chưa có mục hay sai. Hãy làm thêm bài tập, app sẽ tự ghi nhận." : "Chưa có câu hỏi phù hợp."}</div>`; return; }
+    if (!qs.length) { u.$("#qz", root).innerHTML = JP.mascot.empty(k === "weak" ? "cheer" : "think", k === "weak" ? "Chưa có mục hay sai. Hãy làm thêm bài tập, app sẽ tự ghi nhận." : "Chưa có câu hỏi phù hợp."); return; }
     JP.quiz.run(u.$("#qz", root), Object.assign({questions: qs}, opts));
   }
 
@@ -172,7 +174,7 @@
     const auto = {trinh_do: ui.levelLabel() + " (người Việt, học từ con số 0)", bai_hoc: next ? next.title : "đã học xong các bài hiện có",
       hay_sai: JP.srs.weak(15).map(id => C.label(C.item(id))).join(", ") || "(chưa có dữ liệu – hãy làm bài tập trước)"};
     const online = JP.net.online;
-    root.innerHTML = `<header class="page-head"><h1>Gia sư AI</h1></header>
+    root.innerHTML = `<header class="page-head">${JP.mascot.side("think")}<h1>Gia sư AI</h1></header>
       <div class="callout warn"><b>App không có AI tích hợp</b><p>App chuẩn bị sẵn câu lệnh (prompt) để bạn dùng với chatbot AI miễn phí bên ngoài như ChatGPT. Phần sao chép và lưu câu trả lời dùng được offline; trò chuyện với chatbot <b>cần Internet</b> và tài khoản của dịch vụ đó.</p></div>
       <details class="card"><summary><b>Cách dùng</b></summary><ol class="steps">${T.guide.map(g => `<li>${u.esc(g)}</li>`).join("")}</ol></details>
       <div class="prompt-picker">${T.prompts.map(x => `<button class="pchip" data-p="${x.id}" aria-pressed="${x.id === p.id}"><b>${u.esc(x.title)}</b><small>${u.esc(x.desc)}</small></button>`).join("")}</div>
