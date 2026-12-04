@@ -113,16 +113,26 @@ JP.ui = (() => {
   /* ----- Kế hoạch 30 phút ----- */
   function plan() {
     const m = S.settings.minutes || 30;
-    const parts = [["review", "Ôn kiến thức cũ", 5], ["learn", "Học kiến thức mới", 10], ["practice", "Bài tập và thực hành", 10], ["test", "Kiểm tra và ghi nhận", 5]];
+    /* Mốc cho 30 phút: ôn 6, học mới 10, luyện kỹ năng và trò chơi 12, tổng kết và sửa sai 2. Điều chỉnh theo lượng tồn. */
+    const load = planLoad();
+    const base = load === "heavy" ? [12, 4, 12, 2] : load === "light" ? [2, 14, 12, 2] : load === "fix" ? [6, 8, 10, 6] : [6, 10, 12, 2];
+    const parts = [["review", "Ôn kiến thức cũ", base[0]], ["learn", "Học kiến thức mới", base[1]], ["practice", "Luyện kỹ năng và trò chơi", base[2]], ["test", "Kiểm tra và sửa sai", base[3]]];
     const today = S.daily[u.dayKey()] || {};
     return parts.map(([k, label, base]) => {
       const target = Math.max(1, Math.round(base * m / 30)) * 60;
       return {k, label, target, spent: today[k] || 0};
     });
   }
+  /* heavy: tồn nhiều mục đến hạn; fix: nhiều lỗi chưa sửa; light: không có gì đến hạn */
+  function planLoad() {
+    const due = JP.srs.due().length, open = JP.mistakes ? JP.mistakes.count("open") : 0;
+    return due > 30 ? "heavy" : open > 15 ? "fix" : !due ? "light" : "normal";
+  }
+  const PLAN_NOTE = {heavy: "Đang tồn nhiều mục cần ôn: tăng thời gian ôn, giảm học mới.", fix: "Có nhiều lỗi chưa sửa: dành thêm thời gian sửa sai.", light: "Không có mục đến hạn: dành thêm cho học mới.", normal: "Chia theo mốc mặc định."};
+  const planNote = () => PLAN_NOTE[planLoad()];
   const levelLabel = () => {
     const n = nextLesson(); if (!n) return "Đã hoàn thành các bài hiện có";
     const s = C.stageOf(n.stage); return `Giai đoạn ${s.no} – ${s.name}`;
   };
-  return {readyLessons, prereqOk, locked, nextLesson, stageProgress, showRo, ro, spk, blocks, kanaDetail, kanjiDetail, kanjiCell, grammarCard, wordDetail, wordLine, open, close, plan, levelLabel};
+  return {readyLessons, prereqOk, locked, nextLesson, stageProgress, showRo, ro, spk, blocks, kanaDetail, kanjiDetail, kanjiCell, grammarCard, wordDetail, wordLine, open, close, plan, planNote, levelLabel};
 })();

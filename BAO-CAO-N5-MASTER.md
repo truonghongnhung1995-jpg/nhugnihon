@@ -1,4 +1,32 @@
-# Đối chiếu đặc tả N5 Master – bản 1.14.0
+# Đối chiếu đặc tả N5 Master – bản 1.15.0
+
+## Đợt 4 – bản 1.15.0 (2026-12-04, nhánh `n5-master`, **chưa đẩy**; link đang chạy 1.14.0)
+
+Theo phương án đã duyệt (`PHUONG-AN-HOAN-THIEN-N5.md`). **Đặc tả vẫn chưa hoàn thành.**
+
+| Mã | Việc | Trạng thái |
+|---|---|---|
+| A1 | Thi thử thiếu phần nghe không còn bị tính đạt | Đã sửa, đạt |
+| A2 | Bỏ nghĩa tiếng Việt trong câu điền từ; 40 câu đáp án nhiễu soạn sẵn | Đạt tự động; **chưa được rà ngôn ngữ** |
+| A3 | Số lần đúng, sai, quên tính đủ từ lịch sử hai máy | Đạt trong kiểm thử |
+| A4 | Ghi đè bản online khi xác nhận (tải bản cũ trước) | Đạt với Firebase giả; chưa thử thật |
+| A5 | Ghi và thống kê dạng trả lời (nhận diện, ghép, tự nhớ, vận dụng, tự đánh giá, có gợi ý) | Đạt |
+| A6 | Kế hoạch ngày đổi theo mục đến hạn, lỗi sai | Đạt |
+| A7 | Nhìn hình đoán từ, nghe chọn hình | Đạt (giọng giả lập) |
+| A8 | Shadowing: nghe, ghi âm, nghe lại | Đạt với nguồn âm giả lập; **micro thật chưa kiểm** |
+| A9 | Dịch: chấp nhận bỏ わたしは, じゃ = では, kana hoặc chữ Hán, romaji | Đạt một phần: chỉ các dạng này |
+| A10 | Thêm đọc, nghe, hội thoại | **Chưa làm** |
+| A11 | Bảo mật | Thử nhập dữ liệu chứa mã độc, mở 10 trang: không chạy; không thấy khóa bí mật hay email trong mã. **Chưa có Content-Security-Policy; Rules trên Firebase chưa đối chiếu** |
+| A12 | Offline, cập nhật, chuyển đổi | **Đạt** trong Edge không giao diện: cài 1.11.2 → cập nhật service worker lên 1.15.0 → tắt máy chủ → 21 trang mở được, học và tải lại vẫn giữ dữ liệu. Chưa kiểm trên điện thoại |
+| A13 | Trợ năng, máy tính bảng | **Chưa làm** |
+
+**Kiểm thử:** `tools/test.html` 43/43. 10 trang ở 375 px sáng và tối không tràn ngang.
+
+**Nguồn từ vựng:** trang gốc tanos.co.uk không mở được từ máy này (không phân giải tên miền). Bản chuyển đổi trên GitHub `Bluskyo/JLPT_Vocabulary` (mã MIT; kho ghi dữ liệu của Jonathan Waller, CC BY) là nguồn gián tiếp.
+
+---
+
+# Lịch sử các đợt trước
 
 Ngày 2026-12-04. **Đặc tả chưa hoàn thành.** Đợt này làm xong nhóm P0 mục 1–3 và phần Sổ tay lỗi sai của mục 7. Bản 1.12.0 **đã đẩy lên mạng ngày 2026-12-04** theo yêu cầu. Sau khi đẩy: link chạy 1.12.0, lưu đủ 155 tệp offline, làm sai trong bài tập hiện trong sổ tay; nâng cấp từ mã 1.11.2 lên 1.12.0 tại máy với dữ liệu mẫu giữ nguyên bài học, thẻ ôn, lịch sử, thời gian, yêu thích (gộp lại hai lần không nhân đôi).
 

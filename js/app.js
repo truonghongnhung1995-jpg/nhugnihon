@@ -1,8 +1,8 @@
 /* Khởi động app: định tuyến theo hash, giao diện sáng/tối, trạng thái mạng, service worker (offline). */
 (() => {
   const u = JP.u, S = JP.S;
-  const NAV = {exam: "practice", drill: "practice", compose: "practice", search: "home", read: "practice", listen: "practice", talk: "practice", mistakes: "practice", word: "vocab", home: "home", path: "path", lesson: "path", review: "home", kana: "path", vocab: "vocab", practice: "practice", games: "practice", tutor: "tutor", profile: "profile"};
-  const TITLE = {exam: "Thi thử", drill: "Chia từ", compose: "Dịch và viết", search: "Tra cứu", read: "Đọc hiểu", listen: "Luyện nghe", talk: "Hội thoại", mistakes: "Lỗi sai", word: "Chi tiết từ", home: "Trang chủ", path: "Lộ trình", lesson: "Bài học", review: "Ôn tập", kana: "Bảng chữ", vocab: "Từ vựng", practice: "Luyện tập", games: "Trò chơi", tutor: "Gia sư AI", profile: "Hồ sơ"};
+  const NAV = {shadow: "practice", exam: "practice", drill: "practice", compose: "practice", search: "home", read: "practice", listen: "practice", talk: "practice", mistakes: "practice", word: "vocab", home: "home", path: "path", lesson: "path", review: "home", kana: "path", vocab: "vocab", practice: "practice", games: "practice", tutor: "tutor", profile: "profile"};
+  const TITLE = {shadow: "Shadowing", exam: "Thi thử", drill: "Chia từ", compose: "Dịch và viết", search: "Tra cứu", read: "Đọc hiểu", listen: "Luyện nghe", talk: "Hội thoại", mistakes: "Lỗi sai", word: "Chi tiết từ", home: "Trang chủ", path: "Lộ trình", lesson: "Bài học", review: "Ôn tập", kana: "Bảng chữ", vocab: "Từ vựng", practice: "Luyện tập", games: "Trò chơi", tutor: "Gia sư AI", profile: "Hồ sơ"};
 
   /* ----- Giao diện sáng/tối ----- */
   JP.applyTheme = () => {
@@ -31,7 +31,7 @@
       else if (key === "games") JP.views.games(view, a);
       else if (key === "word") JP.views.word(view, a);
       else if (key === "kana") JP.views.kana(view, a);
-      else if (["read", "listen", "talk", "exam", "drill", "compose"].includes(key)) JP.views[key](view, a);
+      else if (["read", "listen", "talk", "exam", "drill", "compose", "shadow"].includes(key)) JP.views[key](view, a);
       else JP.views[key](view);
     } catch (e) {
       console.error(e);

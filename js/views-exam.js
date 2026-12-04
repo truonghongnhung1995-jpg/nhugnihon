@@ -9,15 +9,21 @@ JP.exam = (() => {
   const flat = q => q && {skill: q.skill, itemId: q.itemId, src: q.src || "", ask: q.ask, big: q.big || "", sentence: q.sentence || "", bigVi: q.bigVi || "",
     opts: q.opts, answer: q.answer, why: u.plain(q.explain ? q.explain(q.answer) : "")};
 
+  /* Câu điền từ: đáp án nhiễu soạn sẵn, không kèm bản dịch */
+  function clozeQ(i) {
+    const x = JP.data.cloze[i]; if (!x) return null;
+    return {kind: "mc", skill: "vocab", itemId: null, src: "cloze:" + i + "#0", ask: "Chọn từ điền vào chỗ trống", sentence: x[0],
+      opts: u.shuffle(x.slice(1).map((o, j) => ({val: String(j), label: o, jp: true}))), answer: "0", explain: () => x[0].replace("＿", x[1])};
+  }
+
   /* Chia nội dung theo bộ: cùng một số bộ luôn cho cùng tập câu hỏi (thứ tự lựa chọn có thể đổi) */
   function build(set) {
     const G = JP.gen;
     const byId = (a, b) => a.id < b.id ? -1 : 1;
     const kanjiW = share(C.vocabList.filter(w => w.script === "kanji").slice().sort(byId), set);
-    const read = kanjiW.slice(0, 7), write = kanjiW.slice(7, 12), used = new Set(read.concat(write).map(w => w.id));
-    const fillable = C.vocabList.filter(w => w.ex && w.ex.jp).slice().sort(byId);
-    const fill = share(fillable, set).filter(w => !used.has(w.id)).map(w => G.fillBlank(w)).filter(q => q && q.sentence).slice(0, 8);
-    const p1 = read.map(G.wordKanjiRead).concat(write.map(G.wordKanjiWrite), fill).map(flat);
+    const read = kanjiW.slice(0, 7), write = kanjiW.slice(7, 12);
+    const cloze = share(JP.data.cloze.map((x, i) => i), set).map(clozeQ);
+    const p1 = read.map(G.wordKanjiRead).concat(write.map(G.wordKanjiWrite), cloze).map(flat);
     const grams = share(C.grammarList.flatMap(G.grammarQs), set).slice(0, 12).map(flat);
     const passages = share(JP.skills.readings(), set);
     const reading = passages.flatMap(r => r.qs.map((q, i) => Object.assign(flat(JP.skills.question("read:" + r.id + "#" + i)), {sentence: "", passage: r.text, big: ""})));
@@ -54,7 +60,8 @@ JP.exam = (() => {
       return {good, total: qs.length};
     });
     const score = result.reduce((n, r) => n + r.good, 0), total = result.reduce((n, r) => n + r.total, 0);
-    S.addTest({id: "exam-" + o.set, name: "Thi thử N5 – bộ " + o.set + (o.skipListen ? " (không nghe)" : ""), score, total, pass: total ? score / total >= 0.6 : false});
+    /* Thiếu phần nghe thì không kết luận đạt */
+    S.addTest({id: "exam-" + o.set, name: "Thi thử N5 – bộ " + o.set + (o.skipListen ? " (không nghe)" : ""), score, total, pass: !o.skipListen && total > 0 && score / total >= 0.6, incomplete: !!o.skipListen});
     o.done = {result, score, total}; save(null); return o;
   }
 
@@ -62,9 +69,10 @@ JP.exam = (() => {
     JP.timer.set(null);
     const d = o.done;
     root.innerHTML = `<nav class="crumb"><a href="#exam">Thi thử</a> › Kết quả bộ ${o.set}</nav>
-      <div class="quiz-result card"><div class="result-pig">${JP.mascot.svg(d.total && d.score / d.total >= 0.6 ? "done" : "retry", {size: 130})}</div>
+      <div class="quiz-result card"><div class="result-pig">${JP.mascot.svg(!d.result[2].skipped && d.total && d.score / d.total >= 0.6 ? "done" : "retry", {size: 130})}</div>
         <div class="score num">${d.score}/${d.total}<small>${u.pct(d.score, d.total)}%</small></div>
         ${d.result.map((r, p) => `<div class="lvl-row"><span>${PARTS[p][0]}</span><b class="num">${r.skipped ? "bỏ qua" : r.good + "/" + r.total}</b></div>`).join("")}
+        ${d.result[2].skipped ? `<div class="callout warn"><p><b>Bài thi chưa đủ:</b> thiếu phần nghe nên không kết luận đạt.</p></div>` : ""}
         <p class="muted small">Điểm luyện tập trong app, không phải điểm thi JLPT và không dự đoán chắc chắn đỗ hay trượt. Câu sai đã vào <a href="#mistakes">Sổ tay lỗi sai</a>.</p></div>
       ${o.parts.map((qs, p) => d.result[p].skipped ? "" : `<h2 class="sub-h">${PARTS[p][0]}: xem lại</h2>${qs.map((q, i) => { const v = o.answers[p][i], ok = v === q.answer, label = x => u.ruby((q.opts.find(y => y.val === x) || {}).label || ""); return `<div class="card ex-rev"><p class="small"><b>${i + 1}. ${u.esc(q.ask)}</b> <span class="badge${ok ? " ok" : " verify"}">${ok ? "Đúng" : v === undefined ? "Bỏ trống" : "Sai"}</span></p>
         ${q.big || q.sentence || q.bigVi ? `<p class="jp">${u.ruby(q.big || q.sentence || q.bigVi)}</p>` : ""}${q.say ? `<p class="jp small">${u.esc(q.say)}</p>` : ""}${v !== undefined && !ok ? `<p class="small">Bạn chọn: ${label(v)}</p>` : ""}<p class="small">Đáp án: <b>${label(q.answer)}</b></p><p class="muted small">${u.esc(q.why)}</p></div>`; }).join("")}`).join("")}`;
@@ -108,11 +116,12 @@ JP.exam = (() => {
     const set = +n;
     if (set >= 1 && set <= SETS) { const o = cur && cur.set === set ? cur : start(set); return drawPart(root, o); }
     root.innerHTML = `<header class="page-head">${JP.mascot.side("think")}<h1>Thi thử N5</h1></header>
-      <div class="callout tip"><p>5 bộ đề <b>rút gọn</b>, mỗi bộ ba phần như đề N5 (chữ và từ vựng; ngữ pháp và đọc; nghe), thời gian ${PARTS.map(x => x[1]).join(" + ")} phút. Số câu và thời gian ít hơn đề thật; xem cấu trúc chính thức tại trang jlpt.jp. Câu điền từ có kèm nghĩa tiếng Việt để mỗi câu chỉ có một đáp án đúng (đề thật không có). Câu hỏi soạn riêng cho app, chưa được người bản ngữ rà soát.</p></div>
+      <div class="callout tip"><p>5 bộ đề <b>rút gọn</b>, mỗi bộ ba phần như đề N5 (chữ và từ vựng; ngữ pháp và đọc; nghe), thời gian ${PARTS.map(x => x[1]).join(" + ")} phút. Số câu và thời gian ít hơn đề thật; xem cấu trúc chính thức tại trang jlpt.jp. Câu hỏi soạn riêng cho app, chưa được người bản ngữ rà soát.</p></div>
       ${cur ? JP.tiles.next({label: "Đang làm dở", title: "Bộ " + cur.set + " · " + PARTS[cur.part][0], note: "Đồng hồ vẫn chạy khi bạn rời trang", href: "#exam/run", btn: "Làm tiếp"}) : ""}
       <div class="sk-list">${Array.from({length: SETS}, (_, i) => { const last = S.tests.filter(t => t.id === "exam-" + (i + 1)).slice(-1)[0]; return `<a class="card sk-row" href="#exam/${i + 1}"><span class="sk-g jp">${i + 1}</span><span class="sk-t"><b>Bộ đề ${i + 1}</b><small class="muted">${last ? "Lần gần nhất: " + last.score + "/" + last.total : "Chưa làm"}</small></span></a>`; }).join("")}</div>
       ${cur ? `<p class="muted small">Mở một bộ khác sẽ bỏ bài đang làm dở.</p>` : ""}`;
   };
   window.addEventListener("hashchange", stop);
-  return {build, start, finish, nextPart, load, save, SETS};
+  const question = src => { const m = /^cloze:(\d+)#0$/.exec(src); return m ? clozeQ(+m[1]) : null; };
+  return {build, start, finish, nextPart, load, save, question, SETS};
 })();

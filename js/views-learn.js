@@ -39,7 +39,7 @@ JP.views = JP.views || {};
       <section class="card"><p class="eyebrow">Từ mới hôm nay</p><b class="num">${newToday}/${goal}</b>${session ? `<span class="muted small">Đang có phiên dở</span>` : ""}<a class="btn small" href="${session ? "#vocab/session" : "#vocab/learn"}">${session ? "Học tiếp" : "Học từ mới"}</a></section>
     </div>
     <section class="card plan">
-      <div class="plan-head"><div><p class="eyebrow">Mục tiêu hôm nay</p><h2>${S.settings.minutes} phút học</h2><p class="muted small">Thời gian tính khi bạn thực sự thao tác trong bài. Không bắt buộc đủ phút mới được học tiếp.</p></div>
+      <div class="plan-head"><div><p class="eyebrow">Mục tiêu hôm nay</p><h2>${S.settings.minutes} phút học</h2><p class="muted small">${u.esc(ui.planNote())} Đây là gợi ý, không bắt buộc.</p></div>
         ${ring(spent / target, Math.round(spent / 60) + "/" + Math.round(target / 60), "phút")}</div>
       <ol class="plan-list">${plan.map(p => {
         const done = p.spent >= p.target;

@@ -177,6 +177,21 @@ JP.S = (() => {
     }
     return m;
   };
+  /* Sau khi gộp lịch sử: số lần đúng, sai, quên của thẻ không được ít hơn số lượt có trong lịch sử.
+     Hai máy học riêng cùng một thẻ thì lịch sử có đủ lượt của cả hai. Chỉ cộng thêm, không giảm. */
+  S.recount = () => {
+    const n = {};
+    S.events.forEach(e => {
+      if (e.act !== "answer" || !e.item || e.noSrs || !S.srs[e.item]) return;
+      const x = n[e.item] || (n[e.item] = {right: 0, wrong: 0, lapses: 0});
+      if (e.ok) x.right++; else x.wrong++;
+      if (e.q === 0 && e.k === "review") x.lapses++;
+    });
+    Object.entries(n).forEach(([id, x]) => {
+      const c = S.srs[id];
+      if (["right", "wrong", "lapses"].some(k => x[k] > (c[k] || 0))) S.srs[id] = Object.assign({}, c, {right: Math.max(c.right || 0, x.right), wrong: Math.max(c.wrong || 0, x.wrong), lapses: Math.max(c.lapses || 0, x.lapses)});
+    });
+  };
   /* Gộp các khoảng cùng loại chồng hoặc nối nhau */
   const joinSpans = list => {
     const out = [], by = {};
@@ -288,6 +303,7 @@ JP.S = (() => {
       o.srs.forEach(c => { if (c && c.id) S.srs[c.id] = S.mergeCard(S.srs[c.id], c); });
       const seenE = new Set(S.events.map(S.eventKey));
       strip(o.events).forEach(e => { const k = S.eventKey(e); if (!seenE.has(k)) { seenE.add(k); S.events.push(e); newEvents.push(e); } });
+      S.recount();
       const gone = S.notes.filter(n => S.noteDel[noteKey(n)]);
       S.notes = S.notes.filter(n => !S.noteDel[noteKey(n)]);
       if (S.storageOk) for (const n of gone) if (n.id !== undefined) await JP.db.del("notes", n.id);

@@ -95,6 +95,8 @@
     ["type", "Gõ romaji", "Nhìn chữ, tự gõ cách đọc.", ""],
     ["listen", "Luyện nghe", "Nghe chọn chữ, nghe rồi ghép lại từ.", "voice"],
     ["words", "Từ vựng", "Nghĩa, cách đọc, điền từ vào câu.", ""],
+    ["picword", "Nhìn hình đoán từ", "Xem hình, chọn từ tiếng Nhật.", ""],
+    ["picsound", "Nghe chọn hình", "Nghe một từ, chọn đúng hình.", "voice"],
     ["build", "Ghép chữ thành từ", "Chọn từng chữ để tạo thành từ đúng.", ""],
     ["sentence", "Câu: sắp xếp và điền từ", "Sắp xếp cụm từ thành câu, chọn từ điền chỗ trống.", ""],
     ["write", "Luyện viết", "Viết theo thứ tự nét trên khung tập viết.", ""],
@@ -108,7 +110,7 @@
     ["quick", "Kiểm tra nhanh 10 câu", "Tổng hợp, ghi vào kết quả kiểm tra.", ""],
     ["placement", "Kiểm tra đầu vào", "20 câu, gợi ý nên bắt đầu từ đâu.", ""]
   ];
-  const GLYPH = {recog: "あ", confuse: "シ", type: "打", listen: "耳", words: "語", build: "組", sentence: "文", write: "筆", speak: "話", n5words: "言", kanji: "字", kanjiwrite: "書", grammar: "法", weak: "再", quick: "試", placement: "始", mistakes: "直"};
+  const GLYPH = {recog: "あ", confuse: "シ", type: "打", listen: "耳", words: "語", build: "組", sentence: "文", write: "筆", speak: "話", n5words: "言", kanji: "字", kanjiwrite: "書", grammar: "法", weak: "再", quick: "試", placement: "始", mistakes: "直", picword: "絵", picsound: "音"};
   /* Chỉ hiện mục luyện N5 khi đã có dữ liệu tương ứng */
   const hasN5 = k => k === "grammar" ? C.grammarList.length > 0 : k === "n5words" ? n5Lessons().some(L => C.lessonWords(L).length) : C.kanjiList.length > 0;
   let scope = "all";
@@ -129,7 +131,7 @@
       <a class="banner" href="#games"><span class="jp" aria-hidden="true">遊</span><span><b>Trò chơi</b><small>Mưa chữ, Nghe nhanh, Điền từ, Thử thách Kanji, hội thoại và nhiều trò khác. Có thống kê.</small></span></a>
       <a class="card mk-link" href="#mistakes"><span class="jp" aria-hidden="true">直</span><span><b>Sổ tay lỗi sai</b><small class="muted">${JP.mistakes.count("open")} cần sửa · ${JP.mistakes.count("fixing")} đang sửa</small></span></a>
       <h2 class="sub-h">${JP.mascot.emblem(2)}Đọc, nghe, hội thoại</h2>
-      <div class="bt-grid">${[["#read", "読", "Đọc hiểu", JP.skills.readings().length + " đoạn, có câu hỏi"], ["#listen", "聞", "Luyện nghe", JP.skills.listenings().length + " hội thoại và chép chính tả"], ["#talk", "会", "Hội thoại", JP.data.talks.length + " tình huống, đóng vai"]].map(([href, glyph, name, desc], i) => JP.tiles.big({href, glyph, name, desc, color: i + 1}, i)).join("")}</div>
+      <div class="bt-grid">${[["#read", "読", "Đọc hiểu", JP.skills.readings().length + " đoạn, có câu hỏi"], ["#listen", "聞", "Luyện nghe", JP.skills.listenings().length + " hội thoại và chép chính tả"], ["#talk", "会", "Hội thoại", JP.data.talks.length + " tình huống, đóng vai"], ["#shadow", "声", "Shadowing", "Nghe, đọc theo, ghi âm"]].map(([href, glyph, name, desc], i) => JP.tiles.big({href, glyph, name, desc, color: i + 1}, i)).join("")}</div>
       <h2 class="sub-h">${JP.mascot.emblem(5)}Thi thử, ngữ pháp, viết</h2>
       <div class="bt-grid">${[["#exam", "試", "Thi thử N5", JP.exam.SETS + " bộ rút gọn, có tính giờ"], ["#drill", "活", "Chia từ", "Động từ, tính từ"], ["#compose", "訳", "Dịch và viết", "Việt – Nhật, viết đoạn ngắn"], ["#search", "索", "Tra cứu", "Từ, Kanji, ngữ pháp, Kana"]].map(([href, glyph, name, desc], i) => JP.tiles.big({href, glyph, name, desc, color: i}, i)).join("")}</div>
       <p class="muted small">Bài tập ưu tiên nội dung bạn đã học. Nếu chưa học đủ, app dùng toàn bộ nội dung có sẵn.</p>

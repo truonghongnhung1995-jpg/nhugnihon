@@ -208,6 +208,23 @@ JP.sync = (() => {
     }
   }
 
+  /* Chỉ chạy khi người học xác nhận: lấy dữ liệu trên máy này thay bản online (ví dụ sau khi hoàn tác một lần nhập).
+     Trước đó tải bản online về thành tệp để còn đường quay lại. Không đọc được bản online thì dừng. */
+  async function overwriteCloud() {
+    if (!user || !fb) throw new Error("Hãy đăng nhập trước.");
+    if (!JP.net.online) throw new Error("Cần Internet.");
+    if (busy) throw new Error("Đang đồng bộ, hãy thử lại sau ít giây.");
+    if (otherOwner()) throw new Error("Máy này đang chờ bạn chọn cách xử lý khi đổi tài khoản.");
+    busy = true; clearTimeout(timer); timer = null; set("syncing");
+    try {
+      const snap = await fb.fs.getDoc(fb.fs.doc(fb.D, "users", user.uid)), meta = snap.exists() ? snap.data() : null;
+      if (meta) u.download("nhugnihon-ban-tren-mang-truoc-khi-ghi-de-" + u.dayKey() + ".json", JSON.stringify(await pull(meta)));
+      await push(meta ? meta.rev : null);
+      st.last = Date.now(); ls.set("jp-sync-last", String(st.last)); ls.set("jp-sync-owner", user.uid);
+      set("idle");
+    } catch (e) { set("error", errMsg(e)); throw e; } finally { busy = false; }
+  }
+
   /* ----- Đổi tài khoản trên cùng máy ----- */
   /* Tài khoản mà dữ liệu trên máy này đang thuộc về (bản cũ chưa ghi: suy ra từ lần đồng bộ trước) */
   function owner() {
@@ -276,7 +293,7 @@ JP.sync = (() => {
   });
 
   return {
-    start, signIn, signOut, inApp, resolveOwner, syncNow: () => syncNow(true), configured,
+    start, signIn, signOut, inApp, resolveOwner, overwriteCloud, syncNow: () => syncNow(true), configured,
     /* Chỉ dùng cho tools/test.html: thay Firebase bằng bản giả trong bộ nhớ */
     useBackend: (backend, who) => { fb = backend; user = who; retries = 0; setDirty(!!backend); },
     get status() { return st; }, get pending() { return dirty; },

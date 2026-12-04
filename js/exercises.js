@@ -246,6 +246,16 @@ JP.gen = (() => {
     const kt = [k2r, r2k, listen, k2r, confuse]; const wt = [wordRead, wordMeaning, wordFromVi, dictation];
     return u.shuffle(ks.map((k, i) => kt[i % kt.length](k)).concat(ws.map((w, i) => wt[i % wt.length](w))));
   }
+  /* ----- Hình và âm: chỉ dùng từ đã gắn hình rõ nghĩa ----- */
+  const picOf = w => (JP.data.vocabImages || {})[w.id];
+  const picWords = () => C.vocabList.filter(picOf);
+  const picOthers = w => { const seen = new Set([picOf(w)]), out = []; for (const x of u.shuffle(picWords())) { if (x.vi !== w.vi && x.reading !== w.reading && !seen.has(picOf(x))) { seen.add(picOf(x)); out.push(x); } if (out.length === 3) break; } return out; };
+  const picSrc = w => "images/tw/" + picOf(w) + ".svg";
+  const picWord = w => ({kind: "mc", skill: "vocab", itemId: w.id, ask: "Hình này là từ nào?", img: picSrc(w), say: w.reading, sayAfter: true,
+    opts: u.shuffle([w, ...picOthers(w)]).map(x => ({val: x.id, label: x.reading, jp: true})), answer: w.id, explain: () => `Đây là ${w.reading} (${w.vi}).`});
+  const picSound = w => ({kind: "mc", skill: "listen", itemId: w.id, ask: "Nghe rồi chọn đúng hình", listenOnly: true, say: w.reading, sayAfter: false,
+    opts: u.shuffle([w, ...picOthers(w)]).map(x => ({val: x.id, label: x.vi, img: picSrc(x)})), answer: w.id, explain: () => `Bạn vừa nghe ${w.reading} (${w.vi}).`});
+  function picSet(make, n) { const all = picWords(), known = all.filter(w => JP.srs.card(w.id)); return u.sample(known.length >= n ? known : all, n).map(make); }
   /* Luyện tập tự do theo kỹ năng, chỉ dùng nội dung đã học (hoặc toàn bộ nếu chưa học gì) */
   function practice(skill, scope, n = 10) {
     const learned = id => !!JP.srs.card(id);
@@ -263,6 +273,8 @@ JP.gen = (() => {
       }
       case "words": return pickW().map((w, i) => [wordRead, wordMeaning, wordFromVi, fillBlank][i % 4](w));
       case "build": return pickW().map(wordBuild);
+      case "picword": return picSet(picWord, n);
+      case "picsound": return picSet(picSound, n);
       case "sentence": return pickW().map((w, i) => i % 2 ? sentenceOrder(w) : fillBlank(w));
       case "write": return u.sample(ks.filter(k => k.group !== "yoon"), Math.min(n, 6)).map(writeQ);
       case "speak": return pickW().slice(0, 6).map(speakQ);
@@ -300,6 +312,7 @@ JP.gen = (() => {
     if (it) return it.type === "word" ? (it.script === "kanji" ? wordKanjiRead(it) : wordMeaning(it)) : it.type === "kanji" ? kanjiMeaning(it) : it.type === "grammar" ? oneGrammarQ(it) : k2r(it);
     if (/^(read|listen):/.test(x.src || "")) return JP.skills.question(x.src);
     if (/^(drill|translate):/.test(x.src || "")) return JP.more.question(x.src);
+    if (/^cloze:/.test(x.src || "")) return JP.exam.question(x.src);
     const m = /^([^#]+)#(\d+)$/.exec(x.src || ""), L = m && C.lessons[m[1]], ex = L && (L.exercises || [])[+m[2]];
     return ex ? authored(ex, L.id, +m[2]) : null;
   }
@@ -333,7 +346,8 @@ JP.quiz = (() => {
       if (opts.onProgress) opts.onProgress(st.i + 1);
       if (ok) st.score++; else st.wrong.push(q);
       const s = st.skills[q.skill] || (st.skills[q.skill] = {ok: 0, n: 0}); s.n++; if (ok) s.ok++;
-      const extra = Object.assign({}, ok ? null : {m: mistakeDetail(q, v, info)}, opts.hinted && opts.hinted() ? {hint: true} : null);
+      const how = q.how || ({mc: "recog", tiles: "build", type: "recall", write: "recall", speak: "self"})[q.kind] || "recog";
+      const extra = Object.assign({how}, ok ? null : {m: mistakeDetail(q, v, info)}, opts.hinted && opts.hinted() ? {hint: true} : null);
       JP.S.answer(q.itemId, ok, q.skill, q.src || opts.src || "", extra);
     }
     function head() {
@@ -345,6 +359,7 @@ JP.quiz = (() => {
     function promptHTML(q) {
       let h = (q.section ? `<p class="eyebrow">${u.esc(q.section)}</p>` : "") + `<p class="q-ask">${u.esc(q.ask)}</p>`;
       if (q.listenOnly) h += `<button class="speak big" data-say aria-label="Nghe lại">${SPK}</button>`;
+      if (q.img) h += `<img class="q-img" src="${u.esc(q.img)}" alt="Hình cần đoán" width="120" height="120">`;
       if (q.big) { const n = [...u.plain(q.big)].length; h += `<div class="q-big jp${n > 6 ? " xlong" : n > 3 ? " long" : ""}" lang="ja">${u.ruby(q.big)}</div>`; }
       if (q.sub) h += `<div class="muted jp">${u.esc(q.sub)}</div>`;
       if (q.bigLatin) h += `<div class="q-latin">${u.esc(q.bigLatin)}</div>`;
@@ -359,7 +374,7 @@ JP.quiz = (() => {
       if (!q) return finish();
       st.answered = false;
       let body = "";
-      if (q.kind === "mc") { const longOpt = q.opts.some(o => u.plain(o.label).length > 16); body = `<div class="opts${longOpt ? " one" : ""}">${q.opts.map((o, j) => `<button class="opt${o.jp ? " jp" : ""}" data-j="${j}">${u.ruby(o.label)}</button>`).join("")}</div>`; }
+      if (q.kind === "mc") { const longOpt = q.opts.some(o => u.plain(o.label).length > 16); body = `<div class="opts${longOpt ? " one" : ""}">${q.opts.map((o, j) => `<button class="opt${o.jp ? " jp" : ""}" data-j="${j}">${o.img ? `<img class="opt-img" src="${u.esc(o.img)}" alt="Hình ${j + 1}" width="72" height="72">` : u.ruby(o.label)}</button>`).join("")}</div>`; }
       else if (q.kind === "tiles") body = `<div class="tiles-answer jp" id="tAns" aria-label="Câu trả lời của bạn"></div><div class="tiles">${q.tiles.map((t, j) => `<button class="tile jp" data-t="${j}">${u.ruby(t)}</button>`).join("")}</div><div class="row center"><button class="btn ghost" id="tClear">Xóa</button><button class="btn primary" id="tCheck">Kiểm tra</button></div>`;
       else if (q.kind === "type") body = `<form class="typein" id="tForm"><input id="tIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${u.esc(q.ph || "Gõ romaji")}" placeholder="${u.esc(q.ph || "Gõ romaji")}"><button class="btn primary">Kiểm tra</button></form>`;
       else if (q.kind === "write") body = `<div id="wpad"></div>`;

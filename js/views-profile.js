@@ -45,7 +45,7 @@
           : `<p class="muted small">Chưa đủ dữ liệu. Mỗi kỹ năng cần ít nhất 10 câu trả lời để đánh giá.</p>`}</section>
       </div>
       <section class="card"><h2>Kết quả kiểm tra</h2><p class="muted small">Điểm luyện tập trong app, không phải điểm thi JLPT chính thức.</p>
-        ${tests.length ? `<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Bài</th><th>Điểm</th><th>Kết quả</th></tr></thead><tbody>${tests.map(t => `<tr><td class="num">${new Date(t.t).toLocaleDateString("vi-VN")}</td><td>${u.esc(t.name)}</td><td class="num">${t.score}/${t.total}</td><td>${t.pass ? '<span class="badge ok">Đạt</span>' : '<span class="badge">Chưa đạt</span>'}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">Chưa làm bài kiểm tra nào.</p>`}</section>
+        ${tests.length ? `<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Bài</th><th>Điểm</th><th>Kết quả</th></tr></thead><tbody>${tests.map(t => `<tr><td class="num">${new Date(t.t).toLocaleDateString("vi-VN")}</td><td>${u.esc(t.name)}</td><td class="num">${t.score}/${t.total}</td><td>${t.incomplete || /\(không nghe\)/.test(t.name) ? '<span class="badge verify">Thiếu phần nghe</span>' : t.pass ? '<span class="badge ok">Đạt</span>' : '<span class="badge">Chưa đạt</span>'}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">Chưa làm bài kiểm tra nào.</p>`}</section>
       <section class="card"><h2>Nội dung hay sai</h2>${(() => { const w = JP.srs.weak(20); return w.length ? `<div class="row wrap">${w.map(id => { const it = C.item(id); return `<span class="chip jp">${u.esc(C.label(it))}</span>`; }).join("")}</div><a class="btn small" href="#practice/weak">Luyện các mục này</a>` : `<p class="muted small">Chưa có.</p>`; })()}<a class="btn small ghost" href="#mistakes">Mở sổ tay lỗi sai</a></section>`;
     u.$$("[data-r]", el).forEach(b => b.onclick = () => { chartRange = +b.dataset.r; overview(el); });
   }
@@ -201,7 +201,13 @@
     S.importBackup().then(b => {
       const box = u.$("#undoBox", el); if (!b || !box) return;
       box.innerHTML = `<p class="small muted">App đã lưu tiến độ ngay trước lần nhập tệp lúc ${u.esc(new Date(b.t).toLocaleString("vi-VN"))}.${JP.sync.status.user ? " Bạn đang đăng nhập đồng bộ: phần đã gửi lên mạng có thể được gộp trở lại ở lần đồng bộ sau." : ""}</p>
-        <div class="row wrap"><button class="btn small" id="undoImp">Hoàn tác lần nhập</button><button class="btn small ghost" id="undoGet">Tải bản lưu đó (.json)</button></div>`;
+        <div class="row wrap"><button class="btn small" id="undoImp">Hoàn tác lần nhập</button><button class="btn small ghost" id="undoGet">Tải bản lưu đó (.json)</button></div>
+        ${JP.sync.status.user ? `<p class="small muted">Sau khi hoàn tác, nếu muốn bản trên mạng giống máy này: bấm nút dưới. App tải bản trên mạng về thành tệp trước. Máy khác còn giữ dữ liệu cũ vẫn có thể gộp trở lại: trên máy đó hãy đăng xuất hoặc cũng hoàn tác.</p><button class="btn small danger" id="cloudOver">Ghi đè bản trên mạng bằng dữ liệu máy này</button>` : ""}`;
+      const over = u.$("#cloudOver", box); if (over) over.onclick = async ev => {
+        const btn = ev.currentTarget; if (btn.dataset.c !== "1") { btn.dataset.c = "1"; btn.textContent = "Xác nhận ghi đè bản trên mạng"; return; }
+        btn.disabled = true;
+        try { await JP.sync.overwriteCloud(); u.toast("Đã ghi đè bản trên mạng. Bản cũ đã được tải về máy.", 6000); } catch (err) { u.toast("Không ghi đè được: " + err.message, 6000); btn.disabled = false; }
+      };
       u.$("#undoGet", box).onclick = () => u.download("nhugnihon-truoc-khi-nhap-" + u.dayKey(b.t) + ".json", b.data);
       u.$("#undoImp", box).onclick = async ev => {
         const btn = ev.currentTarget; if (btn.dataset.c !== "1") { btn.dataset.c = "1"; btn.textContent = "Xác nhận hoàn tác (bỏ thay đổi sau lúc đó)"; return; }

@@ -21,9 +21,9 @@ JP.more = (() => {
   function question(src) {
     let m = /^drill:([va]):([^:]+):(\w+)#0$/.exec(src); if (m) return drillQ(m[1], m[2], m[3]);
     m = /^translate:([^#]+)#0$/.exec(src); const w = m && C.vocab[m[1]]; if (!w) return null;
-    return {kind: "type", skill: "write", itemId: null, src, ask: "Dịch sang tiếng Nhật (đúng theo câu mẫu đã học)", bigVi: w.ex.vi, ph: "Gõ kana hoặc romaji",
-      norm: v => /[぀-ヿ一-龯]/.test(v) ? u.normJa(v) : u.normRo(v).replace(/[.,!?。、]/g, ""),
-      accept: [u.normRo(w.ex.ro).replace(/[.,!?。、]/g, ""), u.normJa(u.yomi(w.ex.say || w.ex.raw || w.ex.jp)), u.normJa(u.plain(w.ex.raw || w.ex.jp))], answer: u.plain(w.ex.raw || w.ex.jp) + " (" + w.ex.ro + ")", explain: () => `Câu mẫu: ${u.plain(w.ex.raw || w.ex.jp)} – ${w.ex.ro}`};
+    return {kind: "type", how: "apply", skill: "write", itemId: null, src, ask: "Dịch sang tiếng Nhật (đúng theo câu mẫu đã học)", bigVi: w.ex.vi, ph: "Gõ kana hoặc romaji",
+      norm: v => isJa(v) ? clean(v) : roKey(v),
+      accept: accepted(w).ja.concat(accepted(w).ro), answer: u.plain(w.ex.raw || w.ex.jp) + " (" + w.ex.ro + ")", explain: () => `Câu mẫu: ${u.plain(w.ex.raw || w.ex.jp)} – ${w.ex.ro}`};
   }
   JP.views.drill = (root, id) => {
     const [kind, form] = (id || "").split("-");
@@ -41,7 +41,17 @@ JP.more = (() => {
   /* ----- Dịch và viết ----- */
   const clean = s => u.normJa(s);
   const pool = () => C.vocabList.filter(w => w.ex && w.ex.vi && w.ex.ro && [...clean(u.yomi(w.ex.say || w.ex.raw || w.ex.jp))].length <= 14);
-  const matches = (v, w) => { const ro = s => u.normRo(s).replace(/[.,!?。、]/g, ""); return /[぀-ヿ一-龯]/.test(v) ? [clean(u.yomi(w.ex.say || w.ex.raw || w.ex.jp)), clean(u.plain(w.ex.raw || w.ex.jp))].includes(clean(v)) : ro(v) === ro(w.ex.ro); };
+  /* Cách viết tương đương được chấp nhận: bỏ chủ ngữ わたしは, じゃ = では, viết kana hoặc chữ Hán, romaji "wa" hoặc "ha".
+     Cách nói khác nữa thì người học tự đối chiếu. */
+  const roKey = s => u.normRo(s).replace(/[.,!?。、]/g, "");
+  function accepted(w) {
+    const ja = [clean(u.yomi(w.ex.say || w.ex.raw || w.ex.jp)), clean(u.plain(w.ex.raw || w.ex.jp))], ro = [roKey(w.ex.ro)];
+    const grow = (list, rules) => { rules.forEach(f => list.slice().forEach(s => { const t = f(s); if (t && !list.includes(t)) list.push(t); })); return list; };
+    return {ja: grow(ja, [s => s.replace(/^(わたしは|私は)/, ""), s => s.replace(/では(?=ありません|ない)/, "じゃ"), s => s.replace(/じゃ(?=ありません|ない)/, "では")]),
+      ro: grow(ro, [s => s.replace(/^watashiwa/, ""), s => s.replace(/dewa(?=arimasen|nai)/, "ja"), s => s.replace(/ja(?=arimasen|nai)/, "dewa")])};
+  }
+  const isJa = v => /[぀-ヿ一-龯]/.test(v);
+  const matches = (v, w) => { const a = accepted(w); return isJa(v) ? a.ja.includes(clean(v)) : a.ro.includes(roKey(v)); };
   JP.views.compose = (root, id) => {
     if (id === "translate") return translate(root);
     const p = D.compose.find(x => x[0] === id);
@@ -75,7 +85,7 @@ JP.more = (() => {
         const exact = matches(v, w), box = u.$("#trFb", root);
         const done = ok => {
           if (ok) good++;
-          S.answer(null, ok, "write", "translate:" + w.id + "#0", Object.assign({noSrs: true}, exact ? null : {mode: "recog"}, ok ? null : {m: {ask: "Dịch: " + w.ex.vi, show: w.ex.vi, picked: v.slice(0, 200), correct: u.plain(w.ex.raw || w.ex.jp), why: w.ex.ro, kind: "self"}}));
+          S.answer(null, ok, "write", "translate:" + w.id + "#0", Object.assign({noSrs: true, how: "apply"}, exact ? null : {mode: "recog"}, ok ? null : {m: {ask: "Dịch: " + w.ex.vi, show: w.ex.vi, picked: v.slice(0, 200), correct: u.plain(w.ex.raw || w.ex.jp), why: w.ex.ro, kind: "self"}}));
           i++; step();
         };
         box.innerHTML = `<p class="${exact ? "ok-text" : ""}">${exact ? "Khớp câu mẫu." : "Khác câu mẫu. Tiếng Nhật có thể có nhiều cách nói; hãy tự đối chiếu."}</p><p class="sk-text jp" lang="ja">${u.ruby(w.ex.raw || w.ex.jp)}</p><p class="muted small">${u.esc(w.ex.ro)}</p>
@@ -85,6 +95,52 @@ JP.more = (() => {
     };
     step();
   }
+
+  /* ----- Shadowing: nghe mẫu từng câu, đọc theo, ghi âm và nghe lại. Bản ghi chỉ nằm trong trang, không gửi đi, không chấm điểm. ----- */
+  let rec = null, stream = null, mineUrl = "";
+  function stopRec() { try { if (rec && rec.state !== "inactive") rec.stop(); } catch (e) {} if (stream) stream.getTracks().forEach(t => t.stop()); rec = null; stream = null; }
+  const dropAudio = () => { if (mineUrl) URL.revokeObjectURL(mineUrl); mineUrl = ""; };
+  window.addEventListener("hashchange", () => { stopRec(); dropAudio(); });
+  JP.views.shadow = (root, id) => {
+    stopRec(); dropAudio();
+    const list = JP.skills.listenings().filter(x => x.group === "Tình huống" || x.group === "Hội thoại trong bài học");
+    const x = list.find(y => y.id === id);
+    if (!x) {
+      JP.timer.set(null);
+      root.innerHTML = `<header class="page-head">${JP.mascot.side("listen")}<h1>Shadowing</h1></header><p class="muted small">Nghe một câu rồi đọc đuổi theo, ghi âm và so với mẫu. App không chấm điểm phát âm. Câu hội thoại đọc bằng giọng máy.</p>
+        <div class="sk-list">${list.map(y => `<a class="card sk-row" href="#shadow/${y.id}"><span class="sk-g jp">声</span><span class="sk-t"><b>${u.esc(y.title)}</b><small class="muted">${y.lines.length} câu</small></span></a>`).join("")}</div>`;
+      return;
+    }
+    JP.timer.set("practice");
+    const canRec = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    let i = 0;
+    const draw = () => {
+      stopRec(); dropAudio();
+      const l = x.lines[i];
+      root.innerHTML = `<nav class="crumb"><a href="#shadow">Shadowing</a> › ${u.esc(x.title)}</nav>
+        <section class="card"><p class="eyebrow">Câu ${i + 1}/${x.lines.length}</p><p class="sk-text jp" lang="ja">${u.ruby(l[1])}</p><p class="muted">${u.esc(l[2])}</p>
+          <div class="row wrap"><button class="btn primary" id="shPlay">${JP.ICON_SPK} Nghe mẫu</button><button class="btn" id="shSlow">Nghe chậm</button></div>
+          <div class="row wrap">${canRec ? `<button class="btn" id="shRec">● Ghi âm</button>` : ""}<button class="btn ghost" id="shMine" disabled>Nghe giọng tôi</button></div>
+          <p class="muted small" id="shMsg" aria-live="polite">${canRec ? "" : "Trình duyệt này không ghi âm được. Bạn vẫn nghe mẫu và đọc theo được."}</p>
+          <div class="row wrap"><button class="btn ghost" id="shPrev" ${i ? "" : "disabled"}>Câu trước</button><button class="btn primary" id="shNext">${i + 1 < x.lines.length ? "Câu tiếp" : "Xong"}</button></div></section>`;
+      const msg = t => { const p = u.$("#shMsg", root); if (p) p.textContent = t; };
+      u.$("#shPlay", root).onclick = () => JP.speech.speak(l[1], 0.9);
+      u.$("#shSlow", root).onclick = () => JP.speech.speak(l[1], 0.65);
+      const b = u.$("#shRec", root);
+      if (b) b.onclick = async () => {
+        if (rec && rec.state === "recording") { rec.stop(); return; }
+        try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (e) { msg("Không dùng được micro (chưa được cho phép hoặc không có). Bạn vẫn đọc theo mẫu được."); return; }
+        const chunks = []; rec = new MediaRecorder(stream);
+        rec.ondataavailable = e => chunks.push(e.data);
+        rec.onstop = () => { if (stream) stream.getTracks().forEach(t => t.stop()); if (!document.body.contains(b)) return; dropAudio(); mineUrl = URL.createObjectURL(new Blob(chunks, {type: chunks[0] ? chunks[0].type : "audio/webm"})); u.$("#shMine", root).disabled = false; b.textContent = "● Ghi lại"; msg("Đã ghi. Nghe lại rồi so với mẫu."); };
+        rec.start(); b.textContent = "■ Dừng ghi"; msg("Đang ghi âm…");
+      };
+      u.$("#shMine", root).onclick = () => { if (mineUrl) new Audio(mineUrl).play(); };
+      u.$("#shPrev", root).onclick = () => { i--; draw(); };
+      u.$("#shNext", root).onclick = () => { if (i + 1 < x.lines.length) { i++; draw(); } else { S.log({act: "speak", item: "shadow:" + x.id, ok: true, unit: "shadow"}); location.hash = "#shadow"; } };
+    };
+    draw();
+  };
 
   /* ----- Tra cứu chung (chỉ trong dữ liệu của app) ----- */
   const fold = s => u.toHira(String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").normalize("NFC").replace(/đ/g, "d"));
@@ -137,6 +193,14 @@ JP.more = (() => {
   const advCard = () => { const a = advice(); return `<section class="adv"><a class="card sk-row" href="#search"><span class="sk-g jp">索</span><span class="sk-t"><b>Tra cứu</b><small class="muted">Từ, Kanji, ngữ pháp, Kana</small></span></a>
     ${a.length ? `<h2 class="sub-h">Hôm nay nên làm</h2><div class="sk-list">${a.map(x => `<a class="card sk-row" href="${x.href}"><span class="sk-g jp">${x.g}</span><span class="sk-t"><b>${u.esc(x.t)}</b><small class="muted">${u.esc(x.s)}</small></span></a>`).join("")}</div>` : ""}</section>`; };
 
+  /* Dạng trả lời của một lượt: nhận diện (chọn đáp án), tự nhớ (tự gõ, tự viết), ghép, vận dụng (dịch, đặt câu), tự đánh giá, có gợi ý */
+  const HOW = [["recog", "Nhận diện (chọn đáp án)"], ["build", "Ghép chữ, ghép câu"], ["recall", "Tự nhớ (tự gõ, tự viết)"], ["apply", "Vận dụng (dịch câu)"], ["self", "Tự đánh giá"], ["hint", "Có gợi ý"]];
+  const howOf = e => e.hint ? "hint" : e.how || (e.mode === "recog" ? "recog" : e.mode === "recall" ? "recall" : e.q !== undefined ? "self" : "");
+  function byHow(list) {
+    const by = {}; list.slice(-500).forEach(e => { const k = howOf(e); if (!k) return; const s = by[k] || (by[k] = {ok: 0, n: 0}); s.n++; if (e.ok) s.ok++; });
+    return HOW.filter(([k]) => by[k]).map(([k, label]) => ({k, label, n: by[k].n, p: u.pct(by[k].ok, by[k].n)}));
+  }
+
   /* ----- Phân tích ----- */
   function analysis(now = Date.now()) {
     const ans = S.events.filter(e => e.act === "answer");
@@ -144,13 +208,14 @@ JP.more = (() => {
     const rv = ans.filter(e => e.k === "review").slice(-200);
     const forecast = Array.from({length: 7}, () => 0), start = u.startOfDay(now);
     JP.srs.cards().forEach(c => { const d = Math.max(0, Math.floor((c.due - start) / u.DAY)); if (d < 7) forecast[d]++; });
-    return {weeks, retention: rv.length >= 10 ? {p: u.pct(rv.filter(e => e.ok).length, rv.length), n: rv.length} : null, forecast};
+    return {weeks, retention: rv.length >= 10 ? {p: u.pct(rv.filter(e => e.ok).length, rv.length), n: rv.length} : null, forecast, how: byHow(ans)};
   }
   function analysisHTML() {
     const a = analysis(), max = Math.max(1, ...a.forecast);
     const bars = (vals, labels, texts) => `<div class="an-bars">${vals.map((v, i) => `<div><span class="num small">${texts[i]}</span><i style="height:${Math.round(v * 70)}px"></i><small class="muted">${labels[i]}</small></div>`).join("")}</div>`;
     return `<section class="card"><h2>Tỉ lệ đúng 4 tuần gần đây</h2>${a.weeks.some(w => w.p !== null) ? bars(a.weeks.map(w => (w.p || 0) / 100), ["3 tuần trước", "2 tuần trước", "Tuần trước", "7 ngày này"], a.weeks.map(w => w.p === null ? "–" : w.p + "%")) : `<p class="muted small">Chưa đủ dữ liệu (cần ít nhất 5 câu trong một tuần).</p>`}</section>
       <section class="card"><h2>Nhớ được khi ôn</h2>${a.retention ? `<p><b class="num">${a.retention.p}%</b> <span class="muted small">trên ${a.retention.n} lượt ôn chính thức gần nhất</span></p>` : `<p class="muted small">Chưa đủ dữ liệu (cần 10 lượt ôn chính thức).</p>`}</section>
+      <section class="card"><h2>Theo cách trả lời</h2>${a.how.length ? a.how.map(h => `<div class="lvl-row"><span>${h.label}</span><div class="progress"><i style="width:${h.p}%"></i></div><span class="small num">${h.p}% · ${h.n} câu</span></div>`).join("") + `<p class="muted small">Chọn đúng đáp án chưa có nghĩa là tự nhớ được. Tính trên 500 lượt gần nhất.</p>` : `<p class="muted small">Chưa có dữ liệu.</p>`}</section>
       <section class="card"><h2>Mục đến hạn 7 ngày tới</h2>${bars(a.forecast.map(n => n / max), ["Nay", "+1", "+2", "+3", "+4", "+5", "+6"], a.forecast)}<p class="muted small">Hôm nay gồm cả mục quá hạn.</p></section>`;
   }
 
@@ -166,5 +231,5 @@ JP.more = (() => {
     b.addEventListener("click", e => { if (e.target.closest("[data-r]")) setTimeout(add); });
   };
 
-  return {drill, drillQ, question, search, advice, analysis, matches, pool};
+  return {drill, drillQ, question, search, advice, analysis, byHow, matches, accepted, pool};
 })();
