@@ -1,3 +1,5 @@
+> **2026-12-04:** người dùng cho bỏ qua việc rà soát bằng người. Phiếu rà soát vẫn giữ để dùng khi cần; không có nội dung nào được đánh dấu đã rà.
+
 # Báo cáo rà soát ngôn ngữ (bản 1.19.0)
 
 **Bản 1.19.0:** phiếu rà soát tăng lên 1.752 dòng: thêm 105 nghĩa Kanji, 105 bộ thủ, 28 động từ, 17 tính từ, 6 đề viết, 300 câu mẫu của Sentence Lab (60 câu mỗi mẫu), đủ 41 bài đọc. Mẫu Sentence Lab được người làm app đọc một phần và bỏ vài tổ hợp gượng (đến Nhật bằng xe, "くる うち"); **chưa được người bản ngữ rà**. Phần dưới là kết quả kiểm tự động của 1.18.0.

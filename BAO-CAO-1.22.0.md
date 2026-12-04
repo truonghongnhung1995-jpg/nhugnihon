@@ -32,8 +32,9 @@ Mình làm được nhưng **chưa làm**:
 - Chủ đề yêu thích trong kế hoạch và trò chơi; mã thiết bị trong sự kiện.
 - Hiệu ứng âm thanh, nhạc cho trò chơi.
 
+**Rà tiếng Nhật bằng người: người dùng cho bỏ qua (2026-12-04).** Nội dung chưa được rà vẫn giữ nhãn trong app.
+
 **Cần người, thiết bị hoặc nguồn bên ngoài** (xem `CAN-NGUOI-HOAC-THIET-BI.md`):
-- Người rà tiếng Nhật (toàn bộ nội dung, kể cả trò chơi).
 - Thử điện thoại thật, đồng bộ và đăng nhập thật, Rules trên Firebase.
 - Âm thanh người bản ngữ.
 - Học thử, chơi thử, đánh giá hiệu quả; đối chiếu số câu đề thi chính thức.

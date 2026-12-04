@@ -1,5 +1,7 @@
 # Việc còn lại cần người, thiết bị hoặc nguồn bên ngoài
 
+**Quyết định ngày 2026-12-04:** người dùng cho **bỏ qua việc rà soát tiếng Nhật bằng người**. Mục này không còn là việc phải làm hay điều kiện chờ. Nội dung vẫn được ghi là chưa được người bản ngữ rà soát, vì chưa có ai rà.
+
 Người làm app không tự làm được các mục này. Chưa mục nào được đánh dấu đạt.
 
 | Việc | Cần gì | Phần bạn làm | Phần mình làm sau đó | Đạt khi |
@@ -10,6 +12,5 @@ Người làm app không tự làm được các mục này. Chưa mục nào đ
 | iPhone, Android, trình đọc màn hình, giọng Nhật, micro, shadowing | Máy thật | Thử theo `PHIEU-THU.md` (khoảng 15 phút), gửi ảnh lỗi nếu có | Sửa lỗi | Các dòng trong phiếu đạt |
 | Học thử, đánh giá ngưỡng của kế hoạch và Memory Lab | 1–3 người mới học, vài tuần | Dùng app, ghi lại chỗ khó hiểu, kế hoạch quá dài hoặc quá ngắn | Chỉnh ngưỡng theo kết quả | Người học hiểu và làm được kế hoạch |
 | Phong cách đồ họa cho Piggy World (giai đoạn D) | Bạn duyệt | Chọn mẫu mình vẽ | Làm prototype từng game, đo hiệu năng | Mẫu được duyệt |
-| Rà soát tiếng Nhật | Giáo viên hoặc người bản ngữ | Gửi họ `PHIEU-RA-SOAT-CHUYEN-GIA.csv` (nên bắt đầu từ ưu tiên 1) | Sửa theo góp ý, ghi người rà và ngày | Mục được rà đúng phiên bản |
 | Âm thanh người bản ngữ cho câu, hội thoại | Nguồn có giấy phép rõ hoặc người thu âm | Cho phép tải (mình sẽ nêu tên, nguồn, dung lượng) sau khi giấy phép được làm rõ | Gắn tệp, đối chiếu lời thoại | Âm khớp lời, ghi đủ nguồn |
 | Số câu từng dạng của đề N5 | Trang jlpt.jp (đang bảo trì ở lần thử gần nhất) | Không cần làm gì | Thử lại, chỉnh đề nếu lệch | Có tài liệu chính thức để đối chiếu |
