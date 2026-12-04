@@ -584,6 +584,75 @@ bai_doc,R09,Xin nghỉ học,N5 (tham khảo),L2-18,Thể て và lời nhờ,L2
 bai_doc,R10,Thông báo của thư viện,N5 (tham khảo),L2-20,Thể ない và điều không nên,L2-19,soạn cho app,chưa được người bản ngữ rà soát
 bai_doc,R11,Một tuần của tôi,N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app,chưa được người bản ngữ rà soát
 bai_doc,R12,Giá ở quán ăn,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R13,Chụp ảnh,N5 (tham khảo),L2-14,Sở thích và lý do,L2-13,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R14,Thời tiết hôm nay,N5 (tham khảo),L2-13,Thời tiết và so sánh,L2-12,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R15,Bữa sáng,N5 (tham khảo),L2-07,Một ngày của tôi,L2-06,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R16,Anh Yamada,N5 (tham khảo),L2-12,Tính từ,L2-11,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R17,Chuyến đi Kyoto,N5 (tham khảo),L2-16,Thiên nhiên và cách đếm,L2-15,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R18,Lời nhắn cho mẹ,N5 (tham khảo),L2-10,Rủ rê và hẹn gặp,L2-09,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R19,Giờ mở cửa hàng,N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R20,Ước mơ,N5 (tham khảo),L2-21,Mong muốn,L2-20,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N01,Ngày mai trời thế nào?,N5 (tham khảo),L2-13,Thời tiết và so sánh,L2-12,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N02,Gia đình B có mấy người?,N5 (tham khảo),L2-19,Gia đình và việc đang làm,L2-18,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N03,Sinh nhật B là ngày nào?,N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N04,B không ăn gì?,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N05,Cái cặp ở đâu?,N5 (tham khảo),L2-15,"Có gì, ở đâu",L2-14,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N06,B dậy lúc mấy giờ?,N5 (tham khảo),L2-07,Một ngày của tôi,L2-06,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N07,Chủ nhật B đi đâu?,N5 (tham khảo),L2-16,Thiên nhiên và cách đếm,L2-15,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N08,B muốn uống gì?,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N09,B đi làm bằng gì?,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N10,Quyển sách của ai?,N5 (tham khảo),L2-02,Đây là gì? Của ai?,L2-01,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N11,Bưu điện mở đến mấy giờ?,N5 (tham khảo),L2-04,Giờ giấc,L2-03,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N12,A nhờ B làm gì?,N5 (tham khảo),L2-18,Thể て và lời nhờ,L2-17,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N13,B đang làm gì?,N5 (tham khảo),L2-19,Gia đình và việc đang làm,L2-18,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N14,Có mấy quả táo?,N5 (tham khảo),L2-16,Thiên nhiên và cách đếm,L2-15,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N15,B thấy tiếng Nhật thế nào?,N5 (tham khảo),L2-14,Sở thích và lý do,L2-13,soạn cho app,chưa được người bản ngữ rà soát
+bai_nghe,N16,Vì sao B không đi?,N5 (tham khảo),L2-14,Sở thích và lý do,L2-13,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-行く,行く,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-飲む,飲む,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-読む,読む,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-休む,休む,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-書く,書く,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-聞く,聞く,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-歩く,歩く,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-泳ぐ,泳ぐ,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-話す,話す,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-待つ,待つ,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-持つ,持つ,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-買う,買う,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-会う,会う,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-帰る,帰る,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-入る,入る,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-作る,作る,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-遊ぶ,遊ぶ,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-呼ぶ,呼ぶ,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-食べる,食べる,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-見る,見る,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-起きる,起きる,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-寝る,寝る,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-出る,出る,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-教える,教える,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-開ける,開ける,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-来る,来る,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-する,する,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_dong_tu,v-勉強する,勉強する,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-大きい,大きい,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-小さい,小さい,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-高い,高い,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-安い,安い,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-新しい,新しい,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-古い,古い,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-暑い,暑い,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-寒い,寒い,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-楽しい,楽しい,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-忙しい,忙しい,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-いい,いい,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-静か,静か,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-元気,元気,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-便利,便利,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-有名,有名,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-上手,上手,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
+chia_tinh_tu,a-好き,好き,N5 (tham khảo),,chưa gắn bài,,soạn cho app,chưa được người bản ngữ rà soát
 hoi_thoai,C01,Chào hỏi buổi sáng,N5 (tham khảo),L0-01,Làm quen tiếng Nhật và cách học,,soạn cho app,chưa được người bản ngữ rà soát
 hoi_thoai,C02,Tự giới thiệu,N5 (tham khảo),L2-01,Tự giới thiệu,L1-26,soạn cho app,chưa được người bản ngữ rà soát
 hoi_thoai,C03,Làm quen,N5 (tham khảo),L2-14,Sở thích và lý do,L2-13,soạn cho app,chưa được người bản ngữ rà soát

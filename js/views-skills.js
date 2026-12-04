@@ -21,7 +21,8 @@ JP.skills = (() => {
     const lessons = [];
     C.lessonOrder.map(id => C.lessons[id]).filter(L => L && L.stage === "s2").forEach(L => (L.blocks || []).filter(b => b.t === "listen" && b.lines).forEach((b, n) =>
       lessons.push({id: "l-" + L.id + "-" + n, group: "Hội thoại trong bài học", title: L.title, lines: b.lines.map(l => [plainWho(l.who), l.jp, l.vi]), qs: [], lesson: L.id})));
-    return talks.concat(games, lessons);
+    const extra = (JP.data.listening || []).map(t => ({id: t.id, group: "Nghe hiểu", title: t.title, lines: t.lines, qs: t.qs, lesson: t.lesson}));
+    return talks.concat(extra, games, lessons);
   }
   const fullText = x => x.lines.map(l => u.yomi(l[1])).join(" ");
   function mc(kind, item, i) {

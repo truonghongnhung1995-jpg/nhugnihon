@@ -130,6 +130,8 @@
       <a class="card mk-link" href="#mistakes"><span class="jp" aria-hidden="true">直</span><span><b>Sổ tay lỗi sai</b><small class="muted">${JP.mistakes.count("open")} cần sửa · ${JP.mistakes.count("fixing")} đang sửa</small></span></a>
       <h2 class="sub-h">${JP.mascot.emblem(2)}Đọc, nghe, hội thoại</h2>
       <div class="bt-grid">${[["#read", "読", "Đọc hiểu", JP.skills.readings().length + " đoạn, có câu hỏi"], ["#listen", "聞", "Luyện nghe", JP.skills.listenings().length + " hội thoại và chép chính tả"], ["#talk", "会", "Hội thoại", JP.data.talks.length + " tình huống, đóng vai"]].map(([href, glyph, name, desc], i) => JP.tiles.big({href, glyph, name, desc, color: i + 1}, i)).join("")}</div>
+      <h2 class="sub-h">${JP.mascot.emblem(5)}Thi thử, ngữ pháp, viết</h2>
+      <div class="bt-grid">${[["#exam", "試", "Thi thử N5", JP.exam.SETS + " bộ rút gọn, có tính giờ"], ["#drill", "活", "Chia từ", "Động từ, tính từ"], ["#compose", "訳", "Dịch và viết", "Việt – Nhật, viết đoạn ngắn"], ["#search", "索", "Tra cứu", "Từ, Kanji, ngữ pháp, Kana"]].map(([href, glyph, name, desc], i) => JP.tiles.big({href, glyph, name, desc, color: i}, i)).join("")}</div>
       <p class="muted small">Bài tập ưu tiên nội dung bạn đã học. Nếu chưa học đủ, app dùng toàn bộ nội dung có sẵn.</p>
       ${[["Bảng chữ và từ cơ bản (theo phạm vi chọn ở trên)", P.filter(p => !p[4] && !["mistakes", "weak", "quick", "placement"].includes(p[0]))], ["JLPT N5", P.filter(p => p[4] === "N5" && hasN5(p[0]))], ["Tổng hợp", P.filter(p => ["mistakes", "weak", "quick", "placement"].includes(p[0]))]].map(([h, list], i) => `<h2 class="sub-h">${JP.mascot.emblem([1, 4, 3][i])}${h}</h2>
       <div class="bt-grid">${list.map(tile).join("")}</div>`).join("")}`;
@@ -183,7 +185,7 @@
     const T = C.tutor; const p = T.prompts.find(x => x.id === tutorSel) || T.prompts[0];
     const next = ui.nextLesson();
     const auto = {trinh_do: ui.levelLabel() + " (người Việt, học từ con số 0)", bai_hoc: next ? next.title : "đã học xong các bài hiện có",
-      hay_sai: JP.srs.weak(15).map(id => C.label(C.item(id))).join(", ") || "(chưa có dữ liệu – hãy làm bài tập trước)"};
+      hay_sai: JP.mistakes.list().filter(x => x.status === "open" || x.status === "fixing").slice(0, 10).map(x => (x.item && C.item(x.item) ? C.label(C.item(x.item)) : (x.m && x.m.ask) || "") + (x.m && x.m.picked ? ` (tôi trả lời ${x.m.picked}, đúng là ${x.m.correct})` : "")).filter(Boolean).join("; ") || JP.srs.weak(15).map(id => C.label(C.item(id))).join(", ") || "(chưa có dữ liệu – hãy làm bài tập trước)"};
     const online = JP.net.online;
     root.innerHTML = `<header class="page-head">${JP.mascot.side("think")}<h1>Gia sư AI</h1></header>
       <div class="callout warn"><b>App không có AI tích hợp</b><p>App chuẩn bị sẵn câu lệnh (prompt) để bạn dùng với chatbot AI miễn phí bên ngoài như ChatGPT. Phần sao chép và lưu câu trả lời dùng được offline; trò chuyện với chatbot <b>cần Internet</b> và tài khoản của dịch vụ đó.</p></div>

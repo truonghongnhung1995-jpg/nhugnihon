@@ -1,8 +1,52 @@
-# Đối chiếu đặc tả N5 Master – bản 1.13.0
+# Đối chiếu đặc tả N5 Master – bản 1.14.0
 
 Ngày 2026-12-04. **Đặc tả chưa hoàn thành.** Đợt này làm xong nhóm P0 mục 1–3 và phần Sổ tay lỗi sai của mục 7. Bản 1.12.0 **đã đẩy lên mạng ngày 2026-12-04** theo yêu cầu. Sau khi đẩy: link chạy 1.12.0, lưu đủ 155 tệp offline, làm sai trong bài tập hiện trong sổ tay; nâng cấp từ mã 1.11.2 lên 1.12.0 tại máy với dữ liệu mẫu giữ nguyên bài học, thẻ ôn, lịch sử, thời gian, yêu thích (gộp lại hai lần không nhân đôi).
 
-## 0. Đợt 2 – bản 1.13.0 (2026-12-04, **chưa đẩy**; link đang chạy 1.12.0)
+## Đợt 3 – bản 1.14.0 (2026-12-04, đẩy lên cùng 1.13.0)
+
+**Đặc tả vẫn chưa hoàn thành.** Mục 6 bên dưới được thay bằng bảng trạng thái ở đây.
+
+**Thêm**
+- **Thi thử** (`#exam`): 5 bộ rút gọn không trùng câu, mỗi bộ 3 phần (12, 25, 10 phút), không gợi ý, tự nộp khi hết giờ, phần nghe mỗi đoạn một lần, lưu bài dở, kết quả theo phần và xem lại. Câu điền từ có nghĩa tiếng Việt để tránh nhiều đáp án đúng.
+- **Chia từ** (`#drill`): 28 động từ, 17 tính từ. **Dịch và viết** (`#compose`): dịch Việt–Nhật, 6 đề viết có bài mẫu, tự đối chiếu.
+- **Tra cứu** (`#search`): từ, Kanji, ngữ pháp, Kana trong app.
+- Trang chủ: **Hôm nay nên làm**. Hồ sơ: tỉ lệ đúng 4 tuần, tỉ lệ nhớ khi ôn, mục đến hạn 7 ngày.
+- Thêm 8 bài đọc (tổng 23), 16 bài nghe (tổng 41 bài có câu hỏi, 20 hội thoại chỉ nghe).
+- Điện thoại: thanh dưới còn 5 mục; Gia sư AI mở từ lối tắt ở Trang chủ. Prompt gia sư kèm lỗi sai gần đây.
+
+**Kiểm thử:** `tools/test.html` 34/34. Trên màn hình (Chromium trong ứng dụng Claude): 23 trang ở 375 px sáng và tối, 9 trang ở 1280 px, không tràn ngang, không lỗi; thi thử: chọn đáp án, tải lại trang vẫn còn, hết giờ tự sang phần, hủy, nghe một lần (**giọng giả lập**); chia từ, dịch, viết, tra cứu, gợi ý, sổ lỗi sai.
+**Chưa kiểm:** giọng đọc thật, micro, iPhone, Android, máy tính bảng, Firebase thật, hai thiết bị, offline trên thiết bị thật, trình đọc màn hình.
+
+| Mục | Trạng thái | Còn thiếu |
+|---|---|---|
+| IV Vòng học | Chưa đạt | Chưa phân biệt đủ 8 mức nắm kiến thức |
+| V Giáo trình | Chưa đạt | Từ vựng 414/800–1.000; chưa đối chiếu độ bao phủ ngữ pháp; chưa rà ngôn ngữ |
+| VI Kana | Đã có, đạt (bản trước) | |
+| VII Kanji | Chưa đạt | Bộ thủ, chữ dễ nhầm đầy đủ |
+| VIII Từ vựng | Chưa đạt | Số lượng, chủ đề, quan hệ cách đọc |
+| IX Ngữ pháp | Đã nâng cấp một phần, chưa đạt | Sửa lỗi sai, lỗi người Việt hay mắc, phân biệt mẫu |
+| X Nghe | Chưa đạt | 41/60–100 bài; nghe chọn hình; âm người thật |
+| XI Nói | Chưa đạt | Shadowing riêng; kiểm micro thật |
+| XII Đọc | Chưa đạt | 23/40–60 |
+| XIII Viết | Đã nâng cấp, chưa kiểm trên thiết bị | |
+| XIV Hội thoại | Chưa đạt | 13/20–30 |
+| XV SRS | Đạt trong kiểm thử | Phân biệt đoán |
+| XVI Lỗi sai | Đã nâng cấp, đạt | Lọc theo chủ đề |
+| XVII Trò chơi | Đạt (bản trước) | Trò dùng hình |
+| XVIII Thi thử | Chưa đạt | 5 bộ mới ở dạng rút gọn, chưa đủ dạng câu đề thật, chưa được rà |
+| XIX Từ điển | Chưa đạt | Chỉ tra dữ liệu trong app |
+| XX Gia sư | Đã nâng cấp, đạt | |
+| XXI Dashboard | Đã nâng cấp, đạt | Điều chỉnh kế hoạch 30 phút theo năng lực còn đơn giản |
+| XXII Thống kê | Đã nâng cấp, đạt trong kiểm thử | |
+| XXIII UI/UX | Chưa đạt | Nhóm điều hướng theo đặc tả; rà trợ năng |
+| XXIV Dữ liệu | Đạt một phần | Phiên bản nội dung từng mục |
+| XXV Offline, đồng bộ, sao lưu | Chưa kiểm thử trên thiết bị thật | |
+| XXVI Bảo mật | Chưa kiểm thử | Rà XSS, Firestore Rules |
+| XXVII Kiểm định | Đạt phần tự động | Rà ngôn ngữ |
+| XXIX Nghiệm thu | Chưa đạt | |
+| XXX Bàn giao | Chưa đạt | Có mã nguồn ZIP, báo cáo này; thiếu rà soát tiếng Nhật |
+
+## 0. Đợt 2 – bản 1.13.0
 
 **Thêm**
 - **Đọc hiểu** (`#read`): 15 đoạn (3 cũ, 12 mới theo chủ đề), bật tắt furigana, nghe, bản dịch mở khi bấm, từ trong kho chạm để xem, câu hỏi có dẫn chứng.

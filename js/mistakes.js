@@ -36,10 +36,14 @@ JP.mistakes = (() => {
 
   const STATUS = [["open", "Cần sửa"], ["fixing", "Đang sửa"], ["fixed", "Đã khắc phục"], ["hidden", "Đã ẩn"]];
   const TYPES = [["", "Tất cả loại"], ["kana", "Kana"], ["word", "Từ vựng"], ["kanji", "Kanji"], ["grammar", "Ngữ pháp"], ["other", "Bài học, hội thoại"]];
-  const SOURCES = [["", "Mọi nguồn"], ["lesson", "Bài học"], ["practice", "Luyện tập"], ["game", "Trò chơi"], ["review", "Ôn tập"], ["skill", "Đọc, nghe"]];
-  const sourceOf = s => /^(read|listen):/.test(s) ? "skill" : s.startsWith("game:") ? "game" : s.startsWith("practice:") ? "practice" : s === "srs" || s === "review" ? "review" : "lesson";
+  const SOURCES = [["", "Mọi nguồn"], ["lesson", "Bài học"], ["practice", "Luyện tập"], ["game", "Trò chơi"], ["review", "Ôn tập"], ["skill", "Kỹ năng, thi thử"]];
+  const sourceOf = s => /^(read|listen|drill|translate|gram|exam):/.test(s) ? "skill" : s.startsWith("game:") ? "game" : s.startsWith("practice:") ? "practice" : s === "srs" || s === "review" ? "review" : "lesson";
   function sourceName(s) {
     if (s.startsWith("read:")) return "Bài đọc";
+    if (s.startsWith("drill:")) return "Chia từ";
+    if (s.startsWith("translate:")) return "Dịch";
+    if (s.startsWith("gram:")) return "Ngữ pháp";
+    if (s.startsWith("exam:")) return "Thi thử";
     if (s.startsWith("listen:")) return "Bài nghe";
     if (s.startsWith("game:")) return "Trò chơi";
     if (s.startsWith("practice:")) return "Luyện tập";

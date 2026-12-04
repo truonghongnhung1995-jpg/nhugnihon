@@ -130,6 +130,9 @@ JP.validate = function () {
   };
   (D.reading || []).forEach(r => { skill(r, r.text); furi("Nội dung " + r.id, r.text); if (!r.vi || !r.title) err("Nội dung " + r.id + ": thiếu tiêu đề hoặc bản dịch"); });
   (D.talks || []).forEach(t => { skill(t, t.lines.map(l => l[1]).join("\n")); t.lines.forEach(l => { furi("Nội dung " + t.id, l[1]); if (!l[0] || !l[2]) err("Nội dung " + t.id + ": câu thiếu vai hoặc bản dịch"); }); if (!t.ctx || !t.polite) err("Nội dung " + t.id + ": thiếu bối cảnh hoặc ghi chú lịch sự"); });
+  (D.listening || []).forEach(t => { skill(t, t.lines.map(l => l[1]).join("\n")); t.lines.forEach(l => { furi("Nội dung " + t.id, l[1]); if (!l[2]) err("Nội dung " + t.id + ": câu thiếu bản dịch"); }); });
+  (D.verbs || []).forEach(v => { if (v.length !== 8 || [1, 2, 3, 4, 5].some(i => !/^[\u3041-\u3096\u30FC]+$/.test(v[i]))) err("Động từ " + v[0] + ": thiếu hoặc sai dạng"); });
+  (D.adjectives || []).forEach(a => { if (a.length !== 7 || [1, 2, 3, 4].some(i => !/^[\u3041-\u3096|]+$/.test(a[i]))) err("Tính từ " + a[0] + ": thiếu hoặc sai dạng"); });
   if ((D.reading || D.talks) && !(D.contentReview && D.contentReview.status)) err("Thiếu trạng thái rà soát cho nội dung mới");
 
   return {errors: E, warnings: W, stats: {kana: C.kanaList.length, words: C.vocabList.length, kanji: C.kanjiList.length, grammar: C.grammarList.length, lessons: D.lessons.length,

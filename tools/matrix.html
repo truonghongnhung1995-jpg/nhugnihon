@@ -20,6 +20,9 @@ Object.defineProperty(window, "localStorage", {value: {getItem: k => mem.has(k) 
   C.kanjiList.forEach(k => add("kanji", k.id, k.ch, "N5 (tham khảo)", inK[k.id], "soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0"));
   C.grammarList.forEach(g => add("ngu_phap", g.id, u.plain(g.title), "N5 (tham khảo)", inG[g.id], "soạn cho app"));
   JP.skills.readings().forEach(r => add("bai_doc", r.id, r.title, "N5 (tham khảo)", C.lessons[r.lesson], "soạn cho app"));
+  JP.data.listening.forEach(t => add("bai_nghe", t.id, t.title, "N5 (tham khảo)", C.lessons[t.lesson], "soạn cho app"));
+  JP.data.verbs.forEach(v => add("chia_dong_tu", "v-" + v[0], v[0], "N5 (tham khảo)", null, "soạn cho app"));
+  JP.data.adjectives.forEach(a => add("chia_tinh_tu", "a-" + a[0], a[0], "N5 (tham khảo)", null, "soạn cho app"));
   JP.data.talks.forEach(t => add("hoi_thoai", t.id, t.title, "N5 (tham khảo)", C.lessons[t.lesson], "soạn cho app"));
   const esc = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v == null ? "" : v);
   document.getElementById("out").textContent = rows.map(r => r.map(esc).join(",")).join("\n");

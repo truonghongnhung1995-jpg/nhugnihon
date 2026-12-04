@@ -299,6 +299,7 @@ JP.gen = (() => {
     const it = x.item && C.item(x.item);
     if (it) return it.type === "word" ? (it.script === "kanji" ? wordKanjiRead(it) : wordMeaning(it)) : it.type === "kanji" ? kanjiMeaning(it) : it.type === "grammar" ? oneGrammarQ(it) : k2r(it);
     if (/^(read|listen):/.test(x.src || "")) return JP.skills.question(x.src);
+    if (/^(drill|translate):/.test(x.src || "")) return JP.more.question(x.src);
     const m = /^([^#]+)#(\d+)$/.exec(x.src || ""), L = m && C.lessons[m[1]], ex = L && (L.exercises || [])[+m[2]];
     return ex ? authored(ex, L.id, +m[2]) : null;
   }
@@ -308,7 +309,7 @@ JP.gen = (() => {
   /* Gợi ý ôn: đổi thẻ đến hạn thành câu hỏi tự nhớ lại */
   return {k2r, r2k, listen, confuse, wordRead, wordMeaning, wordFromVi, wordBuild, dictation, sentenceOrder, fillBlank, writeQ, speakQ, authored,
     wordKanjiRead, wordKanjiWrite, kanjiMeaning, kanjiFromMeaning, kanjiRead, writeKanji, grammarQs,
-    lessonPractice, lessonQuiz, scopeTest, n5Test, practice, forMistake, morae, romajiShown};
+    lessonPractice, lessonQuiz, scopeTest, n5Test, practice, forMistake, grammarQs, wordKanjiRead, wordKanjiWrite, fillBlank, morae, romajiShown};
 })();
 
 /* ---------- Trình chạy bài tập ---------- */
