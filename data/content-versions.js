@@ -322,6 +322,7 @@ JP.data.contentVersions = {
 "kanji:駅":[1,"40d49c4f"],
 "kanji:高":[1,"0d7cc153"],
 "kanji:魚":[1,"b2e5bc5d"],
+"lab:data":[1,"ae378667"],
 "listen:N01":[1,"d0fa9844"],
 "listen:N02":[1,"fdf45b79"],
 "listen:N03":[1,"57d0fd69"],

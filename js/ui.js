@@ -58,6 +58,7 @@ JP.ui = (() => {
         <div class="kd-info"><div class="kd-ro">${u.esc(k.ro)}</div>${spk(k.ch, "Nghe chữ " + k.ch)}
         <p class="muted small">${k.script === "hira" ? "Hiragana" : "Katakana"} · ${JP.write.count(k.ch) || "?"} nét · ${JP.srs.LEVEL_LABEL[lv]}</p>
         ${k.pair ? `<p class="small">${k.script === "hira" ? "Katakana" : "Hiragana"} tương ứng: <span class="jp big-inline">${u.esc(k.pair)}</span></p>` : ""}</div></div>
+      ${JP.memory ? JP.memory.panel(k.id) : ""}
       ${w ? `<div class="kd-word"><p class="eyebrow">Từ ví dụ</p>${wordLine(w)}</div>` : (JP.data.kana.rare || {})[k.ch] ? `<p class="callout tip">${u.esc(JP.data.kana.rare[k.ch])}</p>` : ""}
       <p class="eyebrow">Luyện viết</p><div id="kdPad"></div></div>`, k.ch);
     JP.write.viewer(u.$("#kdStroke"), k.ch);
@@ -88,6 +89,7 @@ JP.ui = (() => {
         <dt>Số nét</dt><dd>${JP.write.count(k.ch) || "?"}</dd><dt>Ghi nhớ</dt><dd>${JP.srs.LEVEL_LABEL[JP.srs.level(k.id)]}</dd></dl>
         ${k.verify ? `<span class="badge verify">cần kiểm chứng cấp độ</span><p class="muted small">${u.esc(k.refNote)}</p>` : ""}</div></div>
       ${radicalHTML(k)}
+      ${JP.memory ? JP.memory.panel(k.id) : ""}
       <p class="muted small">Âm On là cách đọc gốc Hán (viết bằng Katakana), thường dùng trong từ ghép. Âm Kun là cách đọc thuần Nhật (Hiragana), thường dùng khi chữ đứng một mình hoặc có đuôi Hiragana.</p>
       <p class="eyebrow">Từ ví dụ</p><div class="examples">${k.ex.map(e => `<div class="ex-row">${spk(e.r)}<div><span class="jp ex-jp" lang="ja">${u.esc(e.w)}</span> <span class="jp muted">${u.esc(e.r)}</span><div class="ex-vi">${u.esc(e.vi)}</div></div></div>`).join("")}</div>
       <p class="eyebrow">Luyện viết</p><div id="kdPad"></div></div>`, k.ch + " · " + k.hv);
@@ -118,29 +120,9 @@ JP.ui = (() => {
   function close() { const sh = u.$("#sheet"); sh.hidden = true; sh.innerHTML = ""; document.body.classList.remove("noscroll"); }
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !u.$("#sheet").hidden) close(); });
 
-  /* ----- Kế hoạch 30 phút ----- */
-  function plan() {
-    const m = S.settings.minutes || 30;
-    /* Mốc cho 30 phút: ôn 6, học mới 10, luyện kỹ năng và trò chơi 12, tổng kết và sửa sai 2. Điều chỉnh theo lượng tồn. */
-    const load = planLoad();
-    const base = load === "heavy" ? [12, 4, 12, 2] : load === "light" ? [2, 14, 12, 2] : load === "fix" ? [6, 8, 10, 6] : [6, 10, 12, 2];
-    const parts = [["review", "Ôn kiến thức cũ", base[0]], ["learn", "Học kiến thức mới", base[1]], ["practice", "Luyện kỹ năng và trò chơi", base[2]], ["test", "Kiểm tra và sửa sai", base[3]]];
-    const today = S.daily[u.dayKey()] || {};
-    return parts.map(([k, label, base]) => {
-      const target = Math.max(1, Math.round(base * m / 30)) * 60;
-      return {k, label, target, spent: today[k] || 0};
-    });
-  }
-  /* heavy: tồn nhiều mục đến hạn; fix: nhiều lỗi chưa sửa; light: không có gì đến hạn */
-  function planLoad() {
-    const due = JP.srs.due().length, open = JP.mistakes ? JP.mistakes.count("open") : 0;
-    return due > 30 ? "heavy" : open > 15 ? "fix" : !due ? "light" : "normal";
-  }
-  const PLAN_NOTE = {heavy: "Đang tồn nhiều mục cần ôn: tăng thời gian ôn, giảm học mới.", fix: "Có nhiều lỗi chưa sửa: dành thêm thời gian sửa sai.", light: "Không có mục đến hạn: dành thêm cho học mới.", normal: "Chia theo mốc mặc định."};
-  const planNote = () => PLAN_NOTE[planLoad()];
   const levelLabel = () => {
     const n = nextLesson(); if (!n) return "Đã hoàn thành các bài hiện có";
     const s = C.stageOf(n.stage); return `Giai đoạn ${s.no} – ${s.name}`;
   };
-  return {readyLessons, prereqOk, locked, nextLesson, stageProgress, showRo, ro, spk, blocks, kanaDetail, kanjiDetail, kanjiCell, grammarCard, wordDetail, wordLine, open, close, plan, planNote, levelLabel};
+  return {readyLessons, prereqOk, locked, nextLesson, stageProgress, showRo, ro, spk, blocks, kanaDetail, kanjiDetail, kanjiCell, grammarCard, wordDetail, wordLine, open, close, levelLabel};
 })();

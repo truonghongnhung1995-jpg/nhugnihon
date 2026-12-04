@@ -11,13 +11,11 @@ JP.views = JP.views || {};
     const name = S.settings.name ? ", " + S.settings.name : "";
     const next = ui.nextLesson(); const st = next && S.lesson(next.id);
     const due = JP.srs.due().length;
-    const plan = ui.plan(); const spent = plan.reduce((a, p) => a + Math.min(p.spent, p.target), 0), target = plan.reduce((a, p) => a + p.target, 0);
     const learnedKana = C.kanaList.filter(k => JP.srs.card(k.id)).length, learnedWords = C.vocabList.filter(w => JP.srs.card(w.id)).length;
     const doneL = ui.readyLessons().filter(S.isDone).length, totalL = ui.readyLessons().length;
     const week = recentAnswers(7);
     const fresh = !S.events.length;
-    const action = {review: "#review", learn: next ? "#lesson/" + next.id : "#path", practice: "#practice", test: "#practice/quick"};
-    const metGoal = target > 0 && spent >= target, streak = S.streak();
+    const metGoal = S.dayTotal(u.dayKey()) >= (S.settings.minutes || 30) * 60, streak = S.streak();
     const pose = metGoal ? "cheer" : st && st.status === "started" ? "study" : "wave";
     const note = metGoal ? "Bạn đã đạt mục tiêu hôm nay." : due ? `Hôm nay có ${due} mục cần ôn.` : "Mỗi ngày một chút là đủ.";
     /* Tiến độ bốn mảng học chính */
@@ -33,19 +31,12 @@ JP.views = JP.views || {};
     ${fresh ? `<section class="card welcome"><h2>Bắt đầu từ đâu?</h2><p>Nếu bạn chưa biết gì về tiếng Nhật, hãy bắt đầu từ bài nhập môn. Nếu đã biết một ít chữ cái, hãy làm bài kiểm tra đầu vào để app gợi ý điểm bắt đầu.</p>
       <div class="row wrap"><a class="btn primary" href="#lesson/L0-01">Học bài đầu tiên</a><a class="btn" href="#practice/placement">Kiểm tra đầu vào (20 câu)</a></div></section>` : ""}
     ${JP.tiles.lessonCard()}
+    ${JP.coach.card()}
     <section><p class="eyebrow">Học gì hôm nay</p><div class="bt-grid four">${areas.map(JP.tiles.big).join("")}</div></section>
     <div class="duo">
       <section class="card"><p class="eyebrow">Cần ôn</p><b class="num">${due} mục</b>${due ? "" : `<span class="muted small">${nextDueText()}</span>`}<a class="btn small ${due ? "primary" : ""}" href="#review">${due ? "Ôn ngay" : "Xem thẻ ôn"}</a></section>
       <section class="card"><p class="eyebrow">Từ mới hôm nay</p><b class="num">${newToday}/${goal}</b>${session ? `<span class="muted small">Đang có phiên dở</span>` : ""}<a class="btn small" href="${session ? "#vocab/session" : "#vocab/learn"}">${session ? "Học tiếp" : "Học từ mới"}</a></section>
     </div>
-    <section class="card plan">
-      <div class="plan-head"><div><p class="eyebrow">Mục tiêu hôm nay</p><h2>${S.settings.minutes} phút học</h2><p class="muted small">${u.esc(ui.planNote())} Đây là gợi ý, không bắt buộc.</p></div>
-        ${ring(spent / target, Math.round(spent / 60) + "/" + Math.round(target / 60), "phút")}</div>
-      <ol class="plan-list">${plan.map(p => {
-        const done = p.spent >= p.target;
-        return `<li class="${done ? "done" : ""}"><span class="plan-dot" aria-hidden="true">${done ? "✓" : ""}</span><div><b>${p.label}</b><span class="muted small">${Math.round(p.spent / 60)}/${Math.round(p.target / 60)} phút${p.k === "review" ? ` · ${due} mục đến hạn` : p.k === "learn" && next ? ` · ${u.esc(next.title)}` : ""}</span></div><a class="btn small ${done ? "ghost" : ""}" href="${action[p.k]}">${done ? "Làm thêm" : "Bắt đầu"}</a></li>`;
-      }).join("")}</ol>
-    </section>
     <section><p class="eyebrow">Lối tắt</p><div class="shortcuts four">
       ${[["#practice/write", "筆", "Luyện viết"], ["#practice/listen", "耳", "Luyện nghe"], ["#practice/speak", "話", "Luyện nói"], ["#tutor", "師", "Gia sư AI"]]
         .map(([h, g, l]) => `<a href="${h}" class="shortcut"><span class="sc-g jp" aria-hidden="true">${g}</span>${l}</a>`).join("")}</div></section>

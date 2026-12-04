@@ -691,3 +691,31 @@ fieldset.ex-q { margin: 0 0 12px; min-width: 0; } .ex-q .opt[aria-pressed="true"
 /* ---------- 1.15.0: hinh trong cau hoi ---------- */
 .kd-sim .kanji-cell { width: 64px; flex: none; }
 .q-img { display: block; margin: 6px auto 10px; width: 120px; height: 120px; } .opt-img { display: block; margin: 0 auto; width: 72px; height: 72px; }
+
+/* ---------- Kế hoạch hôm nay, Memory Lab, Sentence Lab (1.19.0) ---------- */
+.plan-act { display: flex; flex-direction: column; gap: .35rem; margin-left: auto; align-items: stretch; }
+.plan-list li > div { flex: 1; min-width: 0; }
+.plan-list li > div > span { display: block; }
+#coach > .btn.primary { display: block; text-align: center; margin: .5rem 0; }
+.mem-dims { list-style: none; padding: 0; margin: .5rem 0; }
+.mem-dims li { display: flex; justify-content: space-between; gap: .75rem; padding: .3rem 0; border-bottom: 1px solid var(--line, #eee); }
+.mem-dims .mem-ok span:last-child::before { content: "✓ "; }
+.mem-dims .mem-weak span:last-child::before { content: "! "; }
+.mem-dims .mem-weak span:last-child { font-weight: 700; }
+.mem-pick { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin: .6rem 0; }
+.mem-pick label { display: flex; flex-direction: column; gap: .2rem; flex: 1 1 12rem; min-width: 0; }
+.mem-pick select, .lab-slots select { width: 100%; min-height: 44px; }
+.lab-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .6rem; }
+.lab-slots label { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; min-width: 0; }
+.lab-ja { font-size: 1.45rem; line-height: 2.1; margin: 0; }
+.lab-key { line-height: 2.2; }
+.lab-ja.color .lp, .lab-key .lp { padding: .1rem .35rem; border-radius: .5rem; border-bottom: 3px solid transparent; color: #2d2a3f; }
+.lab-ja.color .lp-time, .lab-key .lp-time { background: #fff0c2; border-color: #d9a400; }
+.lab-ja.color .lp-subj, .lab-key .lp-subj { background: #dcebff; border-color: #4a7fd6; }
+.lab-ja.color .lp-part, .lab-key .lp-part { background: #ffe0ec; border-color: #d6538a; }
+.lab-ja.color .lp-obj, .lab-key .lp-obj { background: #ddf3df; border-color: #3f9a52; }
+.lab-ja.color .lp-place, .lab-key .lp-place { background: #ffe6d5; border-color: #d97b34; }
+.lab-ja.color .lp-trans, .lab-key .lp-trans { background: #e2f4f6; border-color: #2b95a3; }
+.lab-ja.color .lp-pred, .lab-key .lp-pred { background: #ece4ff; border-color: #7b5fd0; }
+.lab-ja.color .lp-verb, .lab-key .lp-verb { background: #f1e6dc; border-color: #9a7352; }
+a.chip[aria-current="true"] { font-weight: 700; outline: 2px solid currentColor; }

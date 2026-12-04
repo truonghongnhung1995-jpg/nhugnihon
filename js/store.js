@@ -101,8 +101,12 @@ JP.S = (() => {
 
   /* ----- Sự kiện học tập ----- */
   const newId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+  const SESSION = newId();
   S.log = ev => {
     ev.t = Date.now(); ev.day = u.dayKey(ev.t);
+    if (!ev.sid) ev.sid = SESSION; /* mã phiên: các sự kiện của một lần mở app */
+    const V = JP.data && JP.data.contentVersions, key = ev.item || String(ev.src || "").split("#")[0];
+    if (V && V[key] && !ev.v) ev.v = V[key][0]; /* phiên bản nội dung lúc trả lời */
     if (!ev.eid) ev.eid = newId(); /* mã riêng của sự kiện: gộp hay đồng bộ nhiều lần không ghi trùng */
     S.events.push(ev);
     if (S.storageOk) JP.db.add("events", ev).then(id => { ev.id = id; }).catch(e => console.warn(e));
@@ -134,8 +138,10 @@ JP.S = (() => {
   S.studied = d => S.dayTotal(d) >= 120 || S.events.some(e => e.day === d && e.act === "answer");
   S.streak = () => {
     let n = 0, t = Date.now();
-    if (!S.studied(u.dayKey(t))) t -= u.DAY; /* Hôm nay chưa học vẫn giữ chuỗi đến hết ngày */
-    while (S.studied(u.dayKey(t))) { n++; t -= u.DAY; }
+    const days = new Set(); S.events.forEach(e => { if (e.act === "answer") days.add(e.day); }); /* quét lịch sử một lần */
+    const studied = d => days.has(d) || S.dayTotal(d) >= 120;
+    if (!studied(u.dayKey(t))) t -= u.DAY; /* Hôm nay chưa học vẫn giữ chuỗi đến hết ngày */
+    while (studied(u.dayKey(t))) { n++; t -= u.DAY; }
     return n;
   };
 

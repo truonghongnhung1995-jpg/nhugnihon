@@ -13,6 +13,10 @@ JP.topics = (() => {
   const forLesson = id => list.filter(t => t.lesson === id && t.words.length);
   const kanjiOf = t => u.uniq(t.words.flatMap(id => [...C.vocab[id].jp])).filter(ch => C.kanji[ch]);
 
+  /* Phân loại từ trong giáo trình. JLPT không công bố danh sách chính thức: "cốt lõi" dựa trên bài học của app và danh sách N5 tham khảo. */
+  const CLASS = {core: "Cốt lõi N5 (trong bài)", topic: "Cốt lõi N5 (học theo chủ đề)", support: "Bổ trợ (học chữ, từ ngoài cấp)", beyond: "Vượt trình độ"};
+  const classify = w => w.level === "N4" ? "beyond" : w.level !== "N5" ? "support" : inLesson.has(w.id) ? "core" : "topic";
+
   /* Phiên bản nội dung: FNV-1a trên các trường hiển thị */
   function rev(item) {
     const s = JSON.stringify(item && (item.type === "word" ? [item.jp, item.reading, item.ro, item.vi, item.pos, item.level, item.ex.raw, item.ex.vi] : item.type === "kanji" ? [item.ch, item.hv, item.vi, item.on, item.kun, item.ex] : item));
@@ -30,6 +34,7 @@ JP.topics = (() => {
     D.listening.forEach(t => put("listen:" + t.id, [t.title, t.lines, t.qs]));
     D.talks.forEach(t => put("talk:" + t.id, [t.title, t.ctx, t.polite, t.lines, t.qs]));
     D.cloze.forEach((x, i) => put("cloze:" + i, x));
+    put("lab:data", D.sentences);
     Object.entries(D.examItems).forEach(([k, list]) => list.forEach((x, i) => put("exn:" + k + "-" + i, x)));
     return out;
   }
@@ -71,5 +76,5 @@ JP.topics = (() => {
     if (ts.length && root.querySelector(".lesson-head")) root.insertAdjacentHTML("beforeend", `<section class="tp-more"><h2 class="sub-h">Từ mở rộng theo chủ đề (không bắt buộc để hoàn thành bài)</h2><div class="sk-list">${ts.map(row).join("")}</div></section>`);
   };
 
-  return {list, of, orphans, forLesson, kanjiOf, rev, catalog};
+  return {list, of, orphans, forLesson, kanjiOf, rev, catalog, classify, CLASS};
 })();

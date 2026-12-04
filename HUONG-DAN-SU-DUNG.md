@@ -1,0 +1,22 @@
+# Hướng dẫn sử dụng ngắn
+
+## Mỗi ngày
+1. Mở **Trang chủ**, xem **Kế hoạch hôm nay**, bấm **Tiếp tục**.
+2. Ít thời gian: chọn 15 phút. Không muốn làm một việc: bấm **Bỏ qua**.
+3. Nghỉ lâu quay lại: làm bài kiểm tra mẫu trước; mục ôn còn lại được chia dần.
+
+## Ôn và sửa lỗi
+- **Ôn tập → Memory Lab:** xem mình mới nhận diện hay đã tự nhớ, vận dụng; chọn cách ôn.
+- **Ôn tập → Sổ tay lỗi sai:** xem nhóm lỗi, bấm **Luyện nhóm này**.
+
+## Câu
+- **Luyện tập → Sentence Lab:** đổi từng thành phần, đọc giải thích, rồi **Ghép câu**, **Gõ cả câu**.
+
+## Sao lưu
+**Tôi → Đồng bộ và dữ liệu → Xuất dữ liệu (.json)**. Giữ tệp ở nơi khác máy. Nên làm trước mỗi lần cập nhật.
+
+## Khôi phục
+Cùng trang đó, **Nhập dữ liệu**, chọn tệp: **Gộp** (giữ cả hai) hoặc **Thay thế**. Nhập nhầm: **Hoàn tác lần nhập**.
+
+## Offline
+Mở app một lần khi có mạng là học được khi mất mạng. Đăng nhập, đồng bộ cần mạng. Nghe bằng giọng máy phụ thuộc giọng tiếng Nhật có sẵn trên thiết bị.

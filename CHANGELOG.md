@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.19.0 (2026-12-04, nhánh `n5-master`, chưa đẩy)
+Đợt 1 của đặc tả tối ưu sản phẩm: một phần giai đoạn A và giai đoạn B. Rà soát trước khi sửa: `BAO-CAO-RA-SOAT-CHUC-NANG.md`.
+
+### Thêm
+- **Kế hoạch hôm nay** trên Trang chủ: việc cụ thể, số phút, lý do, nút "Tiếp tục", bỏ qua việc, đổi 15/30/45/60 phút. Thay cho "Mục tiêu hôm nay" và "Hôm nay nên làm" (gộp làm một).
+- **Học trở lại** sau khi nghỉ: kiểm tra mẫu 10 hoặc 16 câu, trần 25 mục ôn ngày đầu; không đổi lịch ôn, không xóa tiến độ.
+- **Memory Lab** (Ôn tập → Memory Lab, và trong trang chi tiết từ, Kana, Kanji): năng lực theo nhiều chiều, 6 mức, ôn theo đến hạn, yếu, đánh dấu, kỹ năng, bài, chủ đề; thêm bài "tự nhớ: gõ từ".
+- **Nhóm lỗi** trong Sổ tay: 12 dạng, đếm, lọc, sắp theo số lần sai, nhãn "Tái xuất hiện", luyện theo nhóm khi có từ 3 mục.
+- **Sentence Lab** (Luyện tập → Sentence Lab): 5 mẫu câu có quy tắc, tô màu thành phần, giải thích khi đổi, so sánh đúng sai, ghép câu, gõ câu, tìm câu đúng.
+- Ma trận giáo trình thêm phân loại, mục tiêu, kỹ năng, bài luyện. Phiếu rà soát thêm Kanji, bộ thủ, chia từ, đề viết, câu Sentence Lab (1.752 dòng).
+- Sự kiện học mới ghi thêm mã phiên, phiên bản nội dung, chiều năng lực.
+
+### Sửa
+- Bộ lọc loại "Kana" trong Sổ tay lỗi sai không khớp mục nào (lỗi có từ trước).
+- Trang chủ chậm khi lịch sử dài: đếm chuỗi ngày quét lịch sử mỗi ngày một lần; nay quét một lần.
+
+### Dữ liệu
+Không đổi mã, nội dung đã có; IndexedDB vẫn phiên bản 1; tệp sao lưu vẫn `schema: 1`. Xem `TAI-LIEU-KIEN-TRUC-DU-LIEU.md`.
+
 ## 1.18.0 (2026-12-04, đã đẩy lên link)
 Đợt "hoàn thiện chất lượng và chuẩn bị nghiệm thu N5". Gồm cả bản 1.17.1.
 

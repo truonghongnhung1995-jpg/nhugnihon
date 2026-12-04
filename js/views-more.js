@@ -199,7 +199,7 @@ JP.more = (() => {
   JP.views.ontap = root => {
     JP.timer.set(null);
     const due = JP.srs.due().length;
-    root.innerHTML = `${hubHead("review", "Ôn tập")}<div class="sk-list">${[["#review", "再", "Cần ôn hôm nay", due ? due + " mục đến hạn" : "Chưa có mục đến hạn"], ["#mistakes", "直", "Sổ tay lỗi sai", JP.mistakes.count("open") + " cần sửa · " + JP.mistakes.count("fixing") + " đang sửa"], ["#practice/weak", "弱", "Mục hay sai", "Luyện riêng"], ["#vocab/review", "語", "Ôn từ vựng", "Lịch ôn và flashcard"], ["#drill", "活", "Chia động từ, tính từ", "Tự gõ dạng đã chia"], ["#profile", "統", "Thống kê và lịch ôn", "Tiến độ, 7 ngày tới"]].map(hubRow).join("")}</div>`;
+    root.innerHTML = `${hubHead("review", "Ôn tập")}<div class="sk-list">${[["#review", "再", "Cần ôn hôm nay", due ? due + " mục đến hạn" : "Chưa có mục đến hạn"], ["#memory", "忆", "Memory Lab", "Năng lực nhiều chiều, ôn theo bộ lọc"], ["#mistakes", "直", "Sổ tay lỗi sai", JP.mistakes.count("open") + " cần sửa · " + JP.mistakes.count("fixing") + " đang sửa"], ["#practice/weak", "弱", "Mục hay sai", "Luyện riêng"], ["#vocab/review", "語", "Ôn từ vựng", "Lịch ôn và flashcard"], ["#drill", "活", "Chia động từ, tính từ", "Tự gõ dạng đã chia"], ["#profile", "統", "Thống kê và lịch ôn", "Tiến độ, 7 ngày tới"]].map(hubRow).join("")}</div>`;
   };
   JP.views.me = root => {
     JP.timer.set(null);
@@ -221,9 +221,6 @@ JP.more = (() => {
     if (w) out.push({href: GO[w.k], g: "弱", t: `Luyện kỹ năng yếu: ${JP.SKILL[w.k] || w.k}`, s: `${Math.round(w.p * 100)}% đúng trong ${w.n} câu gần đây`});
     return out;
   }
-  const advCard = () => { const a = advice(); return `<section class="adv"><a class="card sk-row" href="#search"><span class="sk-g jp">索</span><span class="sk-t"><b>Tra cứu</b><small class="muted">Từ, Kanji, ngữ pháp, Kana</small></span></a>
-    ${a.length ? `<h2 class="sub-h">Hôm nay nên làm</h2><div class="sk-list">${a.map(x => `<a class="card sk-row" href="${x.href}"><span class="sk-g jp">${x.g}</span><span class="sk-t"><b>${u.esc(x.t)}</b><small class="muted">${u.esc(x.s)}</small></span></a>`).join("")}</div>` : ""}</section>`; };
-
   /* Dạng trả lời của một lượt: nhận diện (chọn đáp án), tự nhớ (tự gõ, tự viết), ghép, vận dụng (dịch, đặt câu), tự đánh giá, có gợi ý */
   const HOW = [["recog", "Nhận diện (chọn đáp án)"], ["build", "Ghép chữ, ghép câu"], ["recall", "Tự nhớ (tự gõ, tự viết)"], ["apply", "Vận dụng (dịch câu)"], ["self", "Tự đánh giá"], ["hint", "Có gợi ý"]];
   const howOf = e => e.hint ? "hint" : e.how || (e.mode === "recog" ? "recog" : e.mode === "recall" ? "recall" : e.q !== undefined ? "self" : "");
@@ -251,7 +248,9 @@ JP.more = (() => {
   }
 
   const home = JP.views.home;
-  JP.views.home = (root, ...rest) => { home(root, ...rest); const at = root.querySelector(".nextcard"); if (at) at.insertAdjacentHTML("afterend", advCard()); else root.insertAdjacentHTML("beforeend", advCard()); };
+  /* Gợi ý trong ngày đã gộp vào Kế hoạch hôm nay (js/coach.js); trang chủ chỉ thêm ô tra cứu */
+  const searchRow = `<section class="adv"><a class="card sk-row" href="#search"><span class="sk-g jp">索</span><span class="sk-t"><b>Tra cứu</b><small class="muted">Từ, Kanji, ngữ pháp, Kana</small></span></a></section>`;
+  JP.views.home = (root, ...rest) => { home(root, ...rest); const at = root.querySelector("#coach"); if (at) at.insertAdjacentHTML("afterend", searchRow); else root.insertAdjacentHTML("beforeend", searchRow); };
   const profile = JP.views.profile;
   JP.views.profile = (root, tab) => {
     profile(root, tab);

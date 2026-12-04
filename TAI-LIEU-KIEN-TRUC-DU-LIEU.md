@@ -1,0 +1,40 @@
+# Kiến trúc, dữ liệu và chuyển đổi (bản 1.19.0)
+
+## Kiến trúc
+JavaScript thuần, không build; mọi tệp gắn vào đối tượng `JP`; định tuyến theo dấu `#` (`js/app.js`).
+
+| Lớp | Tệp |
+|---|---|
+| Nội dung | `data/*.js`, dựng thành chỉ mục ở `js/content.js`; phiên bản từng mục ở `data/content-versions.js` |
+| Lưu trữ, SRS, đồng bộ | `js/store.js`, `js/sync.js` |
+| Học tập thông minh | `js/memory.js` (năng lực), `js/mistakes.js` (lỗi), `js/coach.js` (kế hoạch, học trở lại), `js/lab.js` (câu) |
+| Bài tập, thi, trò chơi | `js/exercises.js`, `js/views-exam.js`, `js/games*.js` |
+| Giao diện | `js/ui.js`, `js/views-*.js`, `css/` |
+| Offline | `sw.js` (cache trước; đổi `CACHE_VERSION` mỗi bản) |
+
+Mọi chức năng mới đọc chung một nguồn: danh mục nội dung và lịch sử sự kiện. Không có kho đánh giá năng lực riêng.
+
+## Dữ liệu trên máy (IndexedDB `nihongo-app`, phiên bản 1)
+| Kho | Nội dung |
+|---|---|
+| `kv` | cài đặt, bài học, yêu thích, thời gian theo ngày, kiểm tra, đánh dấu, bản lưu trước khi nhập |
+| `srs` | thẻ ôn theo mã mục |
+| `events` | lịch sử trả lời |
+| `notes` | ghi chú |
+
+### Trường của sự kiện học
+`eid` mã riêng · `item` mã mục · `skill` kỹ năng · `src` nguồn · `how` dạng trả lời · `ok` kết quả · `hint` có gợi ý · `t`, `day` thời điểm · `m` chi tiết khi sai.
+**Mới ở 1.19.0 (đều không bắt buộc):** `sid` mã phiên · `v` phiên bản nội dung · `dim` chiều năng lực · `use` từ đã dùng đúng trong câu tự gõ.
+Mã thiết bị chưa ghi (gộp hai máy dựa vào `eid`).
+
+## Chuyển đổi
+Không cần chuyển đổi: dữ liệu cũ thiếu các trường mới vẫn dùng được; năng lực và nhóm lỗi tính lại từ lịch sử. Cài đặt mới: `coachSkip` (việc bỏ qua trong ngày), `labColor`.
+**Quay lại 1.18.0:** đưa mã cũ lên; bản cũ bỏ qua các trường lạ.
+
+## Cách tính (dựng lại được từ dữ liệu gốc)
+- **Mức thành thạo:** nhận diện cần đúng không gợi ý ở 2 ngày; tự nhớ cần tự gõ, tự viết hoặc tự lật thẻ đúng ở 2 ngày; vận dụng cần thêm câu vận dụng ở 2 ngày; bền vững cần thêm khoảng ôn từ 21 ngày và lần gần nhất đúng. Đang yếu: 2 trong 3 lượt gần nhất sai.
+- **Kế hoạch ngày:** tỷ lệ gốc 20 ôn, 40 học mới, 25 điểm yếu, 15 vận dụng; điều chỉnh theo mục đến hạn, độ đúng 60 lượt gần nhất, số ngày nghỉ. Ôn tính khoảng 12 giây một mục.
+- **Mức nghỉ:** 2–3 ngày ngắn; 4–13 khoảng một tuần; 14–59 dài; từ 60 rất dài.
+- **Nhóm lỗi:** suy từ câu trả lời so với đáp án; không đoán nguyên nhân.
+
+Các ngưỡng trên là lựa chọn thiết kế, **chưa được kiểm chứng bằng người học thật**.

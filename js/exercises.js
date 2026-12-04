@@ -54,7 +54,7 @@ JP.gen = (() => {
   const wordsOfScript = w => C.vocabList.filter(x => x.id !== w.id && (x.script === w.script));
   function wordRead(w) {
     const ds = distinct(wordsOfScript(w), C.vocabList, 3, x => x.ro, w);
-    return {kind: "mc", skill: "read", itemId: w.id, ask: "Đọc từ này thế nào?", big: w.reading, say: w.reading, sayAfter: true,
+    return {kind: "mc", dim: "reading", skill: "read", itemId: w.id, ask: "Đọc từ này thế nào?", big: w.reading, say: w.reading, sayAfter: true,
       opts: u.shuffle([w, ...ds]).map(x => ({val: x.ro, label: x.ro})), answer: w.ro,
       explain: v => `${w.reading} đọc là ${w.ro}, nghĩa là "${w.vi}".`};
   }
@@ -118,14 +118,14 @@ JP.gen = (() => {
   function wordKanjiRead(w) {
     if (w.script !== "kanji") return wordMeaning(w);
     const pool = kanjiWords(w).filter(x => x.jp !== w.jp); const ds = distinct(pool.filter(x => Math.abs(x.reading.length - w.reading.length) <= 1), pool, 3, x => x.reading, w);
-    return {kind: "mc", skill: "kanji", itemId: w.id, ask: "Cách đọc đúng của từ này là gì?", big: w.jp, say: w.reading, sayAfter: true,
+    return {kind: "mc", dim: "reading", skill: "kanji", itemId: w.id, ask: "Cách đọc đúng của từ này là gì?", big: w.jp, say: w.reading, sayAfter: true,
       opts: u.shuffle([w, ...ds]).map(x => ({val: x.reading, label: x.reading, jp: true})), answer: w.reading,
       explain: v => `${w.jp} đọc là ${w.reading}, nghĩa là "${w.vi}".` + (v !== w.reading ? ` ${v} là cách đọc của ${(C.vocabList.find(x => x.reading === v) || {}).jp || "từ khác"}.` : "")};
   }
   function wordKanjiWrite(w) {
     if (w.script !== "kanji") return wordFromVi(w);
     const pool = kanjiWords(w).filter(x => x.reading !== w.reading && !sameMeaning(x, w)); const ds = distinct(pool.filter(x => x.jp.length === w.jp.length), pool, 3, x => x.jp, w);
-    return {kind: "mc", skill: "kanji", itemId: w.id, ask: "Từ này viết bằng Kanji thế nào?", big: w.reading, sub: w.vi, say: w.reading, sayAfter: true,
+    return {kind: "mc", dim: "meaning", skill: "kanji", itemId: w.id, ask: "Từ này viết bằng Kanji thế nào?", big: w.reading, sub: w.vi, say: w.reading, sayAfter: true,
       opts: u.shuffle([w, ...ds]).map(x => ({val: x.jp, label: x.jp, jp: true})), answer: w.jp,
       explain: v => `${w.reading} (${w.vi}) viết là ${w.jp}.` + (v !== w.jp ? ` ${v} đọc là ${(C.vocabList.find(x => x.jp === v) || {}).reading || "?"}.` : "")};
   }
@@ -148,7 +148,7 @@ JP.gen = (() => {
   function kanjiFromMeaning(k) {
     const other = x => x.vi !== k.vi; /* chữ cùng nghĩa không được làm đáp án sai */
     const ds = distinct(kOthers(k).filter(x => other(x) && x.lesson === k.lesson), kOthers(k).filter(other), 3, x => x.ch, k);
-    return {kind: "mc", skill: "kanji", itemId: k.id, ask: "Chọn chữ Kanji có nghĩa:", bigVi: k.vi,
+    return {kind: "mc", dim: "recog", skill: "kanji", itemId: k.id, ask: "Chọn chữ Kanji có nghĩa:", bigVi: k.vi,
       opts: u.shuffle([k, ...ds]).map(x => ({val: x.ch, label: x.ch, jp: true})), answer: k.ch,
       explain: v => `${kanjiSays(k)} Gặp trong từ: ${exText(k)}.` + (v !== k.ch && C.kanji[v] ? ` Còn chữ ${v} nghĩa là “${C.kanji[v].vi}”.` : "")};
   }
@@ -156,7 +156,7 @@ JP.gen = (() => {
     const e = u.sample(k.ex, 1)[0]; if (!e) return kanjiMeaning(k);
     const pool = C.kanjiList.flatMap(x => x.ex).filter(x => x.r !== e.r);
     const ds = distinct(pool.filter(x => Math.abs(x.r.length - e.r.length) <= 1), pool, 3, x => x.r, e);
-    return {kind: "mc", skill: "kanji", itemId: k.id, ask: "Từ này đọc thế nào?", big: e.w, say: e.r, sayAfter: true,
+    return {kind: "mc", dim: "reading", skill: "kanji", itemId: k.id, ask: "Từ này đọc thế nào?", big: e.w, say: e.r, sayAfter: true,
       opts: u.shuffle([e, ...ds]).map(x => ({val: x.r, label: x.r, jp: true})), answer: e.r,
       explain: v => `${e.w} đọc là ${e.r} (${e.vi}). Chữ ${k.ch}: âm On ${k.on.join("、") || "—"}, âm Kun ${k.kun.join("、") || "—"}.`};
   }
@@ -318,6 +318,7 @@ JP.gen = (() => {
     if (/^(read|listen):/.test(x.src || "")) return JP.skills.question(x.src);
     if (/^(drill|translate):/.test(x.src || "")) return JP.more.question(x.src);
     if (/^(cloze|exn):/.test(x.src || "")) return JP.exam.question(x.src);
+    if (/^lab:/.test(x.src || "")) return JP.lab.question(x.src);
     const m = /^([^#]+)#(\d+)$/.exec(x.src || ""), L = m && C.lessons[m[1]], ex = L && (L.exercises || [])[+m[2]];
     return ex ? authored(ex, L.id, +m[2]) : null;
   }
@@ -352,7 +353,7 @@ JP.quiz = (() => {
       if (ok) st.score++; else st.wrong.push(q);
       const s = st.skills[q.skill] || (st.skills[q.skill] = {ok: 0, n: 0}); s.n++; if (ok) s.ok++;
       const how = q.how || ({mc: "recog", tiles: "build", type: "recall", write: "recall", speak: "self"})[q.kind] || "recog";
-      const extra = Object.assign({how}, ok ? null : {m: mistakeDetail(q, v, info)}, opts.hinted && opts.hinted() ? {hint: true} : null);
+      const extra = Object.assign({how}, q.dim ? {dim: q.dim} : null, ok && q.use ? {use: q.use} : null, /* use: từ đã dùng đúng trong câu tự gõ */ ok ? null : {m: mistakeDetail(q, v, info)}, opts.hinted && opts.hinted() ? {hint: true} : null);
       JP.S.answer(q.itemId, ok, q.skill, q.src || opts.src || "", extra);
     }
     function head() {
@@ -405,7 +406,7 @@ JP.quiz = (() => {
         u.$("#tClear", root).onclick = () => { if (!st.answered) { picked.length = 0; draw(); } };
         u.$("#tCheck", root).onclick = () => {
           if (st.answered || !picked.length) return;
-          const v = picked.map(j => q.tiles[j]).join(q.sep); const ok = v === q.answer;
+          const v = picked.map(j => q.tiles[j]).join(q.sep); const ok = v === q.answer || !!(q.accept && q.accept.includes(v));
           ans.classList.add(ok ? "ok" : "bad"); feedback(q, ok, v); draw();
         };
       }
