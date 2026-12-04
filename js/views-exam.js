@@ -4,7 +4,7 @@
 JP.exam = (() => {
   const u = JP.u, C = JP.C, S = JP.S;
   const SETS = 5, KEY = "jp-exam";
-  const PARTS = [["Phần 1 · Chữ và từ vựng", 12], ["Phần 2 · Ngữ pháp và đọc hiểu", 25], ["Phần 3 · Nghe hiểu", 10]];
+  const PARTS = [["Phần 1 · Chữ và từ vựng", 20], ["Phần 2 · Ngữ pháp và đọc hiểu", 40], ["Phần 3 · Nghe hiểu", 30]];
   const share = (list, set) => list.filter((x, i) => i % SETS === set - 1);
   const flat = q => q && {skill: q.skill, itemId: q.itemId, src: q.src || "", ask: q.ask, big: q.big || "", sentence: q.sentence || "", bigVi: q.bigVi || "",
     opts: q.opts, answer: q.answer, why: u.plain(q.explain ? q.explain(q.answer) : "")};
@@ -21,13 +21,13 @@ JP.exam = (() => {
     const G = JP.gen;
     const byId = (a, b) => a.id < b.id ? -1 : 1;
     const kanjiW = share(C.vocabList.filter(w => w.script === "kanji").slice().sort(byId), set);
-    const read = kanjiW.slice(0, 7), write = kanjiW.slice(7, 12);
+    const read = kanjiW.slice(0, 12), write = kanjiW.slice(12, 20);
     const cloze = share(JP.data.cloze.map((x, i) => i), set).map(clozeQ);
     const p1 = read.map(G.wordKanjiRead).concat(write.map(G.wordKanjiWrite), cloze).map(flat);
-    const grams = share(C.grammarList.flatMap(G.grammarQs), set).slice(0, 12).map(flat);
+    const grams = share(C.grammarList.flatMap(G.grammarQs), set).slice(0, 18).map(flat);
     const passages = share(JP.skills.readings(), set);
     const reading = passages.flatMap(r => r.qs.map((q, i) => Object.assign(flat(JP.skills.question("read:" + r.id + "#" + i)), {sentence: "", passage: r.text, big: ""})));
-    const heard = share(JP.skills.listenings().filter(x => x.qs.length), set).slice(0, 8)
+    const heard = share(JP.skills.listenings().filter(x => x.qs.length), set).slice(0, 22)
       .map(x => { const q = JP.skills.question("listen:" + x.id + "#0"); return Object.assign(flat(q), {say: q.say}); });
     return [p1, grams.concat(reading), heard];
   }
@@ -116,7 +116,7 @@ JP.exam = (() => {
     const set = +n;
     if (set >= 1 && set <= SETS) { const o = cur && cur.set === set ? cur : start(set); return drawPart(root, o); }
     root.innerHTML = `<header class="page-head">${JP.mascot.side("think")}<h1>Thi thử N5</h1></header>
-      <div class="callout tip"><p>5 bộ đề <b>rút gọn</b>, mỗi bộ ba phần như đề N5 (chữ và từ vựng; ngữ pháp và đọc; nghe), thời gian ${PARTS.map(x => x[1]).join(" + ")} phút. Số câu và thời gian ít hơn đề thật; xem cấu trúc chính thức tại trang jlpt.jp. Câu hỏi soạn riêng cho app, chưa được người bản ngữ rà soát.</p></div>
+      <div class="callout tip"><p>5 bộ đề đủ thời gian, mỗi bộ ba phần như đề N5 (chữ và từ vựng; ngữ pháp và đọc; nghe), thời gian ${PARTS.map(x => x[1]).join(" + ")} phút. Số câu ở mỗi phần được đặt gần với đề thật nhưng <b>chưa đối chiếu được số câu từng dạng</b> với trang chính thức jlpt.jp, và chưa có đủ mọi dạng câu. Câu hỏi soạn riêng cho app, chưa được người bản ngữ rà soát.</p></div>
       ${cur ? JP.tiles.next({label: "Đang làm dở", title: "Bộ " + cur.set + " · " + PARTS[cur.part][0], note: "Đồng hồ vẫn chạy khi bạn rời trang", href: "#exam/run", btn: "Làm tiếp"}) : ""}
       <div class="sk-list">${Array.from({length: SETS}, (_, i) => { const last = S.tests.filter(t => t.id === "exam-" + (i + 1)).slice(-1)[0]; return `<a class="card sk-row" href="#exam/${i + 1}"><span class="sk-g jp">${i + 1}</span><span class="sk-t"><b>Bộ đề ${i + 1}</b><small class="muted">${last ? "Lần gần nhất: " + last.score + "/" + last.total : "Chưa làm"}</small></span></a>`; }).join("")}</div>
       ${cur ? `<p class="muted small">Mở một bộ khác sẽ bỏ bài đang làm dở.</p>` : ""}`;

@@ -1,4 +1,60 @@
-# Đối chiếu đặc tả N5 Master – bản 1.16.0
+# Đối chiếu đặc tả N5 Master – bản 1.17.0
+
+## Đợt 6 – bản 1.17.0 (2026-12-04) – bản đối chiếu hiện hành
+
+**Chưa đủ điều kiện nghiệm thu N5**: còn các mục cần người rà, thiết bị thật và âm thanh người thật.
+
+### Thêm
+- Đọc **41** bài; nghe **111** bài có câu hỏi (21 tình huống, 78 bài nghe, trong đó 62 theo mẫu câu, 12 hội thoại trò chơi) và 23 hội thoại trong bài học; **21** tình huống hội thoại.
+- Từ vựng **828**; ngữ pháp **66** mẫu (thêm 15, ba bài L2-27 đến L2-29), 11 mục phân biệt mẫu dễ nhầm và lỗi hay mắc.
+- Thi thử: 5 bộ, 20 + 40 + 30 phút, khoảng 80 câu mỗi bộ, 50 câu điền từ đáp án nhiễu cố định.
+- Điều hướng điện thoại: Trang chủ, Học, Luyện tập, Ôn tập, Tôi; máy tính giữ thanh bên, thêm Ôn tập.
+- Sửa lỗi phát hiện khi kiểm: trang Ngữ pháp hỏng do công thức mẫu mới khai báo sai (chưa từng lên mạng).
+
+### Kiểm thử
+| Việc | Kết quả |
+|---|---|
+| `tools/test.html` | 47/47, gồm mở mọi trang, mọi bài học, mọi bài đọc, nghe, hội thoại |
+| 27 trang × sáng, tối × 375, 768, 1280 px | Không tràn ngang, không lỗi mở trang |
+| Tên cho nút và liên kết, nhãn ô nhập, ảnh có mô tả, tương phản chữ (31 trang ở 375 px) | Không thấy lỗi (tương phản đo lại khi tắt hiệu ứng chuyển màu) |
+| Nâng cấp service worker **1.14.0 → 1.17.0** trong Edge không giao diện, rồi tắt máy chủ | Dữ liệu mẫu còn nguyên, 21 trang mở được, học và tải lại vẫn lưu, 171 tệp |
+| Nhập dữ liệu chứa mã độc | Không chạy |
+
+**Chưa kiểm:** iPhone, Android, máy tính bảng thật, trình đọc màn hình, giọng đọc thật, micro thật, Firebase thật, hai thiết bị, Rules trên Firebase.
+
+### Trạng thái theo mục
+| Mục | Trạng thái | Còn thiếu |
+|---|---|---|
+| IV Vòng học | Đã nâng cấp một phần | Chưa tách đủ 8 mức nắm kiến thức |
+| V Giáo trình | Chưa đạt | Rà ngôn ngữ; 407 từ và bảng chia từ chưa gắn bài, chủ đề; đối chiếu độ bao phủ chỉ theo danh sách tham khảo |
+| VI Kana | Đã có, đạt (bản trước) | |
+| VII Kanji | Đã nâng cấp | Bộ thủ, chữ dễ nhầm đã có; chưa rà |
+| VIII Từ vựng | Đạt số lượng (828) | Chưa rà; chủ đề, hình cho từ mới |
+| IX Ngữ pháp | Đã nâng cấp | Chưa rà; bài sửa lỗi sai, tự đặt câu chấm tự động |
+| X Nghe | Đạt số lượng (111) | Phần lớn theo mẫu; giọng máy; nghe chọn hình chỉ ở mức từ |
+| XI Nói | Đã nâng cấp, chưa kiểm micro thật | |
+| XII Đọc | Đạt số lượng (41) | Chưa rà |
+| XIII Viết | Đã nâng cấp một phần | Đáp án tương đương chỉ một số dạng |
+| XIV Hội thoại | Đạt số lượng (21) | Chưa rà |
+| XV SRS | Đạt trong kiểm thử | |
+| XVI Lỗi sai | Đạt trong kiểm thử | Lọc theo chủ đề |
+| XVII Trò chơi | Đạt (bản trước), thêm hai dạng hình | |
+| XVIII Thi thử | **Chưa đạt** | Chưa đối chiếu số câu từng dạng (trang jlpt.jp đang bảo trì); chưa đủ mọi dạng câu; chưa rà độ khó, đáp án |
+| XIX Từ điển | Đạt phạm vi trong app | Không phải từ điển đầy đủ |
+| XX Gia sư | Đạt (bản trước, thêm lỗi sai) | |
+| XXI, XXII Trang chủ, thống kê | Đạt trong kiểm thử | |
+| XXIII UI/UX | Đã nâng cấp, đạt kiểm tự động | Chưa thử người dùng, trình đọc màn hình, thiết bị thật |
+| XXIV Dữ liệu | Đạt một phần | Phiên bản nội dung từng mục |
+| XXV Offline | Đạt trong Edge không giao diện | Thiết bị thật |
+| XXV Đồng bộ | Đạt với Firebase giả | **Chưa kiểm Firebase thật** |
+| XXVI Bảo mật | Đạt một phần | Chưa có Content-Security-Policy; Rules chưa đối chiếu |
+| XXVII Kiểm định | Đạt phần tự động | Rà ngôn ngữ: chưa đạt |
+| Âm thanh người bản xứ cho câu, hội thoại | **Chưa đạt** | Cần cho phép tải TALPCo hoặc người thu âm |
+| XXX Bàn giao | Chưa đủ điều kiện | Có ZIP, ma trận, changelog, kiểm thử, `BAO-CAO-RA-SOAT-NGON-NGU.md`, `PHIEU-THU.md` |
+
+---
+
+# Lịch sử (bản 1.16.0 trở về trước)
 
 ## Đợt 5 – bản 1.16.0 (2026-12-04, nhánh `n5-master`, **chưa đẩy**)
 - Thêm **326 từ** (mã `n5x-001` đến `n5x-326`) sau khi người dùng duyệt mẫu 20 từ: tổng **740 từ**. 414 từ gốc, mã và nội dung giữ nguyên.

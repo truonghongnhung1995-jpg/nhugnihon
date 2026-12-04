@@ -175,6 +175,25 @@ JP.more = (() => {
     draw();
   };
 
+  /* ----- Trang gom nhóm cho thanh điều hướng ----- */
+  const hubRow = ([href, g, title, sub]) => `<a class="card sk-row" href="${href}"><span class="sk-g jp" aria-hidden="true">${g}</span><span class="sk-t"><b>${u.esc(title)}</b><small class="muted">${u.esc(sub)}</small></span></a>`;
+  const hubHead = (pose, title) => `<header class="page-head">${JP.mascot.side(pose)}<h1>${title}</h1></header>`;
+  JP.views.study = root => {
+    JP.timer.set(null);
+    const next = ui.nextLesson();
+    root.innerHTML = `${hubHead("study", "Học")}<div class="sk-list">${hubRow(["#path", "道", "Lộ trình", next ? "Bài tiếp theo: " + next.title : "Các chặng học"])}</div><h2 class="sub-h">Thư viện kiến thức</h2>
+      <div class="bt-grid">${[["#kana", "あ", "Bảng chữ", "Hiragana, Katakana"], ["#vocab/kanji", "字", "Kanji", C.kanjiList.length + " chữ"], ["#vocab", "語", "Từ vựng", C.vocabList.length + " từ"], ["#vocab/grammar", "法", "Ngữ pháp", C.grammarList.length + " mẫu"], ["#search", "索", "Tra cứu", "Trong dữ liệu app"], ["#talk", "会", "Hội thoại", D.talks.length + " tình huống"]].map(([href, glyph, name, desc], i) => JP.tiles.big({href, glyph, name, desc, color: i}, i)).join("")}</div>`;
+  };
+  JP.views.ontap = root => {
+    JP.timer.set(null);
+    const due = JP.srs.due().length;
+    root.innerHTML = `${hubHead("review", "Ôn tập")}<div class="sk-list">${[["#review", "再", "Cần ôn hôm nay", due ? due + " mục đến hạn" : "Chưa có mục đến hạn"], ["#mistakes", "直", "Sổ tay lỗi sai", JP.mistakes.count("open") + " cần sửa · " + JP.mistakes.count("fixing") + " đang sửa"], ["#practice/weak", "弱", "Mục hay sai", "Luyện riêng"], ["#vocab/review", "語", "Ôn từ vựng", "Lịch ôn và flashcard"], ["#drill", "活", "Chia động từ, tính từ", "Tự gõ dạng đã chia"], ["#profile", "統", "Thống kê và lịch ôn", "Tiến độ, 7 ngày tới"]].map(hubRow).join("")}</div>`;
+  };
+  JP.views.me = root => {
+    JP.timer.set(null);
+    root.innerHTML = `${hubHead("wave", "Tôi")}<div class="sk-list">${[["#profile", "私", "Hồ sơ", "Thống kê, tiến độ"], ["#profile/settings", "設", "Cài đặt", "Giao diện, giọng đọc, mục tiêu"], ["#profile/data", "雲", "Đồng bộ và dữ liệu", "Sao lưu, khôi phục, offline"], ["#profile/audio", "音", "Âm thanh", "Giọng đọc, tải để nghe offline"], ["#tutor", "師", "Gia sư AI", "Prompt cho chatbot bên ngoài"], ["#profile/about", "解", "Giới thiệu", "Phiên bản, nguồn, giấy phép"]].map(hubRow).join("")}</div>`;
+  };
+
   /* ----- Gợi ý hôm nay ----- */
   const GO = {listen: "#listen", reading: "#read", grammar: "#practice/grammar", kanji: "#practice/kanji", vocab: "#vocab/learn", recog: "#practice/recog", read: "#practice/recog", write: "#practice/write", speak: "#talk"};
   function weakest() {

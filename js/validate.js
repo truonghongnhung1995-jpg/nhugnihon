@@ -135,6 +135,7 @@ JP.validate = function () {
   (D.adjectives || []).forEach(a => { if (a.length !== 7 || [1, 2, 3, 4].some(i => !/^[\u3041-\u3096|]+$/.test(a[i]))) err("Tính từ " + a[0] + ": thiếu hoặc sai dạng"); });
   C.vocabList.filter(w => w.id.startsWith("n5x-")).forEach(w => { if (/[\u4E00-\u9FFF\u3005]/.test(String(w.ex.raw).replace(/\{[^:{}]+:[^{}]+\}/g, ""))) err(`Từ ${w.id}: ví dụ có chữ Hán chưa kèm cách đọc`); if (/[^\x00-\x7F]/.test(w.ro + w.ex.ro)) err(`Từ ${w.id}: romaji còn ký tự chưa chuyển`); });
   if (D.radicals) C.kanjiList.forEach(k => { const n = D.radicals[k.ch]; if (!n || n < 1 || n > 214) err(`Kanji ${k.ch}: thiếu bộ thủ`); else if (!(D.radicalNames || {})[n]) err(`Bộ thủ ${n}: thiếu tên`); });
+  C.grammarList.forEach(g => { if (g.form && !Array.isArray(g.form)) err("Ngữ pháp " + g.key + ": công thức phải là danh sách"); });
   (D.cloze || []).forEach((x, i) => { if (x.length !== 5 || new Set(x.slice(1)).size !== 4 || x[0].split("＿").length !== 2) err("Câu điền từ thi thử " + i + ": cần một chỗ trống và 4 lựa chọn khác nhau"); });
   if ((D.reading || D.talks) && !(D.contentReview && D.contentReview.status)) err("Thiếu trạng thái rà soát cho nội dung mới");
 

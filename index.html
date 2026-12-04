@@ -19,11 +19,14 @@
     <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="40" height="40"></span><span>Nhugnihon<br><small>Học tiếng Nhật</small></span></a>
     <nav class="nav" aria-label="Điều hướng chính">
       <a href="#home" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Trang chủ</span></a>
-      <a href="#path" data-nav="path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-4 3-5 7-5s5-3 5-6M5 20h0M17 4v5M15 6.5h4"/><circle cx="5" cy="20" r="1.6"/><circle cx="17" cy="9" r="1.6"/></svg><span>Lộ trình</span></a>
-      <a href="#vocab" data-nav="vocab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span>Từ vựng</span></a>
+      <a href="#study" data-nav="study" class="m-only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5 12 4l9 4.5-9 4.5zM7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/></svg><span>Học</span></a>
+      <a href="#path" data-nav="path" class="d-only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-4 3-5 7-5s5-3 5-6M5 20h0M17 4v5M15 6.5h4"/><circle cx="5" cy="20" r="1.6"/><circle cx="17" cy="9" r="1.6"/></svg><span>Lộ trình</span></a>
+      <a href="#vocab" data-nav="vocab" class="d-only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span>Từ vựng</span></a>
       <a href="#practice" data-nav="practice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5 14.5 7l2.5 2.5L6.5 20H4zM16 5.5l1.5-1.5L20 6.5 18.5 8"/></svg><span>Luyện tập</span></a>
-      <a href="#tutor" data-nav="tutor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4 3v-3H6a2 2 0 0 1-2-2z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg><span>Gia sư AI</span></a>
-      <a href="#profile" data-nav="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span>Hồ sơ</span></a>
+      <a href="#ontap" data-nav="ontap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2"/></svg><span>Ôn tập</span></a>
+      <a href="#tutor" data-nav="tutor" class="d-only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4 3v-3H6a2 2 0 0 1-2-2z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg><span>Gia sư AI</span></a>
+      <a href="#me" data-nav="me" class="m-only"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="2.8"/><path d="M6.8 18c1-2.4 2.9-3.6 5.2-3.6s4.2 1.2 5.2 3.6"/></svg><span>Tôi</span></a>
+      <a href="#profile" data-nav="profile" class="d-only"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span>Hồ sơ</span></a>
     </nav>
     <span id="netBadge" class="net-badge on" role="status">Online</span>
   </aside>
@@ -54,6 +57,8 @@
 <script src="data/vocab-extra-2.js"></script>
 <script src="data/vocab-extra-3.js"></script>
 <script src="data/vocab-extra-4.js"></script>
+<script src="data/vocab-extra-5.js"></script>
+<script src="data/grammar-extra.js"></script>
 <script src="data/tutor-prompts.js"></script>
 <script src="data/packs.js"></script>
 <script src="data/audio-index.js"></script>
@@ -62,6 +67,8 @@
 <script src="data/vocab-images.js"></script>
 <script src="data/skills-n5.js"></script>
 <script src="data/practice-n5.js"></script>
+<script src="data/skills-n5b.js"></script>
+<script src="data/listening-n5b.js"></script>
 <script src="data/exam-n5.js"></script>
 <script src="data/kanji-radicals.js"></script>
 <script src="js/content.js"></script>

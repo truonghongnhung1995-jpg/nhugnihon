@@ -85,6 +85,7 @@
       <p class="muted small">Các mẫu ngữ pháp N5 theo thứ tự bài học. Chạm vào từng mẫu để xem cách dùng và ví dụ.</p>
       <div class="legend"><span class="lv-none">Chưa học</span><span class="lv-learning">Đang học</span><span class="lv-known">Đã nhớ</span><span class="lv-master">Thành thạo</span></div>
       ${n5Lessons().map(L => [L, C.lessonGrammar(L)]).filter(([, gs]) => gs.length).map(([L, gs]) => `<h2 class="sub-h"><a href="#lesson/${L.id}">${u.esc(L.title)}</a></h2><div class="grammar-list">${gs.map(g => ui.grammarCard(g, false)).join("")}</div>`).join("") || `<div class="empty">Chưa có nội dung ngữ pháp.</div>`}
+      <h2 class="sub-h">Phân biệt mẫu dễ nhầm và lỗi hay mắc</h2><p class="muted small">Chưa được người bản ngữ rà soát.</p>${(JP.data.grammarTips || []).map(t => `<details class="card gtip"><summary><b>${u.esc(t[0])}</b></summary><p>${u.esc(t[1])}</p><p class="jp" lang="ja">${u.esc(t[2])}</p></details>`).join("")}
       <div class="row wrap"><a class="btn" href="#practice/grammar">Luyện ngữ pháp</a></div>`;
   }
 

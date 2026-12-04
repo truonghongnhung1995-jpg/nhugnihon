@@ -2,13 +2,13 @@
 
 App học tiếng Nhật miễn phí cho người Việt, từ con số 0 đến JLPT N5. Chạy trên trình duyệt, cài được như app, học được khi mất mạng. Không quảng cáo, không API trả phí. Đăng nhập Google **không bắt buộc**, chỉ dùng để đồng bộ tiến độ giữa các máy.
 
-**Phiên bản: 1.16.0** (đọc, nghe, hội thoại, thi thử, chia từ, dịch và viết, tra cứu; nội dung mới chưa được người bản ngữ rà soát; xem `BAO-CAO-N5-MASTER.md`) (giao diện có linh vật heo; biểu tượng app là heo đội nón lá, cài hoa anh đào) · Link: https://truonghongnhung1995-jpg.github.io/nhugnihon/
+**Phiên bản: 1.17.0** (đọc, nghe, hội thoại, thi thử, chia từ, dịch và viết, tra cứu; nội dung mới chưa được người bản ngữ rà soát; xem `BAO-CAO-N5-MASTER.md`) (giao diện có linh vật heo; biểu tượng app là heo đội nón lá, cài hoa anh đào) · Link: https://truonghongnhung1995-jpg.github.io/nhugnihon/
 
 ## 1. Có gì trong app
 
 - **Nhập môn, Hiragana, Katakana:** 31 bài, 221 chữ có thứ tự nét và khung luyện viết.
-- **JLPT N5:** 26 bài, 105 Kanji, 51 mẫu ngữ pháp, bài đọc, bài nghe, kiểm tra chương và đề thi thử.
-- **Từ vựng:** 740 từ (chưa phải từ điển đầy đủ); 326 từ bổ sung chưa được người bản ngữ rà soát.
+- **JLPT N5:** 29 bài, 105 Kanji, 66 mẫu ngữ pháp, bài đọc, bài nghe, kiểm tra chương và đề thi thử.
+- **Từ vựng:** 828 từ (chưa phải từ điển đầy đủ); 414 từ bổ sung chưa được người bản ngữ rà soát. **Đọc** 41 bài, **nghe** 111 bài có câu hỏi, **21** tình huống hội thoại, 5 bộ thi thử.
 - **10 trò chơi** (Luyện tập → Trò chơi), trang thống kê và gợi ý hằng ngày.
 - **Ôn tập ngắt quãng**, luyện tập, kiểm tra, gia sư AI qua prompt, sao lưu và khôi phục.
 

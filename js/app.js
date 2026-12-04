@@ -1,8 +1,9 @@
 /* Khởi động app: định tuyến theo hash, giao diện sáng/tối, trạng thái mạng, service worker (offline). */
 (() => {
   const u = JP.u, S = JP.S;
-  const NAV = {shadow: "practice", exam: "practice", drill: "practice", compose: "practice", search: "home", read: "practice", listen: "practice", talk: "practice", mistakes: "practice", word: "vocab", home: "home", path: "path", lesson: "path", review: "home", kana: "path", vocab: "vocab", practice: "practice", games: "practice", tutor: "tutor", profile: "profile"};
-  const TITLE = {shadow: "Shadowing", exam: "Thi thử", drill: "Chia từ", compose: "Dịch và viết", search: "Tra cứu", read: "Đọc hiểu", listen: "Luyện nghe", talk: "Hội thoại", mistakes: "Lỗi sai", word: "Chi tiết từ", home: "Trang chủ", path: "Lộ trình", lesson: "Bài học", review: "Ôn tập", kana: "Bảng chữ", vocab: "Từ vựng", practice: "Luyện tập", games: "Trò chơi", tutor: "Gia sư AI", profile: "Hồ sơ"};
+  const MOBILE = {home: "home", study: "study", path: "study", lesson: "study", kana: "study", vocab: "study", word: "study", search: "study", practice: "practice", games: "practice", read: "practice", listen: "practice", talk: "practice", exam: "practice", drill: "practice", compose: "practice", shadow: "practice", ontap: "ontap", review: "ontap", mistakes: "ontap", me: "me", profile: "me", tutor: "me"};
+  const NAV = {study: "path", ontap: "ontap", me: "profile", shadow: "practice", exam: "practice", drill: "practice", compose: "practice", search: "vocab", read: "practice", listen: "practice", talk: "practice", mistakes: "ontap", word: "vocab", home: "home", path: "path", lesson: "path", review: "ontap", kana: "path", vocab: "vocab", practice: "practice", games: "practice", tutor: "tutor", profile: "profile"};
+  const TITLE = {study: "Học", ontap: "Ôn tập", me: "Tôi", shadow: "Shadowing", exam: "Thi thử", drill: "Chia từ", compose: "Dịch và viết", search: "Tra cứu", read: "Đọc hiểu", listen: "Luyện nghe", talk: "Hội thoại", mistakes: "Lỗi sai", word: "Chi tiết từ", home: "Trang chủ", path: "Lộ trình", lesson: "Bài học", review: "Ôn tập", kana: "Bảng chữ", vocab: "Từ vựng", practice: "Luyện tập", games: "Trò chơi", tutor: "Gia sư AI", profile: "Hồ sơ"};
 
   /* ----- Giao diện sáng/tối ----- */
   JP.applyTheme = () => {
@@ -21,7 +22,7 @@
     JP.ui.close();
     if (JP.games) JP.games.stop();
     if (window.speechSynthesis) speechSynthesis.cancel();
-    u.$$(".nav a").forEach(x => x.setAttribute("aria-current", x.dataset.nav === NAV[key] ? "page" : "false"));
+    u.$$(".nav a").forEach(x => x.setAttribute("aria-current", x.dataset.nav === (matchMedia("(max-width: 899px)").matches ? MOBILE[key] : NAV[key]) ? "page" : "false"));
     document.title = TITLE[key] + " · Nhugnihon";
     try {
       if (key === "lesson") JP.views.lesson(view, a, b);
