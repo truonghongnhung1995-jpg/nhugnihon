@@ -95,7 +95,7 @@
       if (s.shown) {
         const answer = ok => {
           if (ok) { JP.srs.learn(w.id); s.queue.shift(); } else s.queue.splice(Math.min(3, s.queue.length - 1), 0, s.queue.shift());
-          S.log({act: "answer", item: w.id, ok, skill: "vocab", src: "vocab:learn", k: "learn", new: ok});
+          S.log(Object.assign({act: "answer", item: w.id, ok, skill: "vocab", src: "vocab:learn", k: "learn", new: ok}, ok ? null : {m: {ask: "Học từ mới: tự nhớ lại", show: w.jp, picked: "Chưa nhớ", correct: w.reading + " – " + w.vi, why: "", kind: "self"}}));
           s.shown = false;
           if (s.queue.length) { saveSession(s); return draw(); }
           saveSession(null); finished(root, s.ids);

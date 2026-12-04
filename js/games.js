@@ -271,7 +271,7 @@
       u.$$(".opt", r).forEach(b => b.onclick = () => {
         if (st.done) return; const ok = q.opts[+b.dataset.j] === q.right;
         u.$$(".opt", r).forEach(x => { x.disabled = true; if (q.opts[+x.dataset.j] === q.right) x.classList.add("ok"); });
-        if (!ok) b.classList.add("bad"); answer(ok);
+        if (!ok) b.classList.add("bad"); st.picked = q.opts[+b.dataset.j]; answer(ok);
       });
       u.$("#gSkip", r).onclick = () => { if (!st.done) answer(false); };
     } else if (q.type === "tiles") wireTiles(q, r); else wireType(q, r);
@@ -355,7 +355,14 @@
     /* Xếp ô có sẵn các mảnh của đáp án: chỉ coi là "tự nhớ" khi có từ 3 ô nhiễu trở lên */
     const mode = self || q.type === "choice" || (q.type === "tiles" && q.tiles.length - q.parts.length < 3) ? "recog" : "recall";
     /* Từ chỉ có trong danh sách cặp âm không có thẻ ôn: ghi lịch sử nhưng không tạo thẻ */
-    G.record(q.recordId !== undefined ? q.recordId : id, ok, q.skill, st.game, mode, st.hinted);
+    let detail = null;
+    if (!ok) {
+      const txt = x => u.plain(x == null ? "" : String(x)).trim().slice(0, 200);
+      const inp = u.$("#gIn", r), built = u.$("#gAns", r), picked = st.picked || (inp ? inp.value : built ? built.textContent : "");
+      detail = {ask: txt(q.ask), show: txt(q.show || q.sentence || q.vi || q.say || ""), picked: txt(picked), correct: txt(q.answer), why: txt(info), kind: txt(q.type)};
+    }
+    G.record(q.recordId !== undefined ? q.recordId : id, ok, q.skill, st.game, mode, st.hinted, detail);
+    st.picked = "";
     if (ok) {
       st.right++; st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); st.miss = 0;
       if (++st.run >= 3 && st.level < 3) { st.level++; st.run = 0; }

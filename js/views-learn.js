@@ -239,7 +239,7 @@ JP.views = JP.views || {};
     }
     function rate(q) {
       const id = queue[i], isNew = !!C.vocab[id] && !JP.srs.card(id), r = JP.srs.rate(id, q); n++;
-      S.log({act: "answer", item: id, ok: q > 0, skill: "review", src: "srs", q, k: r.official ? "review" : "practice", iv: r.card ? r.card.iv : 0, new: isNew && q > 0});
+      S.log(Object.assign({act: "answer", item: id, ok: q > 0, skill: "review", src: "srs", q, k: r.official ? "review" : "practice", iv: r.card ? r.card.iv : 0, new: isNew && q > 0}, q > 0 ? null : {m: {ask: "Ôn tập: tự nhớ lại", show: C.label(C.item(id)), picked: "Quên", correct: "", why: "", kind: "self"}}));
       if (q === 0) { again++; queue.splice(Math.min(queue.length, i + 4), 0, id); }
       i++; revealed = false; draw();
     }

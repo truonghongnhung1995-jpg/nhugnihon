@@ -103,11 +103,12 @@
     ["kanji", "Kanji N5", "Nghĩa của chữ, cách đọc trong từ, chọn chữ đúng.", "", "N5"],
     ["kanjiwrite", "Viết Kanji", "Viết theo thứ tự nét trên khung tập viết.", "", "N5"],
     ["grammar", "Ngữ pháp N5", "Trợ từ, chia động từ, mẫu câu của các bài đã học.", "", "N5"],
+    ["mistakes", "Ôn lỗi sai", "Làm lại những câu đang cần sửa trong sổ tay.", ""],
     ["weak", "Ôn mục hay sai", "Chỉ hỏi những chữ, từ, mẫu câu bạn sai nhiều.", ""],
     ["quick", "Kiểm tra nhanh 10 câu", "Tổng hợp, ghi vào kết quả kiểm tra.", ""],
     ["placement", "Kiểm tra đầu vào", "20 câu, gợi ý nên bắt đầu từ đâu.", ""]
   ];
-  const GLYPH = {recog: "あ", confuse: "シ", type: "打", listen: "耳", words: "語", build: "組", sentence: "文", write: "筆", speak: "話", n5words: "言", kanji: "字", kanjiwrite: "書", grammar: "法", weak: "再", quick: "試", placement: "始"};
+  const GLYPH = {recog: "あ", confuse: "シ", type: "打", listen: "耳", words: "語", build: "組", sentence: "文", write: "筆", speak: "話", n5words: "言", kanji: "字", kanjiwrite: "書", grammar: "法", weak: "再", quick: "試", placement: "始", mistakes: "直"};
   /* Chỉ hiện mục luyện N5 khi đã có dữ liệu tương ứng */
   const hasN5 = k => k === "grammar" ? C.grammarList.length > 0 : k === "n5words" ? n5Lessons().some(L => C.lessonWords(L).length) : C.kanjiList.length > 0;
   let scope = "all";
@@ -126,8 +127,9 @@
       <div class="seg" role="group" aria-label="Phạm vi"><button data-sc="hira" aria-pressed="${scope === "hira"}">Hiragana</button><button data-sc="kata" aria-pressed="${scope === "kata"}">Katakana</button><button data-sc="all" aria-pressed="${scope === "all"}">Cả hai</button></div></header>
       ${last ? JP.tiles.next({label: "Làm tiếp", title: P.find(p => p[0] === last.k)[1], pct: u.pct(last.done, last.total), note: `Đã làm ${last.done}/${last.total} câu, còn ${last.total - last.done} câu mới`, href: "#practice/" + last.k, btn: "Làm tiếp", id: "pResume"}) : ""}
       <a class="banner" href="#games"><span class="jp" aria-hidden="true">遊</span><span><b>Trò chơi</b><small>Mưa chữ, Nghe nhanh, Điền từ, Thử thách Kanji, hội thoại và nhiều trò khác. Có thống kê.</small></span></a>
+      <a class="card mk-link" href="#mistakes"><span class="jp" aria-hidden="true">直</span><span><b>Sổ tay lỗi sai</b><small class="muted">${JP.mistakes.count("open")} cần sửa · ${JP.mistakes.count("fixing")} đang sửa</small></span></a>
       <p class="muted small">Bài tập ưu tiên nội dung bạn đã học. Nếu chưa học đủ, app dùng toàn bộ nội dung có sẵn.</p>
-      ${[["Bảng chữ và từ cơ bản (theo phạm vi chọn ở trên)", P.filter(p => !p[4] && !["weak", "quick", "placement"].includes(p[0]))], ["JLPT N5", P.filter(p => p[4] === "N5" && hasN5(p[0]))], ["Tổng hợp", P.filter(p => ["weak", "quick", "placement"].includes(p[0]))]].map(([h, list], i) => `<h2 class="sub-h">${JP.mascot.emblem([1, 4, 3][i])}${h}</h2>
+      ${[["Bảng chữ và từ cơ bản (theo phạm vi chọn ở trên)", P.filter(p => !p[4] && !["mistakes", "weak", "quick", "placement"].includes(p[0]))], ["JLPT N5", P.filter(p => p[4] === "N5" && hasN5(p[0]))], ["Tổng hợp", P.filter(p => ["mistakes", "weak", "quick", "placement"].includes(p[0]))]].map(([h, list], i) => `<h2 class="sub-h">${JP.mascot.emblem([1, 4, 3][i])}${h}</h2>
       <div class="bt-grid">${list.map(tile).join("")}</div>`).join("")}`;
     u.$$("[data-sc]", root).forEach(b => b.onclick = () => { scope = b.dataset.sc; JP.views.practice(root); });
     const rs = u.$("#pResume", root); if (rs) rs.onclick = () => { resume = last; };
@@ -153,8 +155,8 @@
         el.insertAdjacentHTML("afterbegin", `<div class="callout tip"><b>Gợi ý điểm bắt đầu</b><p>${u.esc(rec[1])}</p><p class="small muted">${u.esc(JP.data.placement.note)}</p></div>`);
       };
     }
-    else qs = JP.gen.practice(k, scope, 10);
-    if (k !== "quick" && k !== "placement") {
+    else qs = k === "mistakes" ? JP.mistakes.questions(10) : JP.gen.practice(k, scope, 10);
+    if (k !== "quick" && k !== "placement" && k !== "mistakes") {
       /* Làm tiếp: chỉ sinh số câu còn lại, tiến độ cộng dồn */
       const from = resume && resume.k === k ? resume : null; resume = null;
       const done0 = from ? from.done : 0;
@@ -168,7 +170,7 @@
       opts.onProgress = n => saveLast(done0 + n < total ? {k, done: done0 + n, total} : null);
     }
     root.innerHTML = `<nav class="crumb"><a href="#practice">Luyện tập</a> › ${u.esc(meta[1])}</nav><div id="qz"></div>`;
-    if (!qs.length) { u.$("#qz", root).innerHTML = JP.mascot.empty(k === "weak" ? "cheer" : "think", k === "weak" ? "Chưa có mục hay sai. Hãy làm thêm bài tập, app sẽ tự ghi nhận." : "Chưa có câu hỏi phù hợp."); return; }
+    if (!qs.length) { u.$("#qz", root).innerHTML = JP.mascot.empty(k === "weak" || k === "mistakes" ? "cheer" : "think", k === "weak" ? "Chưa có mục hay sai. Hãy làm thêm bài tập, app sẽ tự ghi nhận." : k === "mistakes" ? "Không còn lỗi nào cần luyện lại. Giỏi lắm!" : "Chưa có câu hỏi phù hợp."); return; }
     JP.quiz.run(u.$("#qz", root), Object.assign({questions: qs}, opts));
   }
 

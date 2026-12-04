@@ -11,7 +11,7 @@ JP.sync = (() => {
   const DELAY = 30000;             /* gửi lên sau 30 giây kể từ thao tác cuối */
   const st = {state: "off", msg: "", last: 0, user: null};
   const subs = new Set();
-  let fb = null, loading = null, user = null, busy = false, again = false, dirty = false, applying = false, timer = null;
+  let fb = null, loading = null, user = null, busy = false, again = false, dirty = false, applying = false, timer = null, retries = 0;
 
   const ls = {
     get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -102,11 +102,14 @@ JP.sync = (() => {
     return new TextDecoder().decode(bytes);
   }
 
+  const conflict = () => Object.assign(new Error("Bản online vừa được máy khác thay đổi. App sẽ tải lại và gộp."), {code: "sync-conflict"});
   async function pull(meta) {
     const {fs, D} = fb, parts = [];
     for (let i = 0; i < meta.chunks; i++) {
       const s = await fs.getDoc(fs.doc(D, "users", user.uid, "chunks", String(i)));
       if (!s.exists()) throw new Error("Bản online bị thiếu một phần. Sẽ gửi lại bản trên máy này.");
+      /* Nhiều phần phải cùng một lần gửi; lệch tức là đang có máy khác ghi dở: đọc lại, không ghép lẫn */
+      if (meta.chunks > 1 && s.data().rev !== meta.rev) throw conflict();
       parts.push(s.data().d.toUint8Array());
     }
     const all = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
@@ -123,8 +126,10 @@ JP.sync = (() => {
       sorted(k.favs || []),
       sorted(Object.entries(k.daily || {}).map(([d, v]) => [d, v.review || 0, v.learn || 0, v.practice || 0, v.test || 0].join("|"))),
       sorted((k.tests || []).map(t => t.t + "|" + t.id)),
-      sorted(o.srs.map(c => c.id + "|" + (c.last || 0))),
-      sorted(o.events.map(e => e.t + "|" + e.act + "|" + (e.item || ""))),
+      sorted(o.srs.map(c => [c.id, c.last || 0, c.right || 0, c.wrong || 0, c.lapses || 0, c.iv, c.due].join("|"))),
+      sorted(o.events.map(S.eventKey)),
+      sorted(Object.entries(k.sessions || {}).map(([d, v]) => d + "|" + v.map(x => x.join(",")).sort().join(";"))),
+      sorted(Object.entries(k.mistakeLog || {}).map(([id, v]) => id + "|" + v.hide + "|" + v.t)),
       sorted(o.notes.map(n => n.t + "|" + (n.title || ""))),
       sorted(Object.entries(k.favLog || {}).map(([id, v]) => id + "|" + v.on + "|" + v.t)),
       sorted(Object.keys(k.noteDel || {})),
@@ -133,25 +138,28 @@ JP.sync = (() => {
     ]);
   }
 
-  async function push() {
+  /* expected: mã phiên bản online đã đọc và gộp. Chỉ ghi khi online vẫn đúng phiên bản đó. */
+  async function push(expected) {
     const {fs, D} = fb;
     setDirty(false);
-    try { await upload(fs, D); } catch (e) { setDirty(true); throw e; }
+    try { await upload(fs, D, expected); } catch (e) { setDirty(true); throw e; }
   }
-  async function upload(fs, D) {
+  async function upload(fs, D, expected) {
     const {enc, bytes} = await pack(S.exportData());
+    /* Một giao dịch Firestore chứa khoảng 10 MiB: vượt thì dừng, giữ nguyên bản online */
+    if (bytes.length > 9e6) throw new Error("Dữ liệu đồng bộ quá lớn. Hãy xuất tệp sao lưu và báo người làm app.");
     const n = Math.max(1, Math.ceil(bytes.length / CHUNK));
     const rev = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    /* Ghi từng nhóm nhỏ (giới hạn 10 MiB mỗi lần ghi), phần thông tin ghi sau cùng */
-    for (let i = 0; i < n; i += 8) {
-      const b = fs.writeBatch(D);
-      for (let j = i; j < Math.min(n, i + 8); j++) b.set(fs.doc(D, "users", user.uid, "chunks", String(j)), {d: fs.Bytes.fromUint8Array(bytes.subarray(j * CHUNK, (j + 1) * CHUNK)), rev});
-      await b.commit();
-    }
-    await fs.setDoc(fs.doc(D, "users", user.uid), {rev, chunks: n, enc, size: bytes.length, schema: 1, app: JP.VERSION, updatedAt: fs.serverTimestamp()});
+    const meta = fs.doc(D, "users", user.uid);
+    /* Đọc lại phiên bản và ghi mọi phần trong cùng một giao dịch: máy khác gửi chen vào thì hủy, không ghi đè */
+    await fs.runTransaction(D, async tx => {
+      const s = await tx.get(meta);
+      if ((s.exists() ? s.data().rev : null) !== expected) throw conflict();
+      for (let j = 0; j < n; j++) tx.set(fs.doc(D, "users", user.uid, "chunks", String(j)), {d: fs.Bytes.fromUint8Array(bytes.subarray(j * CHUNK, (j + 1) * CHUNK)), rev});
+      tx.set(meta, {rev, chunks: n, enc, size: bytes.length, schema: 1, app: JP.VERSION, updatedAt: fs.serverTimestamp()});
+    });
     ls.set("jp-sync-rev-" + user.uid, rev);
   }
-
   async function syncNow(manual) {
     if (!user || !fb) { if (manual) u.toast("Hãy đăng nhập trước."); return; }
     if (!JP.net.online) { set("offline"); return; }
@@ -183,15 +191,17 @@ JP.sync = (() => {
           if (signature(S.parseImport(S.exportData())) !== remoteSig) localHasMore = true;
         }
       }
-      if (dirty || !meta || localHasMore) await push();
+      if (dirty || !meta || localHasMore) await push(meta ? meta.rev : null);
       else if (meta.rev !== known) ls.set("jp-sync-rev-" + user.uid, meta.rev);
       st.last = Date.now(); ls.set("jp-sync-last", String(st.last));
       ls.set("jp-sync-owner", user.uid);
+      retries = 0;
       set("idle");
       if (merged) refreshView();
     } catch (e) {
       console.warn("Đồng bộ lỗi", e);
-      set("error", errMsg(e));
+      if (e.code === "sync-conflict" && retries < 3) { retries++; again = true; set("idle"); }
+      else { retries = 0; set("error", errMsg(e)); }
     } finally {
       busy = false;
       if (again) { again = false; setTimeout(syncNow, 1000); }
@@ -267,6 +277,8 @@ JP.sync = (() => {
 
   return {
     start, signIn, signOut, inApp, resolveOwner, syncNow: () => syncNow(true), configured,
+    /* Chỉ dùng cho tools/test.html: thay Firebase bằng bản giả trong bộ nhớ */
+    useBackend: (backend, who) => { fb = backend; user = who; retries = 0; setDirty(!!backend); },
     get status() { return st; }, get pending() { return dirty; },
     on: f => { subs.add(f); return () => subs.delete(f); }
   };

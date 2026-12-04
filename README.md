@@ -2,7 +2,7 @@
 
 App học tiếng Nhật miễn phí cho người Việt, từ con số 0 đến JLPT N5. Chạy trên trình duyệt, cài được như app, học được khi mất mạng. Không quảng cáo, không API trả phí. Đăng nhập Google **không bắt buộc**, chỉ dùng để đồng bộ tiến độ giữa các máy.
 
-**Phiên bản: 1.11.2** (giao diện có linh vật heo; biểu tượng app là heo đội nón lá, cài hoa anh đào) · Link: https://truonghongnhung1995-jpg.github.io/nhugnihon/
+**Phiên bản: 1.12.0** (đồng bộ an toàn hơn, Sổ tay lỗi sai; xem `BAO-CAO-N5-MASTER.md`) (giao diện có linh vật heo; biểu tượng app là heo đội nón lá, cài hoa anh đào) · Link: https://truonghongnhung1995-jpg.github.io/nhugnihon/
 
 ## 1. Có gì trong app
 

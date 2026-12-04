@@ -50,6 +50,8 @@ JP.S = (() => {
     favLog: {},    /* mã mục → {on, t}: lần bấm yêu thích gần nhất, để việc bỏ yêu thích không bị hồi lại khi gộp */
     noteDel: {},   /* khóa ghi chú đã xóa → thời điểm xóa */
     prefLog: {},   /* cài đặt được đồng bộ → {v, t} */
+    sessions: {},  /* ngày → [[loại, bắt đầu, kết thúc]]: khoảng thời gian học, để gộp hai máy không đếm trùng */
+    mistakeLog: {},/* khóa lỗi sai → {hide, t}: mục người học tự ẩn hoặc mở lại */
     laterLog: {},  /* mã mục → {on, t}: danh sách "cần học lại" do người học tự đánh dấu */
     daily: {},     /* ngày → {review, learn, practice, test} (giây) */
     tests: [],     /* kết quả kiểm tra */
@@ -59,7 +61,8 @@ JP.S = (() => {
     notes: [],
     persistent: false, storageOk: true, loaded: false
   };
-  const KV = ["settings", "lessons", "favs", "daily", "tests", "placement", "favLog", "noteDel", "laterLog", "prefLog"];
+  const KV = ["settings", "lessons", "favs", "daily", "tests", "placement", "favLog", "noteDel", "laterLog", "prefLog", "sessions", "mistakeLog"];
+  const LOGS = ["favLog", "noteDel", "laterLog", "prefLog", "sessions", "mistakeLog"]; /* tệp cũ không có thì coi là rỗng */
   const noteKey = n => n.t + "|" + (n.title || "");
 
   S.load = async function () {
@@ -97,8 +100,10 @@ JP.S = (() => {
   };
 
   /* ----- Sự kiện học tập ----- */
+  const newId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
   S.log = ev => {
     ev.t = Date.now(); ev.day = u.dayKey(ev.t);
+    if (!ev.eid) ev.eid = newId(); /* mã riêng của sự kiện: gộp hay đồng bộ nhiều lần không ghi trùng */
     S.events.push(ev);
     if (S.storageOk) JP.db.add("events", ev).then(id => { ev.id = id; }).catch(e => console.warn(e));
     S.requestPersistOnce();
@@ -119,7 +124,10 @@ JP.S = (() => {
   S.addTime = (kind, sec) => {
     const d = u.dayKey(); const o = S.daily[d] || (S.daily[d] = {review: 0, learn: 0, practice: 0, test: 0});
     o[kind] = (o[kind] || 0) + sec;
-    clearTimeout(S._dt); S._dt = setTimeout(() => saveKV("daily"), 3000);
+    const list = S.sessions[d] || (S.sessions[d] = []), now = Date.now();
+    const last = [...list].reverse().find(x => x[0] === kind);
+    if (last && now - sec * 1000 - last[2] <= 1500) last[2] += sec * 1000; else list.push([kind, now - sec * 1000, now]);
+    clearTimeout(S._dt); S._dt = setTimeout(() => { saveKV("daily"); saveKV("sessions"); }, 3000);
   };
   S.dayTotal = d => { const o = S.daily[d]; return o ? (o.review || 0) + (o.learn || 0) + (o.practice || 0) + (o.test || 0) : 0; };
   /* Một ngày được tính là "có học" khi có ít nhất 1 câu trả lời hoặc 2 phút học */
@@ -154,6 +162,57 @@ JP.S = (() => {
   };
   S.getSnapshot = async () => { try { return S.storageOk ? (await JP.db.get("kv", SNAP)) || "" : ""; } catch (e) { return ""; } };
 
+  /* ----- Gộp dữ liệu hai nơi (nhập tệp, đồng bộ). Gộp lại nhiều lần cho cùng một kết quả. ----- */
+  /* Thẻ ôn: lịch lấy theo thẻ được đụng tới sau cùng, số lần đúng/sai lấy lớn nhất.
+     Nếu thẻ cũ hơn lại có lần quên mà thẻ mới không biết (hai máy học riêng) thì chọn lịch ôn sớm hơn. */
+  S.mergeCard = (a, b) => {
+    if (!a) return b; if (!b) return a;
+    const w = (b.last || 0) > (a.last || 0) ? b : a, l = w === a ? b : a;
+    const m = Object.assign({}, w);
+    ["right", "wrong", "reps", "lapses"].forEach(k => { m[k] = Math.max(w[k] || 0, l[k] || 0); });
+    if (w.seen && l.seen) m.seen = Math.min(w.seen, l.seen);
+    if (l.last && ((l.lapses || 0) > (w.lapses || 0) || (l.wrong || 0) > (w.wrong || 0))) {
+      m.due = Math.min(w.due, l.due); m.iv = Math.min(w.iv, l.iv); m.ease = Math.min(w.ease, l.ease);
+      if (l.relearn) { m.relearn = true; m.prevIv = l.prevIv; }
+    }
+    return m;
+  };
+  /* Gộp các khoảng cùng loại chồng hoặc nối nhau */
+  const joinSpans = list => {
+    const out = [], by = {};
+    list.forEach(x => (by[x[0]] = by[x[0]] || []).push(x));
+    Object.keys(by).sort().forEach(k => {
+      let cur = null;
+      by[k].sort((p, q) => p[1] - q[1]).forEach(x => { if (cur && x[1] <= cur[2]) cur[2] = Math.max(cur[2], x[2]); else out.push(cur = x.slice()); });
+    });
+    return out;
+  };
+  const spanSec = (list, kind) => joinSpans(list.filter(x => x[0] === kind)).reduce((n, x) => n + (x[2] - x[1]) / 1000, 0);
+  /* Thời gian học: phần đã ghi khoảng thì hợp nhất (học trùng giờ chỉ tính một lần, khác giờ thì cộng);
+     phần ghi từ bản cũ (không có khoảng) lấy số lớn hơn. */
+  function mergeTime(daily, sessions) {
+    const old = !sessions;
+    Object.entries(daily || {}).forEach(([d, v]) => {
+      const cur = S.daily[d] || {review: 0, learn: 0, practice: 0, test: 0};
+      const mine = S.sessions[d] || [], theirs = (sessions && sessions[d]) || [];
+      const all = joinSpans(mine.concat(theirs));
+      ["review", "learn", "practice", "test"].forEach(k => {
+        if (old) cur[k] = Math.max(cur[k] || 0, v[k] || 0);
+        else cur[k] = Math.round(Math.max(0, (cur[k] || 0) - spanSec(mine, k), (v[k] || 0) - spanSec(theirs, k)) + spanSec(all, k));
+      });
+      S.daily[d] = cur;
+      if (all.length) S.sessions[d] = all;
+    });
+  }
+  S.eventKey = e => e.eid || e.t + "|" + e.act + "|" + (e.item || "");
+
+  /* Bản lưu tạm trước mỗi lần nhập tệp, để hoàn tác */
+  const UNDO = "truoc-khi-nhap";
+  let undoMem = null;
+  S.backupBeforeImport = async () => { undoMem = {t: Date.now(), data: S.exportData()}; if (S.storageOk) await JP.db.put("kv", undoMem, UNDO); };
+  S.importBackup = async () => { try { return (S.storageOk ? await JP.db.get("kv", UNDO) : undoMem) || null; } catch (e) { return null; } };
+  S.undoImport = async () => { const b = await S.importBackup(); if (!b) throw new Error("Không có bản lưu để hoàn tác."); await S.importData(S.parseImport(b.data), "replace"); };
+
   /* ----- Xuất / nhập dữ liệu ----- */
   S.exportData = () => JSON.stringify({
     app: "nihongo-app", schema: 1, version: JP.VERSION, exportedAt: new Date().toISOString(),
@@ -187,7 +246,9 @@ JP.S = (() => {
     const p = kv.placement;
     if (p !== undefined && p !== null && !(isObj(p) && isNum(p.score) && isNum(p.total))) return "kiểm tra đầu vào";
     if (!o.srs.every(c => isObj(c) && isStr(c.id) && c.id && ["ease", "iv", "due"].every(k => isNum(c[k])) && ["reps", "lapses", "right", "wrong", "seen", "last"].every(k => optNum(c[k])))) return "lịch ôn tập";
-    if (!o.events.every(e => isObj(e) && isNum(e.t) && isStr(e.act) && isDay(e.day))) return "lịch sử học";
+    if (!o.events.every(e => isObj(e) && isNum(e.t) && isStr(e.act) && isDay(e.day) && (e.eid === undefined || isStr(e.eid)) && (e.m === undefined || (isObj(e.m) && Object.values(e.m).every(isStr))))) return "lịch sử học";
+    if (kv.sessions !== undefined && !(isObj(kv.sessions) && Object.entries(kv.sessions).every(([d, v]) => isDay(d) && Array.isArray(v) && v.every(x => Array.isArray(x) && isStr(x[0]) && isNum(x[1]) && isNum(x[2]) && x[2] >= x[1])))) return "khoảng thời gian học";
+    if (kv.mistakeLog !== undefined && !(isObj(kv.mistakeLog) && Object.values(kv.mistakeLog).every(v => isObj(v) && isNum(v.t) && typeof v.hide === "boolean"))) return "sổ lỗi sai";
     if (!o.notes.every(n => isObj(n) && isNum(n.t) && isStr(n.title) && isStr(n.body))) return "ghi chú";
     if (kv.favLog !== undefined && !(isObj(kv.favLog) && Object.values(kv.favLog).every(v => isObj(v) && isNum(v.t) && typeof v.on === "boolean"))) return "lịch sử yêu thích";
     if (kv.noteDel !== undefined && !(isObj(kv.noteDel) && Object.values(kv.noteDel).every(isNum))) return "ghi chú đã xóa";
@@ -202,7 +263,7 @@ JP.S = (() => {
     const strip = a => a.map(x => { const y = Object.assign({}, x); delete y.id; return y; });
     const newEvents = [], newNotes = [];
     if (mode === "replace") {
-      for (const k of KV) S[k] = o.kv[k] !== undefined ? o.kv[k] : (k === "favLog" || k === "noteDel" || k === "laterLog" || k === "prefLog") ? {} : S[k];
+      for (const k of KV) S[k] = o.kv[k] !== undefined ? JSON.parse(JSON.stringify(o.kv[k])) : LOGS.includes(k) ? {} : S[k];
       S.settings = Object.assign({name: "", minutes: 30, romaji: "auto", mode: "path", theme: "system", rate: 0.9, voice: "", motion: "on"}, o.kv.settings || {});
       S.srs = {}; o.srs.forEach(c => { if (c && c.id) S.srs[c.id] = c; });
       S.events = strip(o.events); S.notes = strip(o.notes);
@@ -219,21 +280,19 @@ JP.S = (() => {
       Object.entries(o.kv.noteDel || {}).forEach(([k, t]) => { S.noteDel[k] = Math.max(S.noteDel[k] || 0, t); });
       Object.entries(o.kv.laterLog || {}).forEach(([id, v]) => { if (!S.laterLog[id] || v.t > S.laterLog[id].t) S.laterLog[id] = v; });
       Object.entries(o.kv.prefLog || {}).forEach(([k, v]) => { if (SYNC_PREFS.includes(k) && (!S.prefLog[k] || v.t > S.prefLog[k].t)) { S.prefLog[k] = v; S.settings[k] = v.v; } });
-      Object.entries(o.kv.daily || {}).forEach(([d, v]) => {
-        const cur = S.daily[d]; if (!cur) S.daily[d] = v;
-        else ["review", "learn", "practice", "test"].forEach(k => { cur[k] = Math.max(cur[k] || 0, v[k] || 0); });
-      });
+      mergeTime(o.kv.daily, o.kv.sessions);
+      Object.entries(o.kv.mistakeLog || {}).forEach(([k, v]) => { if (!S.mistakeLog[k] || v.t > S.mistakeLog[k].t) S.mistakeLog[k] = v; });
       const tk = t => t.t + "|" + t.id; const seenT = new Set(S.tests.map(tk));
-      (o.kv.tests || []).forEach(t => { if (!seenT.has(tk(t))) S.tests.push(t); });
-      if (!S.placement && o.kv.placement) S.placement = o.kv.placement;
-      o.srs.forEach(c => { if (c && c.id && (!S.srs[c.id] || (c.last || 0) > (S.srs[c.id].last || 0))) S.srs[c.id] = c; });
-      const ek = e => e.t + "|" + e.act + "|" + (e.item || ""); const seenE = new Set(S.events.map(ek));
-      strip(o.events).forEach(e => { if (!seenE.has(ek(e))) { S.events.push(e); newEvents.push(e); } });
+      (o.kv.tests || []).forEach(t => { if (!seenT.has(tk(t))) { seenT.add(tk(t)); S.tests.push(t); } });
+      if (o.kv.placement && (!S.placement || (o.kv.placement.t || 0) > (S.placement.t || 0))) S.placement = o.kv.placement;
+      o.srs.forEach(c => { if (c && c.id) S.srs[c.id] = S.mergeCard(S.srs[c.id], c); });
+      const seenE = new Set(S.events.map(S.eventKey));
+      strip(o.events).forEach(e => { const k = S.eventKey(e); if (!seenE.has(k)) { seenE.add(k); S.events.push(e); newEvents.push(e); } });
       const gone = S.notes.filter(n => S.noteDel[noteKey(n)]);
       S.notes = S.notes.filter(n => !S.noteDel[noteKey(n)]);
       if (S.storageOk) for (const n of gone) if (n.id !== undefined) await JP.db.del("notes", n.id);
       const seenN = new Set(S.notes.map(noteKey));
-      strip(o.notes).forEach(n => { if (!seenN.has(noteKey(n)) && !S.noteDel[noteKey(n)]) { S.notes.push(n); newNotes.push(n); } });
+      strip(o.notes).forEach(n => { if (!seenN.has(noteKey(n)) && !S.noteDel[noteKey(n)]) { seenN.add(noteKey(n)); S.notes.push(n); newNotes.push(n); } });
     }
     if (S.storageOk) {
       for (const k of KV) await JP.db.put("kv", S[k], k);

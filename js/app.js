@@ -1,8 +1,8 @@
 /* Khởi động app: định tuyến theo hash, giao diện sáng/tối, trạng thái mạng, service worker (offline). */
 (() => {
   const u = JP.u, S = JP.S;
-  const NAV = {word: "vocab", home: "home", path: "path", lesson: "path", review: "home", kana: "path", vocab: "vocab", practice: "practice", games: "practice", tutor: "tutor", profile: "profile"};
-  const TITLE = {word: "Chi tiết từ", home: "Trang chủ", path: "Lộ trình", lesson: "Bài học", review: "Ôn tập", kana: "Bảng chữ", vocab: "Từ vựng", practice: "Luyện tập", games: "Trò chơi", tutor: "Gia sư AI", profile: "Hồ sơ"};
+  const NAV = {mistakes: "practice", word: "vocab", home: "home", path: "path", lesson: "path", review: "home", kana: "path", vocab: "vocab", practice: "practice", games: "practice", tutor: "tutor", profile: "profile"};
+  const TITLE = {mistakes: "Lỗi sai", word: "Chi tiết từ", home: "Trang chủ", path: "Lộ trình", lesson: "Bài học", review: "Ôn tập", kana: "Bảng chữ", vocab: "Từ vựng", practice: "Luyện tập", games: "Trò chơi", tutor: "Gia sư AI", profile: "Hồ sơ"};
 
   /* ----- Giao diện sáng/tối ----- */
   JP.applyTheme = () => {

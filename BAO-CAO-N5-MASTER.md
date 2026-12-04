@@ -1,0 +1,147 @@
+# Đối chiếu đặc tả N5 Master – bản 1.12.0
+
+Ngày 2026-12-04. **Đặc tả chưa hoàn thành.** Đợt này làm xong nhóm P0 mục 1–3 và phần Sổ tay lỗi sai của mục 7. Bản 1.12.0 nằm ở nhánh `n5-master`, **chưa đẩy lên mạng** (link vẫn là 1.11.2).
+
+## 1. Điểm khôi phục
+- Thẻ git `baseline-truoc-n5-master` (trước mọi thay đổi của đợt này); nhánh `main` giữ nguyên.
+- ZIP mã nguồn trước khi sửa: `claude/Nhật/sao-luu/nhugnihon-1.11.2-truoc-n5.zip`.
+
+## 2. Changelog 1.12.0
+
+**Dữ liệu và đồng bộ**
+| Lỗi hoặc nguy cơ | Cách sửa |
+|---|---|
+| Hai máy gửi cùng lúc có thể ghi đè bản online | Ghi bằng giao dịch Firestore, kiểm mã phiên bản; lệch thì tải về, gộp, gửi lại (tối đa 3 lần) |
+| Bản online nhiều phần có thể bị ghép lẫn | Kiểm mã từng phần; lệch thì dừng, không ghi đè |
+| Tệp hoặc bản online có bản ghi lặp bị nhân đôi | Mỗi sự kiện mới có mã riêng `eid`; gộp theo mã |
+| Thẻ ôn học trên hai máy: thẻ mới hơn che mất lần quên | Gộp thẻ: giữ số lần quên, sai lớn nhất và lịch ôn sớm hơn |
+| Thời gian học hai máy trong một ngày bị đếm thiếu | Lưu khoảng thời gian học; hợp nhất, trùng giờ chỉ tính một lần |
+| Kết quả đầu vào mới hơn không thay được bản cũ | Giữ bản làm sau |
+| Nhập tệp sai không quay lại được | Tự lưu trước khi nhập; nút **Hoàn tác lần nhập** |
+
+**Chức năng mới:** Sổ tay lỗi sai (`#mistakes`): lưu câu hỏi, câu trả lời, đáp án, giải thích, kỹ năng, nguồn, số lần sai, trạng thái; lọc theo trạng thái, loại kiến thức, nguồn; luyện lại; ẩn và hiện lại.
+
+**Khác:** sau khi nhập tệp, ở lại trang Đồng bộ & dữ liệu; hộp nhập tệp hiện phiên bản dữ liệu; thêm trang kiểm thử `tools/test.html`.
+
+## 3. Cấu trúc dữ liệu thêm mới
+| Trường | Nội dung |
+|---|---|
+| `events[].eid` | Mã riêng của sự kiện |
+| `events[].m` | Chỉ ở câu sai: `ask, show, picked, correct, why, kind` |
+| `kv.sessions` | `{ngày: [[loại, bắt đầu, kết thúc]]}` |
+| `kv.mistakeLog` | `{khóa lỗi: {hide, t}}` |
+| `kv "truoc-khi-nhap"` | Bản lưu trước lần nhập gần nhất, chỉ trên máy |
+
+**Chuyển đổi:** không cần đổi dữ liệu cũ; trường mới chỉ được thêm. IndexedDB vẫn phiên bản 1, tệp sao lưu vẫn `schema: 1`. Bản cũ đọc được tệp mới (bỏ qua trường lạ).
+**Quay lại bản cũ:** đưa lại mã 1.11.2; dữ liệu học vẫn dùng được.
+
+**Giới hạn còn lại của đồng bộ**
+- Máy chưa cập nhật vẫn ghi theo cách cũ: cần cập nhật mọi máy.
+- Hai máy cùng trả lời đúng một thẻ khi chưa đồng bộ: số lần đúng lấy số lớn hơn, không cộng.
+- Thời gian học ghi trước 1.12.0 không có khoảng, gộp theo số lớn hơn.
+- Sổ lỗi sai: lỗi ghi trước 1.12.0 không có câu trả lời đã chọn.
+- Hoàn tác khi đang đăng nhập: dữ liệu đã gửi lên có thể được gộp trở lại.
+
+## 4. Kiểm thử đợt này
+Môi trường: Windows, trình duyệt Chromium trong ứng dụng Claude, máy chủ tại máy.
+
+| Việc | Kết quả |
+|---|---|
+| `tools/test.html`: dữ liệu, gộp, thẻ ôn, thời gian, sao lưu, đồng bộ với **Firebase giả trong bộ nhớ**, lỗi sai | 25/25 đạt |
+| Làm sai trong bài tập và trò chơi Mưa chữ, mở sổ tay, tải lại trang, luyện lại, ẩn | Đạt |
+| Nhập tệp (gộp) rồi hoàn tác | Đạt |
+| 10 trang ở 375 px, sáng và tối; sổ tay ở 1280 px | Không tràn ngang, không lỗi mở trang |
+| Kiểm tra giáo trình | 0 lỗi, 14 cảnh báo cấp độ từ |
+| 155 tệp offline, 283 tệp âm thanh | Tải được đủ |
+| Tìm khóa bí mật trong `js/`, `data/` theo mẫu thường gặp | Không thấy |
+
+**Chưa kiểm:** Firebase thật; hai thiết bị thật; iPhone, Android; offline và cập nhật service worker ở bản này (khung thử không đăng ký được); micro, giọng đọc thật; các trò chơi khác ngoài Mưa chữ với sổ lỗi sai.
+
+## 5. Ma trận giáo trình N5 hiện có
+
+| Nội dung | Hiện có | Mục tiêu đặc tả | Đánh giá |
+|---|---:|---:|---|
+| Kana | 221 | đầy đủ | Đã có |
+| Kanji | 105 (đủ từ ví dụ và nét) | 100–120 | Đạt số lượng, chưa rà ngôn ngữ |
+| Từ vựng | 414 (345 gắn N5, 7 N4, 62 khác); 327 từ nằm trong bài N5 | 800–1.000 | Chưa đạt |
+| Ngữ pháp | 51 mẫu, mỗi mẫu 1–2 ví dụ | bao phủ N5 | Chưa đối chiếu độ bao phủ |
+| Bài đọc | 3 đoạn | 40–60 | Chưa đạt |
+| Nghe | 20 khối hội thoại, 8 câu bài nghe, 12 hội thoại trò chơi | 60–100 bài | Chưa đạt |
+| Hội thoại theo chủ đề | rải trong bài và trò chơi | 20–30 | Chưa đạt |
+| Thi thử | 1 bộ (50 câu, 40 phút), chưa tách 3 phần | 5 bộ theo cấu trúc JLPT | Chưa đạt |
+| Âm người bản xứ | 283 tệp từ ghép; 232 từ vựng dùng được | | Câu, hội thoại dùng giọng máy |
+
+| Bài | Tên | Từ | Kanji | Ngữ pháp | Câu soạn sẵn | Hội thoại |
+|---|---|---:|---:|---:|---:|---:|
+| L2-01 | Tự giới thiệu | 20 | 6 | 5 | 2 | 1 |
+| L2-02 | Đây là gì? Của ai? | 23 | 4 | 3 | 2 | 1 |
+| L2-03 | Số đếm, giá tiền, nơi chốn | 24 | 14 | 2 | 2 | 1 |
+| L2-04 | Giờ giấc | 18 | 7 | 2 | 2 | 1 |
+| L2-05 | Ngày, thứ, tháng | 17 | 9 | 2 | 2 | 1 |
+| L2-07 | Một ngày của tôi | 12 | 3 | 3 | 2 | 1 |
+| L2-08 | Đi lại | 16 | 8 | 3 | 2 | 1 |
+| L2-09 | Ăn uống và mua sắm | 22 | 8 | 2 | 2 | 1 |
+| L2-10 | Rủ rê và hẹn gặp | 15 | 4 | 3 | 2 | 1 |
+| L2-12 | Tính từ | 17 | 8 | 3 | 2 | 1 |
+| L2-13 | Thời tiết và so sánh | 17 | 4 | 4 | 2 | 1 |
+| L2-14 | Sở thích và lý do | 15 | 3 | 3 | 2 | 1 |
+| L2-15 | Có gì, ở đâu | 20 | 10 | 2 | 2 | 1 |
+| L2-16 | Thiên nhiên và cách đếm | 18 | 6 | 1 | 2 | 1 |
+| L2-18 | Thể て và lời nhờ | 15 | 6 | 2 | 2 | 1 |
+| L2-19 | Gia đình và việc đang làm | 19 | 5 | 2 | 2 | 1 |
+| L2-20 | Thể ない và điều không nên | 14 | 0 | 2 | 2 | 1 |
+| L2-21 | Mong muốn | 12 | 0 | 3 | 2 | 1 |
+| L2-22 | Trước và sau | 14 | 0 | 4 | 2 | 1 |
+| L2-24 | Đọc hiểu | – | – | – | 7 | – |
+| L2-25 | Nghe hiểu | – | – | – | 8 | 1 |
+
+Kiểm tra chương: L2-06, 11, 17, 23 (30 câu). Thi thử: L2-26.
+
+**Rà soát tiếng Nhật:** chưa thực hiện trong đợt này. Ví dụ, hội thoại, bài đọc do app soạn **chưa được người bản ngữ rà soát**. Mục kiến thức chưa có trường nguồn tham khảo và trạng thái rà soát.
+
+## 6. Trạng thái theo từng mục đặc tả
+“Đạt (bản trước)” nghĩa là đã kiểm ở bản trước, đợt này không kiểm lại toàn bộ.
+
+| Mục | Hạng mục | Trạng thái | Còn thiếu |
+|---|---|---|---|
+| IV | Vòng học, mức độ nắm kiến thức | Chưa đạt | Mới có 4 mức theo khoảng cách ôn |
+| V | Giáo trình, ma trận, cấu trúc bài | Chưa đạt | Ma trận mới ở mức số lượng; thiếu nguồn, điều kiện, trạng thái rà soát; bổ sung nội dung |
+| VI | Kana | Đã có, đạt (bản trước) | Chế độ kiểm tra toàn bảng chưa kiểm lại |
+| VII | Kanji | Chưa đạt | Bộ thủ, chữ dễ nhầm cho mọi chữ |
+| VIII | Từ vựng | Chưa đạt | Số lượng; chủ đề cho mọi từ; quan hệ nhiều cách đọc |
+| IX | Ngữ pháp | Chưa đạt | Chia động từ, tính từ, sửa lỗi, dịch, tự đặt câu; lỗi người Việt hay mắc |
+| X | Nghe | Chưa đạt | Trung tâm Nghe, chính tả, đủ số bài |
+| XI | Nói | Chưa đạt | Shadowing, đóng vai |
+| XII | Đọc | Chưa đạt | 37 bài trở lên |
+| XIII | Viết | Chưa đạt | Viết câu, dịch Việt–Nhật, viết đoạn ngắn |
+| XIV | Hội thoại | Chưa đạt | Đủ tình huống, đóng vai |
+| XV | SRS | Đã nâng cấp (gộp), đạt trong kiểm thử | Phân biệt đoán; đề xuất giảm bài mới khi tồn đọng |
+| XVI | Sổ tay lỗi sai | Đã nâng cấp, đạt | Lọc theo chủ đề; phân loại kiểu lỗi |
+| XVII | Trò chơi | Đạt (bản trước) | Hai trò dùng hình; mô tả mục tiêu giáo dục |
+| XVIII | Kiểm tra, thi thử | Chưa đạt | 5 bộ đề, 3 phần, thời gian đúng dạng thi |
+| XIX | Từ điển | Chưa đạt | Tra chung Kanji, ngữ pháp, Kana |
+| XX | Gia sư (prompt) | Đạt (bản trước) | Thêm ngữ cảnh lỗi sai từ sổ tay |
+| XXI | Dashboard | Chưa đạt | Đề xuất theo lượng ôn và điểm yếu |
+| XXII | Thống kê | Chưa đạt | Xu hướng, tỉ lệ nhớ |
+| XXIII | UI/UX | Chưa đạt | Mobile 4–5 mục (hiện 6); nhóm Ôn tập, Kiểm tra; rà trợ năng |
+| XXIV | Kiến trúc dữ liệu | Đạt một phần | Phiên bản nội dung cho mỗi mục |
+| XXV.1 | Offline | Chưa kiểm thử | Kiểm trên thiết bị, quản lý dung lượng |
+| XXV.2 | Đồng bộ | Đã nâng cấp, đạt với Firebase giả | Chưa kiểm Firebase thật, hai thiết bị |
+| XXV.3 | Sao lưu, khôi phục | Đã nâng cấp, đạt | |
+| XXVI | Bảo mật | Chưa kiểm thử | Mới tìm khóa bí mật; chưa rà XSS, Rules |
+| XXVII | Kiểm định nội dung | Đạt một phần | Rà ngôn ngữ; trạng thái rà soát |
+| XXIX | Tình huống nghiệm thu | Chưa đạt | Xem mục 4 |
+| XXX | Bàn giao | Chưa đạt | Chỉ bàn giao khi các mục trên xong |
+| P2 | AI trực tiếp, chấm phát âm, nhận chữ viết | Không áp dụng | Đặc tả xếp chưa bắt buộc |
+
+## 7. Việc tiếp theo, theo thứ tự P0
+1. Khung rà soát: nguồn tham khảo, chủ đề, điều kiện, trạng thái rà soát cho mỗi mục.
+2. Nội dung: đọc, nghe, hội thoại soạn từ kiến thức đã có, gắn “chưa rà soát”; mở rộng từ vựng theo từng đợt có nguồn đối chiếu.
+3. Trung tâm Nghe, Đọc, Viết, Nói và bài luyện ngữ pháp dạng sản sinh.
+4. Thi thử: khung 3 phần, đối chiếu cấu trúc JLPT hiện hành, rồi làm đủ 5 bộ.
+5. SRS phần còn lại, dashboard, thống kê, điều hướng.
+
+## 8. Điều không tự giải quyết được
+- Rà soát tiếng Nhật ở mức người bản ngữ: cần người rành tiếng Nhật.
+- Âm thanh người bản xứ cho câu, hội thoại: chưa có nguồn miễn phí được xác nhận quyền dùng. Phương án thay: giọng máy, ghi rõ.
+- Thử thiết bị thật, đồng bộ tài khoản thật: cần bạn.

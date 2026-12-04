@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Kiểm thử Nhugnihon</title>
+<style>body{font:14px/1.5 monospace;padding:16px}.f{color:#b00020}.p{color:#1b6e3c}</style></head>
+<body><h1>Kiểm thử dữ liệu, gộp, đồng bộ, lỗi sai</h1><div id="out">Đang chạy…</div><div id="toast" hidden></div><div id="view" hidden></div>
+<script>
+/* Không đụng dữ liệu thật: localStorage thay bằng bản trong bộ nhớ, IndexedDB không được dùng (storageOk = false). */
+const mem = new Map();
+Object.defineProperty(window, "localStorage", {value: {getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k)}});
+</script>
+<script>
+(async () => {
+  const load = src => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.body.appendChild(s); });
+  const index = await (await fetch("../index.html")).text();
+  const files = [...index.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(f => f !== "js/app.js");
+  window.JP = window.JP || {};
+  for (const f of files) { if (f.startsWith("js/views") || f === "js/mistakes.js" || f === "js/vocab-learn.js") JP.views = JP.views || {}; await load("../" + f); }
+  const S = JP.S, u = JP.u, results = [];
+  S.storageOk = false;
+  const KV = ["settings", "lessons", "favs", "daily", "tests", "placement", "favLog", "noteDel", "laterLog", "prefLog", "sessions", "mistakeLog"];
+  const blank = () => { KV.forEach(k => S[k] = ["favs", "tests"].includes(k) ? [] : k === "placement" ? null : {}); S.settings = {name: "", minutes: 30, romaji: "auto", mode: "path", theme: "system", rate: 0.9, voice: "", motion: "on"}; S.srs = {}; S.events = []; S.notes = []; };
+  const snap = () => S.parseImport(S.exportData());
+  const use = async o => { blank(); await S.importData(o, "replace"); };
+  const eq = (a, b, msg) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((msg || "") + " nhận " + JSON.stringify(a) + ", cần " + JSON.stringify(b)); };
+  const ok = (c, msg) => { if (!c) throw new Error(msg || "sai"); };
+  async function test(name, fn) { blank(); try { await fn(); results.push([true, name]); } catch (e) { results.push([false, name + " — " + e.message]); } }
+
+  await test("Dữ liệu giáo trình không có lỗi cấu trúc", () => eq(JP.validate().errors, []));
+  await test("Giữ đủ 414 từ và mọi mã gốc", () => { eq(JP.C.vocabList.length, 414); const base = JP.data.vocabBaseline; ok(base, "thiếu mốc"); const ids = Array.isArray(base) ? base : String(base).split(/[\s,]+/); eq(ids.filter(i => i && !JP.C.vocab[i]).length, 0, "mã mất"); });
+  await test("Mỗi sự kiện mới có mã riêng", () => { S.log({act: "x"}); S.log({act: "x"}); ok(S.events[0].eid && S.events[0].eid !== S.events[1].eid); });
+  await test("Gộp cùng một bản nhiều lần không nhân đôi", async () => {
+    S.answer("w-mizu", false, "vocab", "practice:words"); S.answer("w-eki", true, "vocab", "practice:words"); S.addTest({id: "q", name: "q", score: 1, total: 2, pass: false});
+    const o = snap(), n = S.events.length; await S.importData(o, "merge"); await S.importData(o, "merge"); eq(S.events.length, n); eq(S.tests.length, 1); });
+  await test("Tệp có bản ghi lặp chỉ nhận một lần", async () => { S.log({act: "x"}); const o = snap(); o.events.push(Object.assign({}, o.events[0])); blank(); await S.importData(o, "merge"); eq(S.events.length, 1); });
+  await test("Hai sự kiện cùng thời điểm, khác mã, đều được giữ", async () => { const d = u.dayKey(1000); const o = snap(); o.events = [{t: 1000, day: d, act: "answer", item: "w-mizu", ok: true, eid: "a"}, {t: 1000, day: d, act: "answer", item: "w-mizu", ok: false, eid: "b"}]; await S.importData(o, "merge"); eq(S.events.length, 2); });
+  await test("Sự kiện cũ không có mã vẫn gộp đúng", async () => { const d = u.dayKey(1000); S.events = [{t: 1000, day: d, act: "answer", item: "w-mizu", ok: true}]; const o = snap(); await S.importData(o, "merge"); eq(S.events.length, 1); });
+
+  const card = x => Object.assign({id: "w-mizu", ease: 2.5, iv: 3, reps: 2, lapses: 0, right: 2, wrong: 0, due: 5000, seen: 100, last: 1000}, x);
+  await test("Thẻ ôn: máy kia có lần quên thì không bị mất, lịch chọn sớm hơn", () => {
+    const forgot = card({iv: 0, lapses: 1, wrong: 1, due: 1500, last: 1100, relearn: true, prevIv: 3}), good = card({iv: 8, reps: 3, right: 3, due: 9000, last: 1200});
+    const m = S.mergeCard(good, forgot); eq([m.lapses, m.wrong, m.right, m.iv, m.due, m.relearn], [1, 1, 3, 0, 1500, true]);
+    eq(S.mergeCard(forgot, good), m, "đổi thứ tự"); eq(S.mergeCard(m, forgot), m, "gộp lại"); eq(S.mergeCard(m, good), m, "gộp lại 2"); });
+  await test("Thẻ ôn: bản cũ hơn của cùng một mạch học không kéo lùi lịch", () => { const a = card({}), b = card({iv: 8, reps: 3, right: 3, due: 9000, last: 2000}); eq(S.mergeCard(a, b), b); eq(S.mergeCard(b, a), b); });
+
+  const day = "2026-12-04", at = Date.parse(day + "T08:00:00");
+  const withTime = (from, sec) => { blank(); S.daily = {[day]: {review: 0, learn: sec, practice: 0, test: 0}}; S.sessions = {[day]: [["learn", at + from * 1000, at + (from + sec) * 1000]]}; return snap(); };
+  await test("Thời gian học hai máy khác giờ được cộng, gộp lại không tăng", async () => { const b = withTime(1000, 200), a = withTime(0, 100); await use(a); await S.importData(b, "merge"); eq(S.daily[day].learn, 300); await S.importData(b, "merge"); await S.importData(a, "merge"); eq(S.daily[day].learn, 300); });
+  await test("Thời gian học trùng giờ chỉ tính một lần", async () => { const b = withTime(50, 100), a = withTime(0, 100); await use(a); await S.importData(b, "merge"); eq(S.daily[day].learn, 150); });
+  await test("Gộp từ máy chạy bản cũ: lấy số lớn hơn, không cộng trùng", async () => { const a = withTime(0, 100); await use(a); const old = snap(); delete old.kv.sessions; old.kv.daily[day].learn = 400; await S.importData(old, "merge"); eq(S.daily[day].learn, 400); await S.importData(old, "merge"); eq(S.daily[day].learn, 400); });
+  await test("Đếm giờ thật tạo khoảng liền nhau", () => { S.addTime("learn", 5); S.addTime("learn", 5); const d = u.dayKey(); eq(S.daily[d].learn, 10); eq(S.sessions[d].length, 1); eq((S.sessions[d][0][2] - S.sessions[d][0][1]) / 1000, 10); });
+
+  await test("Bản sao lưu cũ (không có trường mới) vẫn nhập được", () => { const o = JSON.parse(S.exportData()); delete o.kv.sessions; delete o.kv.mistakeLog; ok(S.parseImport(JSON.stringify(o))); });
+  await test("Bản sao lưu hỏng ở trường mới bị từ chối", () => { for (const [k, v] of [["sessions", {"2026-12-04": [["learn", 5, 1]]}], ["mistakeLog", {x: {hide: "yes", t: 1}}]]) { const o = JSON.parse(S.exportData()); o.kv[k] = v; let bad = false; try { S.parseImport(JSON.stringify(o)); } catch (e) { bad = true; } ok(bad, k); } });
+  await test("Hoàn tác nhập đưa dữ liệu về như trước", async () => { S.answer("w-mizu", false, "vocab", "practice:words"); const other = snap(); blank(); S.answer("w-eki", true, "vocab", "practice:words"); const before = S.events.map(S.eventKey); await S.backupBeforeImport(); await S.importData(other, "replace"); ok(S.events[0].item === "w-mizu"); await S.undoImport(); eq(S.events.map(S.eventKey), before); });
+
+  /* ----- Đồng bộ với Firebase giả trong bộ nhớ ----- */
+  function fakeCloud() {
+    const docs = new Map(); const c = {docs, before: null, commits: 0};
+    const snapOf = p => ({exists: () => docs.has(p), data: () => docs.get(p)});
+    c.fb = {D: {}, A: {}, auth: {}, fs: {
+      doc: (D, ...p) => p.join("/"), getDoc: async p => snapOf(p), serverTimestamp: () => 0,
+      Bytes: {fromUint8Array: a => { const copy = a.slice(); return {toUint8Array: () => copy}; }},
+      runTransaction: async (D, fn) => { if (c.before) { const f = c.before; c.before = null; await f(); } const w = []; await fn({get: async p => snapOf(p), set: (p, v) => w.push([p, v])}); w.forEach(([p, v]) => docs.set(p, v)); c.commits++; }
+    }};
+    c.read = async () => { const m = docs.get("users/me"); const bytes = docs.get("users/me/chunks/0").d.toUint8Array(); const text = m.enc === "gz" ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text() : new TextDecoder().decode(bytes); return JSON.parse(text); };
+    return c;
+  }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const settle = async () => { for (let i = 0; i < 100; i++) { await wait(100); if (JP.sync.status.state !== "syncing" && !JP.sync.pending) return; } };
+  const answers = o => o.events.filter(e => e.act === "answer").map(e => e.item).sort();
+  await test("Đồng bộ: máy khác gửi chen vào thì không ghi đè, tự tải về gộp lại", async () => {
+    mem.clear(); const cloud = fakeCloud(); JP.sync.useBackend(cloud.fb, {uid: "me"});
+    S.answer("w-eki", true, "vocab", "practice:words"); await JP.sync.syncNow(); await settle(); eq(answers(await cloud.read()), ["w-eki"]);
+    /* Máy B chuẩn bị bản của mình (đã có câu của A) */
+    const mine = snap(); S.answer("w-mizu", false, "vocab", "practice:words"); const fromB = S.exportData(); await use(mine);
+    S.answer("w-gakkou", true, "vocab", "practice:words"); JP.sync.useBackend(cloud.fb, {uid: "me"}); let raced = false;
+    cloud.before = async () => { raced = true; const bytes = new Uint8Array(await new Response(new Blob([fromB]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()); cloud.docs.set("users/me/chunks/0", {d: cloud.fb.fs.Bytes.fromUint8Array(bytes), rev: "B"}); cloud.docs.set("users/me", {rev: "B", chunks: 1, enc: "gz"}); };
+    await JP.sync.syncNow(); await wait(2500); await settle(); ok(raced, "chưa tạo được tình huống chen vào");
+    eq(answers(await cloud.read()), ["w-eki", "w-gakkou", "w-mizu"], "bản online"); eq(answers(snap()), ["w-eki", "w-gakkou", "w-mizu"], "trên máy"); eq(JP.sync.status.state, "idle"); });
+  await test("Đồng bộ lặp lại không đổi dữ liệu và không gửi thừa", async () => {
+    mem.clear(); const cloud = fakeCloud(); JP.sync.useBackend(cloud.fb, {uid: "me"}); S.answer("w-eki", false, "vocab", "practice:words"); S.addTime("practice", 5);
+    await JP.sync.syncNow(); await settle(); const a = S.exportData().replace(/"exportedAt":"[^"]+"/, ""); const n = cloud.commits;
+    localStorage.removeItem("jp-sync-rev-me"); await JP.sync.syncNow(); await settle(); eq(S.exportData().replace(/"exportedAt":"[^"]+"/, ""), a); ok(cloud.commits - n <= 1, "gửi " + (cloud.commits - n)); });
+  await test("Đồng bộ: bản online nhiều phần bị lệch thì dừng, không ghi đè", async () => {
+    mem.clear(); const cloud = fakeCloud(); JP.sync.useBackend(cloud.fb, {uid: "me"}); S.answer("w-eki", true, "vocab", "x");
+    cloud.docs.set("users/me", {rev: "new", chunks: 2, enc: "plain"}); cloud.docs.set("users/me/chunks/0", {rev: "new", d: cloud.fb.fs.Bytes.fromUint8Array(new Uint8Array([1]))}); cloud.docs.set("users/me/chunks/1", {rev: "old", d: cloud.fb.fs.Bytes.fromUint8Array(new Uint8Array([2]))});
+    await JP.sync.syncNow(); await wait(5000); eq(cloud.commits, 0); eq(JP.sync.status.state, "error"); eq(S.events.length, 1); });
+  JP.sync.useBackend(null, null);
+
+  /* ----- Sổ tay lỗi sai ----- */
+  const ev = (d, okk, x) => Object.assign({t: Date.parse("2026-12-0" + d + "T09:00:00") + S.events.length, day: "2026-12-0" + d, act: "answer", item: "w-mizu", ok: okk, skill: "vocab", src: "practice:words", eid: "e" + S.events.length}, x);
+  const status = () => JP.mistakes.list()[0].status;
+  await test("Lỗi sai: đúng cùng một ngày nhiều lần chưa tính là khắc phục", () => { S.events.push(ev(1, false)); eq(status(), "open"); S.events.push(ev(2, true)); S.events.push(ev(2, true)); eq(status(), "fixing"); S.events.push(ev(3, true)); eq(status(), "fixed"); S.events.push(ev(4, false)); eq(status(), "open"); eq(JP.mistakes.list()[0].count, 2); });
+  await test("Lỗi sai: đúng nhờ gợi ý hoặc chỉ chọn trong trò chơi không tính", () => { S.events.push(ev(1, false)); S.events.push(ev(2, true, {hint: true})); S.events.push(ev(3, true, {mode: "recog"})); eq(status(), "open"); });
+  await test("Lỗi sai: ẩn, hiện lại, và sai mới thì hiện ra", () => { S.events.push(ev(1, false)); JP.mistakes.setHidden("w-mizu", true); eq(status(), "hidden"); JP.mistakes.setHidden("w-mizu", false); eq(status(), "open"); S.mistakeLog["w-mizu"] = {hide: true, t: 1}; eq(status(), "open"); });
+  await test("Lỗi sai: câu soạn sẵn của bài luyện lại được", () => { const L = Object.values(JP.C.lessons).find(x => (x.exercises || []).length); S.answer(null, false, "lesson", L.id + "#0", {m: {ask: "a", show: "", picked: "b", correct: "c", why: "", kind: "mc"}}); const x = JP.mistakes.list()[0]; eq(x.key, L.id + "#0"); eq(JP.mistakes.questions(5).length, 1); S.answer(null, true, "lesson", L.id + "#0"); eq(JP.mistakes.list()[0].status, "fixing"); });
+  await test("Lỗi sai: mọi loại kiến thức đều tạo được câu luyện lại", () => { const ids = [JP.C.kanaList[0].id, "w-mizu", JP.C.kanjiList[0].id, JP.C.grammarList[0].id]; ids.forEach(id => S.answer(id, false, "x", "practice:x")); eq(JP.mistakes.questions(10).length, 4); });
+  await test("Ôn lịch: quy tắc từ vựng không đổi", () => { JP.srs.learn("w-mizu"); const c = JP.srs.card("w-mizu"); eq([c.iv, c.reps, c.lapses], [1, 0, 0]); const g = JP.srs.grade("w-mizu", 0); eq([g.iv, g.lapses, g.relearn], [0, 1, true]); });
+
+  const bad = results.filter(r => !r[0]);
+  document.getElementById("out").innerHTML = `<p id="sum"><b>${results.length - bad.length}/${results.length} đạt</b></p>` + results.map(r => `<div class="${r[0] ? "p" : "f"}">${r[0] ? "ĐẠT" : "LỖI"} · ${u.esc(r[1])}</div>`).join("");
+  document.title = `${results.length - bad.length}/${results.length}`;
+})().catch(e => { document.getElementById("out").textContent = "Không chạy được: " + e.message + " " + e.stack; });
+</script></body></html>

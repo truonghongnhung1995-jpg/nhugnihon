@@ -169,7 +169,7 @@ JP.GC = (() => {
 
   /* ----- Ghi kết quả ----- */
   /* mode: "recall" tự nhớ ra, "recog" chọn/nhận ra. hint: có dùng gợi ý. */
-  const record = (id, ok, skill, game, mode, hint) => S.answer(id, ok, skill, "game:" + game, Object.assign({game, mode, hint: !!hint}, /^(dlg|rep):/.test(id || "") ? {noSrs: true} : null));
+  const record = (id, ok, skill, game, mode, hint, m) => S.answer(id, ok, skill, "game:" + game, Object.assign({game, mode, hint: !!hint}, m ? {m} : null, /^(dlg|rep):/.test(id || "") ? {noSrs: true} : null));
   const finish = (game, r) => S.log({act: "game", item: game, score: r.score, total: r.total, streak: r.streak, mode: r.mode});
   const best = game => S.events.filter(e => e.act === "game" && e.item === game && e.mode === "challenge").reduce((a, e) => ({score: Math.max(a.score, e.score || 0), streak: Math.max(a.streak, e.streak || 0)}), {score: 0, streak: 0});
 

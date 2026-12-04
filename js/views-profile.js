@@ -46,7 +46,7 @@
       </div>
       <section class="card"><h2>Kết quả kiểm tra</h2><p class="muted small">Điểm luyện tập trong app, không phải điểm thi JLPT chính thức.</p>
         ${tests.length ? `<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Bài</th><th>Điểm</th><th>Kết quả</th></tr></thead><tbody>${tests.map(t => `<tr><td class="num">${new Date(t.t).toLocaleDateString("vi-VN")}</td><td>${u.esc(t.name)}</td><td class="num">${t.score}/${t.total}</td><td>${t.pass ? '<span class="badge ok">Đạt</span>' : '<span class="badge">Chưa đạt</span>'}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">Chưa làm bài kiểm tra nào.</p>`}</section>
-      <section class="card"><h2>Nội dung hay sai</h2>${(() => { const w = JP.srs.weak(20); return w.length ? `<div class="row wrap">${w.map(id => { const it = C.item(id); return `<span class="chip jp">${u.esc(C.label(it))}</span>`; }).join("")}</div><a class="btn small" href="#practice/weak">Luyện các mục này</a>` : `<p class="muted small">Chưa có.</p>`; })()}</section>`;
+      <section class="card"><h2>Nội dung hay sai</h2>${(() => { const w = JP.srs.weak(20); return w.length ? `<div class="row wrap">${w.map(id => { const it = C.item(id); return `<span class="chip jp">${u.esc(C.label(it))}</span>`; }).join("")}</div><a class="btn small" href="#practice/weak">Luyện các mục này</a>` : `<p class="muted small">Chưa có.</p>`; })()}<a class="btn small ghost" href="#mistakes">Mở sổ tay lỗi sai</a></section>`;
     u.$$("[data-r]", el).forEach(b => b.onclick = () => { chartRange = +b.dataset.r; overview(el); });
   }
   const card = (v, l, sub) => `<div class="stat-card"><b class="num">${v}</b><span>${l}</span>${sub ? `<small class="muted">${u.esc(sub)}</small>` : ""}</div>`;
@@ -125,7 +125,7 @@
       <section class="card"><h2>Sao lưu và khôi phục</h2>
         <p class="small">Bản sao lưu gồm: tiến độ bài học, lịch ôn tập, lịch sử trả lời, kết quả kiểm tra, từ yêu thích, ghi chú gia sư và cài đặt.</p>
         <div class="row wrap"><button class="btn primary" id="exp">Xuất dữ liệu (.json)</button><label class="btn" for="impFile">Chọn tệp để nhập</label><input type="file" id="impFile" accept="application/json,.json" hidden></div>
-        <div id="impBox"></div><div id="snapBox"></div></section>
+        <div id="impBox"></div><div id="undoBox"></div><div id="snapBox"></div></section>
       <section class="card"><h2>Kiểm tra dữ liệu giáo trình</h2><p class="muted small">Tìm dữ liệu trùng, thiếu trường, liên kết sai hoặc đáp án không hợp lệ.</p><button class="btn" id="val">Chạy kiểm tra</button><div id="valOut"></div></section>
       <section class="card"><h2>Tính năng cần Internet</h2><ul class="bullets small">
         <li>Nhận diện giọng nói trong Luyện nói (trình duyệt gửi âm thanh lên máy chủ của trình duyệt để nhận diện).</li>
@@ -198,6 +198,17 @@
     };
     u.$("#upd", el).onclick = () => JP.checkUpdate(true);
     u.$("#exp", el).onclick = () => { u.download("nihongo-sao-luu-" + u.dayKey() + ".json", S.exportData()); u.toast("Đã tạo tệp sao lưu."); };
+    S.importBackup().then(b => {
+      const box = u.$("#undoBox", el); if (!b || !box) return;
+      box.innerHTML = `<p class="small muted">App đã lưu tiến độ ngay trước lần nhập tệp lúc ${u.esc(new Date(b.t).toLocaleString("vi-VN"))}.${JP.sync.status.user ? " Bạn đang đăng nhập đồng bộ: phần đã gửi lên mạng có thể được gộp trở lại ở lần đồng bộ sau." : ""}</p>
+        <div class="row wrap"><button class="btn small" id="undoImp">Hoàn tác lần nhập</button><button class="btn small ghost" id="undoGet">Tải bản lưu đó (.json)</button></div>`;
+      u.$("#undoGet", box).onclick = () => u.download("nhugnihon-truoc-khi-nhap-" + u.dayKey(b.t) + ".json", b.data);
+      u.$("#undoImp", box).onclick = async ev => {
+        const btn = ev.currentTarget; if (btn.dataset.c !== "1") { btn.dataset.c = "1"; btn.textContent = "Xác nhận hoàn tác (bỏ thay đổi sau lúc đó)"; return; }
+        u.download("nhugnihon-truoc-khi-hoan-tac-" + u.dayKey() + ".json", S.exportData());
+        try { await S.undoImport(); u.toast("Đã hoàn tác."); JP.applyTheme(); JP.views.profile(u.$("#view"), "data"); } catch (err) { u.toast(err.message, 6000); }
+      };
+    });
     S.getSnapshot().then(snap => {
       const box = u.$("#snapBox", el); if (!snap || !box) return;
       box.innerHTML = `<p class="small muted">App đã giữ một ảnh chụp tiến độ trên máy này trước khi cập nhật lên 1.6.1.</p><button class="btn small" id="snapGet">Tải ảnh chụp đó (.json)</button>`;
@@ -207,16 +218,17 @@
       const f = e.target.files[0]; if (!f) return; const box = u.$("#impBox", el);
       try {
         const o = S.parseImport(await f.text());
-        box.innerHTML = `<div class="callout tip"><b>Tệp hợp lệ</b><p>Xuất ngày ${u.esc(new Date(o.exportedAt).toLocaleString("vi-VN"))}: ${Object.keys(o.kv.lessons || {}).length} bài, ${o.srs.length} thẻ ôn, ${o.events.length} câu trả lời, ${o.notes.length} ghi chú.</p>
+        box.innerHTML = `<div class="callout tip"><b>Tệp hợp lệ</b><p>Bản app ${u.esc(o.version || "không rõ")}, cấu trúc dữ liệu ${o.schema}. Xuất ngày ${u.esc(new Date(o.exportedAt).toLocaleString("vi-VN"))}: ${Object.keys(o.kv.lessons || {}).length} bài, ${o.srs.length} thẻ ôn, ${o.events.length} câu trả lời, ${o.notes.length} ghi chú.</p>
           <div class="row wrap"><button class="btn primary" id="impMerge">Gộp vào dữ liệu hiện tại</button><button class="btn danger" id="impRep">Thay thế toàn bộ</button></div>
           <p class="muted small">Gộp: giữ cả hai, phần nào mới hơn được ưu tiên. Thay thế: xóa dữ liệu hiện tại trên máy này và dùng dữ liệu trong tệp. Nên xuất bản sao lưu hiện tại trước khi thay thế.</p></div>`;
         const empty = S.isEmptyBackup(o);
         if (empty) box.insertAdjacentHTML("afterbegin", `<div class="callout warn"><b>Tệp này không có tiến độ nào</b><p>Nếu chọn “Thay thế toàn bộ”, tiến độ trên máy này sẽ bị xóa trống. Khi xác nhận, app tải trước một bản sao lưu của dữ liệu hiện tại.</p></div>`);
-        u.$("#impMerge", box).onclick = async () =>{ await S.importData(o, "merge"); u.toast("Đã gộp dữ liệu."); JP.views.profile(u.$("#view"), "overview"); };
+        u.$("#impMerge", box).onclick = async () => { try { await S.backupBeforeImport(); await S.importData(o, "merge"); u.toast("Đã gộp dữ liệu. Có thể hoàn tác ở mục Sao lưu."); JP.views.profile(u.$("#view"), "data"); } catch (err) { u.toast("Không gộp được: " + err.message, 6000); } };
         u.$("#impRep", box).onclick = async ev => {
           const b = ev.currentTarget; if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = empty ? "Xác nhận: xóa trống toàn bộ tiến độ" : "Xác nhận: xóa dữ liệu hiện tại và thay thế"; return; }
           if (empty) u.download("nhugnihon-truoc-khi-thay-" + u.dayKey() + ".json", S.exportData());
-          await S.importData(o, "replace"); u.toast("Đã thay thế dữ liệu."); JP.applyTheme(); JP.views.profile(u.$("#view"), "overview");
+          try { await S.backupBeforeImport(); await S.importData(o, "replace"); u.toast("Đã thay thế dữ liệu. Có thể hoàn tác ở mục Sao lưu."); JP.applyTheme(); JP.views.profile(u.$("#view"), "data"); }
+          catch (err) { u.toast("Không thay thế được: " + err.message + " Hãy dùng Hoàn tác lần nhập.", 8000); }
         };
       } catch (err) { box.innerHTML = `<div class="callout warn"><b>Không nhập được</b><p>${u.esc(err.message)}</p></div>`; }
       e.target.value = "";

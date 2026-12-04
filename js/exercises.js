@@ -294,13 +294,20 @@ JP.gen = (() => {
       default: return [];
     }
   }
+  /* Câu luyện lại cho một lỗi: theo mục kiến thức, hoặc đúng câu soạn sẵn của bài */
+  function forMistake(x) {
+    const it = x.item && C.item(x.item);
+    if (it) return it.type === "word" ? (it.script === "kanji" ? wordKanjiRead(it) : wordMeaning(it)) : it.type === "kanji" ? kanjiMeaning(it) : it.type === "grammar" ? oneGrammarQ(it) : k2r(it);
+    const m = /^([^#]+)#(\d+)$/.exec(x.src || ""), L = m && C.lessons[m[1]], ex = L && (L.exercises || [])[+m[2]];
+    return ex ? authored(ex, L.id, +m[2]) : null;
+  }
   /* Cách gõ romaji khác vẫn chấp nhận */
   const ALT = {shi: ["si"], chi: ["ti"], tsu: ["tu"], fu: ["hu"], ji: ["zi", "di"], zu: ["du"], wo: ["o"], n: ["nn"],
     sha: ["sya"], shu: ["syu"], sho: ["syo"], cha: ["tya", "cya"], chu: ["tyu", "cyu"], cho: ["tyo", "cyo"], ja: ["jya", "zya"], ju: ["jyu", "zyu"], jo: ["jyo", "zyo"]};
   /* Gợi ý ôn: đổi thẻ đến hạn thành câu hỏi tự nhớ lại */
   return {k2r, r2k, listen, confuse, wordRead, wordMeaning, wordFromVi, wordBuild, dictation, sentenceOrder, fillBlank, writeQ, speakQ, authored,
     wordKanjiRead, wordKanjiWrite, kanjiMeaning, kanjiFromMeaning, kanjiRead, writeKanji, grammarQs,
-    lessonPractice, lessonQuiz, scopeTest, n5Test, practice, morae, romajiShown};
+    lessonPractice, lessonQuiz, scopeTest, n5Test, practice, forMistake, morae, romajiShown};
 })();
 
 /* ---------- Trình chạy bài tập ---------- */
@@ -318,13 +325,13 @@ JP.quiz = (() => {
     JP.timer.set(opts.timeKind || "practice");
     render();
 
-    function record(q, ok) {
+    function record(q, ok, v, info) {
       if (q.selfOnly && ok === null) return;
       st.answered = true;
       if (opts.onProgress) opts.onProgress(st.i + 1);
       if (ok) st.score++; else st.wrong.push(q);
       const s = st.skills[q.skill] || (st.skills[q.skill] = {ok: 0, n: 0}); s.n++; if (ok) s.ok++;
-      JP.S.answer(q.itemId, ok, q.skill, q.src || opts.src || "");
+      JP.S.answer(q.itemId, ok, q.skill, q.src || opts.src || "", ok ? null : {m: mistakeDetail(q, v, info)});
     }
     function head() {
       return `<div class="q-head"><span class="pill">Câu ${st.i + 1}/${qs.length}</span>${opts.title ? `<span class="muted small">${u.esc(opts.title)}</span>` : ""}<span class="muted small num">Đúng ${st.score}</span><span class="q-pig" id="qPig">${qPig(qs[st.i])}</span></div>
@@ -387,7 +394,7 @@ JP.quiz = (() => {
       if (q.kind === "speak") speakWire(q);
     }
     function feedback(q, ok, v, info) {
-      record(q, ok);
+      record(q, ok, v, info);
       const pig = u.$("#qPig", root); if (pig) pig.innerHTML = qPig(q, ok ? "correct" : "retry");
       const fb = u.$("#fb", root);
       fb.className = "feedback " + (ok ? "ok" : "bad");
@@ -445,6 +452,13 @@ JP.quiz = (() => {
     const chip = document.getElementById("voiceChip"); if (chip) chip.hidden = true; /* không che chú heo ở màn kết quả */
     const a = u.$("#rAgain", root); if (a) a.onclick = opts.again;
     u.$("#rBack", root).onclick = opts.back || (() => history.back());
+  }
+  /* Chi tiết một câu sai để xem lại trong Sổ tay lỗi sai (chữ thuần, đã bỏ ký hiệu furigana) */
+  function mistakeDetail(q, v, info) {
+    const text = x => u.plain(x == null ? "" : String(x)).slice(0, 200);
+    const chosen = q.kind === "mc" ? (q.opts.find(o => o.val === v) || {}).label : v;
+    return {ask: text(q.ask), show: text(q.big || q.bigLatin || q.bigVi || q.target || q.sentence || q.say || ""),
+      picked: text(chosen), correct: text(answerText(q)), why: text(info || (q.explain ? q.explain(v) : "")), kind: String(q.kind || "")};
   }
   function answerText(q) {
     if (q.kind === "mc") { const o = q.opts.find(o => o.val === q.answer); return o ? o.label : q.answer; }
