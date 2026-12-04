@@ -124,7 +124,9 @@ h1:focus { outline: none; }
   .nav a[aria-current="page"] { background: var(--accent-soft); }
   .net-badge { position: static; align-self: flex-start; margin: auto 8px 0; }
   .view { margin-left: 220px; max-width: none; padding: 32px 40px 48px; }
-  .view > * { max-width: 860px; margin-left: auto; margin-right: auto; }
+  /* !important: nhiều khối có "margin: …" viết sau trong tệp, nếu không giữ thì chúng bị dạt sang trái cột nội dung */
+  .view > * { max-width: 860px; margin-left: auto !important; margin-right: auto !important; }
+  .view > button.mk-go { display: flex; } .view > textarea { display: block; }
   .update-bar { left: 240px !important; }
 }
 
