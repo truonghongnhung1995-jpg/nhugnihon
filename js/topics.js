@@ -36,6 +36,7 @@ JP.topics = (() => {
     D.cloze.forEach((x, i) => put("cloze:" + i, x));
     put("lab:data", D.sentences);
     D.challenges.forEach(c => put("chal:" + c.id, c));
+    put("adv:data", D.adventure);
     Object.entries(D.examItems).forEach(([k, list]) => list.forEach((x, i) => put("exn:" + k + "-" + i, x)));
     return out;
   }

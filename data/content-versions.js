@@ -1,6 +1,7 @@
 /* Phiên bản từng mục nội dung: {mã: [số phiên bản, mã băm]}. Tạo bằng tools/export.html, không sửa tay.
    Kết quả rà soát của chuyên gia chỉ còn giá trị khi phiên bản chưa đổi. */
 JP.data.contentVersions = {
+"adv:data":[1,"6d7dbd22"],
 "chal:H01":[1,"42b8fac5"],
 "chal:H02":[1,"c657039e"],
 "chal:H03":[1,"c3c5ebde"],

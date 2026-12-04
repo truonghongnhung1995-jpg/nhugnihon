@@ -18,6 +18,9 @@
 - Trong bài đọc, hội thoại, bài học: bấm **Tra từ**.
 - **Tôi → Đồng bộ và dữ liệu → Kiểm tra gói:** xem app đã đủ tệp để dùng khi mất mạng chưa.
 
+## Piggy Adventure
+**Luyện tập → Trò chơi → Piggy Adventure.** Giữ ◀ ▶ để đi, **Nhảy** để nhảy, **Thao tác** khi đứng gần rương, hoa, Mèo. Bấm ❚❚ để tạm dừng; màn dở được lưu, vào lại bấm **Chơi tiếp**.
+
 ## Sao lưu
 **Tôi → Đồng bộ và dữ liệu → Xuất dữ liệu (.json)**. Giữ tệp ở nơi khác máy. Nên làm trước mỗi lần cập nhật.
 

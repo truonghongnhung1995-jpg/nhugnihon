@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.21.0 (2026-12-04, nhánh `n5-master`, chưa đẩy)
+Đặc tả tối ưu sản phẩm, giai đoạn D, bước đầu: bản chơi thử **Piggy Adventure** theo phong cách B đã duyệt.
+
+### Thêm
+- Trò chơi → Piggy Adventure: một khu vực, ba màn (ghép từ từ chữ nhặt được; đọc biển chỉ đường mở đúng rương; hái hoa đúng màu, đúng số cho Mèo).
+- Điều khiển chạm và bàn phím, hướng dẫn lần đầu, tạm dừng, tự dừng khi app chạy nền, lưu giữa màn và chơi tiếp, ba mức điều khiển, ba mức tiếng Nhật.
+- Chọn từ dùng chung bộ ưu tiên của các trò chơi; chỉ ghi bằng chứng học khi nhiệm vụ kiểm tra tiếng Nhật.
+- Mã trò chơi chỉ tải khi mở (dùng được khi mất mạng).
+
+### Dữ liệu
+Thêm loại sự kiện `adventure` (sao của màn); màn đang dở lưu ở `localStorage` (`jp-adv`). Không đổi dữ liệu cũ.
+
 ## 1.20.0 (2026-12-04, nhánh `n5-master`, chưa đẩy)
 Đặc tả tối ưu sản phẩm, đợt 2: giai đoạn C.
 

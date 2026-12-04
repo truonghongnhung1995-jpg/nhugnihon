@@ -1,9 +1,9 @@
 /* Khởi động app: định tuyến theo hash, giao diện sáng/tối, trạng thái mạng, service worker (offline). */
 (() => {
   const u = JP.u, S = JP.S;
-  const MOBILE = {home: "home", study: "study", path: "study", lesson: "study", kana: "study", vocab: "study", word: "study", topic: "study", coach: "home", memory: "ontap", lab: "practice", challenge: "practice", map: "me", search: "study", practice: "practice", games: "practice", read: "practice", listen: "practice", talk: "practice", exam: "practice", drill: "practice", compose: "practice", shadow: "practice", ontap: "ontap", review: "ontap", mistakes: "ontap", me: "me", profile: "me", tutor: "me"};
-  const NAV = {study: "path", ontap: "ontap", me: "profile", shadow: "practice", exam: "practice", drill: "practice", compose: "practice", search: "vocab", read: "practice", listen: "practice", talk: "practice", mistakes: "ontap", word: "vocab", topic: "vocab", coach: "home", memory: "ontap", lab: "practice", challenge: "practice", map: "profile", home: "home", path: "path", lesson: "path", review: "ontap", kana: "path", vocab: "vocab", practice: "practice", games: "practice", tutor: "tutor", profile: "profile"};
-  const TITLE = {study: "Học", ontap: "Ôn tập", me: "Tôi", shadow: "Shadowing", exam: "Thi thử", drill: "Chia từ", compose: "Dịch và viết", search: "Tra cứu", read: "Đọc hiểu", listen: "Luyện nghe", talk: "Hội thoại", mistakes: "Lỗi sai", word: "Chi tiết từ", topic: "Chủ đề từ vựng", coach: "Kế hoạch hôm nay", memory: "Memory Lab", lab: "Sentence Lab", challenge: "Nhiệm vụ thực tế", map: "Bản đồ kiến thức", home: "Trang chủ", path: "Lộ trình", lesson: "Bài học", review: "Ôn tập", kana: "Bảng chữ", vocab: "Từ vựng", practice: "Luyện tập", games: "Trò chơi", tutor: "Gia sư AI", profile: "Hồ sơ"};
+  const MOBILE = {home: "home", study: "study", path: "study", lesson: "study", kana: "study", vocab: "study", word: "study", topic: "study", coach: "home", memory: "ontap", lab: "practice", challenge: "practice", adventure: "practice", map: "me", search: "study", practice: "practice", games: "practice", read: "practice", listen: "practice", talk: "practice", exam: "practice", drill: "practice", compose: "practice", shadow: "practice", ontap: "ontap", review: "ontap", mistakes: "ontap", me: "me", profile: "me", tutor: "me"};
+  const NAV = {study: "path", ontap: "ontap", me: "profile", shadow: "practice", exam: "practice", drill: "practice", compose: "practice", search: "vocab", read: "practice", listen: "practice", talk: "practice", mistakes: "ontap", word: "vocab", topic: "vocab", coach: "home", memory: "ontap", lab: "practice", challenge: "practice", adventure: "practice", map: "profile", home: "home", path: "path", lesson: "path", review: "ontap", kana: "path", vocab: "vocab", practice: "practice", games: "practice", tutor: "tutor", profile: "profile"};
+  const TITLE = {study: "Học", ontap: "Ôn tập", me: "Tôi", shadow: "Shadowing", exam: "Thi thử", drill: "Chia từ", compose: "Dịch và viết", search: "Tra cứu", read: "Đọc hiểu", listen: "Luyện nghe", talk: "Hội thoại", mistakes: "Lỗi sai", word: "Chi tiết từ", topic: "Chủ đề từ vựng", coach: "Kế hoạch hôm nay", memory: "Memory Lab", lab: "Sentence Lab", challenge: "Nhiệm vụ thực tế", adventure: "Piggy Adventure", map: "Bản đồ kiến thức", home: "Trang chủ", path: "Lộ trình", lesson: "Bài học", review: "Ôn tập", kana: "Bảng chữ", vocab: "Từ vựng", practice: "Luyện tập", games: "Trò chơi", tutor: "Gia sư AI", profile: "Hồ sơ"};
 
   /* ----- Giao diện sáng/tối ----- */
   JP.applyTheme = () => {
@@ -13,6 +13,19 @@
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? "#2a2640" : "#fff8ef";
     document.documentElement.dataset.motion = S.settings.motion === "off" ? "off" : "on";  };
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => JP.applyTheme());
+
+  /* ----- Trò chơi lớn: chỉ tải mã khi mở, để không làm chậm lúc khởi động ----- */
+  const LAZY = {adventure: ["js/adventure.js", "js/adventure-view.js"]};
+  const script = src => new Promise((resolve, reject) => { const s = document.createElement("script"); s.src = src; s.onload = resolve; s.onerror = () => { s.remove(); reject(new Error(src)); }; document.body.appendChild(s); });
+  Object.entries(LAZY).forEach(([name, files]) => {
+    const loader = async (root, id) => {
+      root.innerHTML = `<p class="muted">Đang tải trò chơi…</p>`;
+      try { for (const f of files) if (!document.querySelector(`script[src="${f}"]`)) await script(f); }
+      catch (e) { root.innerHTML = `<div class="card"><p>Không tải được trò chơi. Hãy kiểm tra mạng rồi thử lại.</p><a class="btn" href="#games">Về trò chơi</a></div>`; return; }
+      if (location.hash.replace(/^#\/?/, "").split("/")[0] === name && JP.views[name] !== loader) JP.views[name](root, id);
+    };
+    JP.views[name] = loader;
+  });
 
   /* ----- Định tuyến ----- */
   function route() {
@@ -32,7 +45,7 @@
       else if (key === "games") JP.views.games(view, a);
       else if (key === "word") JP.views.word(view, a);
       else if (key === "kana") JP.views.kana(view, a);
-      else if (["read", "listen", "talk", "exam", "drill", "compose", "shadow", "topic", "coach", "lab", "challenge", "memory"].includes(key)) JP.views[key](view, a);
+      else if (["read", "listen", "talk", "exam", "drill", "compose", "shadow", "topic", "coach", "lab", "challenge", "memory", "adventure"].includes(key)) JP.views[key](view, a);
       else JP.views[key](view);
     } catch (e) {
       console.error(e);
