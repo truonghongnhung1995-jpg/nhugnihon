@@ -25,7 +25,7 @@ Object.defineProperty(window, "localStorage", {value: {getItem: k => mem.has(k) 
   async function test(name, fn) { blank(); try { await fn(); results.push([true, name]); } catch (e) { results.push([false, name + " — " + e.message]); } }
 
   await test("Dữ liệu giáo trình không có lỗi cấu trúc", () => eq(JP.validate().errors, []));
-  await test("Giữ đủ 414 từ và mọi mã gốc", () => { eq(JP.C.vocabList.length, 414); const base = JP.data.vocabBaseline; ok(base, "thiếu mốc"); const ids = Array.isArray(base) ? base : String(base).split(/[\s,]+/); eq(ids.filter(i => i && !JP.C.vocab[i]).length, 0, "mã mất"); });
+  await test("Giữ đủ 414 từ gốc và mọi mã gốc; thêm 326 từ mới", () => { eq(JP.C.vocabList.length, 740); eq(JP.C.vocabList.filter(w => !w.id.startsWith("n5x-")).length, 414); const base = JP.data.vocabBaseline; ok(base, "thiếu mốc"); const ids = Array.isArray(base) ? base : String(base).split(/[\s,]+/); eq(ids.filter(i => i && !JP.C.vocab[i]).length, 0, "mã mất"); });
   await test("Mỗi sự kiện mới có mã riêng", () => { S.log({act: "x"}); S.log({act: "x"}); ok(S.events[0].eid && S.events[0].eid !== S.events[1].eid); });
   await test("Gộp cùng một bản nhiều lần không nhân đôi", async () => {
     S.answer("w-mizu", false, "vocab", "practice:words"); S.answer("w-eki", true, "vocab", "practice:words"); S.addTest({id: "q", name: "q", score: 1, total: 2, pass: false});
@@ -131,6 +131,8 @@ Object.defineProperty(window, "localStorage", {value: {getItem: k => mem.has(k) 
     host.innerHTML = ""; host.hidden = true; eq([found, window.__xss], [[], 0]); });
 
   await test("Kanji: đủ bộ thủ có tên cho 105 chữ; chữ dễ nhầm đều có trong app", () => { JP.C.kanjiList.forEach(k => ok(JP.data.radicalNames[JP.data.radicals[k.ch]], k.ch)); ok(JP.data.kanjiSimilar.length >= 11); eq([JP.data.radicals["水"], JP.data.radicals["話"]], [85, 149]); });
+
+  await test("Từ mới: mã duy nhất, không trùng chữ và cách đọc với từ cũ, romaji đúng quy tắc", () => { const x = JP.C.vocabList.filter(w => w.id.startsWith("n5x-")), old = new Set(JP.C.vocabList.filter(w => !w.id.startsWith("n5x-")).map(w => w.jp + "|" + w.reading)); eq(new Set(x.map(w => w.id)).size, x.length); eq(x.filter(w => old.has(w.jp + "|" + w.reading)).map(w => w.jp), []); eq(new Set(x.map(w => w.jp + "|" + w.reading)).size, x.length, "trùng trong từ mới"); const r = JP.n5x.romaji; eq(["いっしょ", "ぎゅうにく", "こうえん", "きょねん", "しんぶん", "ほんや", "カレンダー", "まっすぐ", "いっぱい", "まっちゃ", "テーブル", "ワイシャツ", "ちゃわん"].map(r), ["issho", "gyuuniku", "kouen", "kyonen", "shinbun", "hon\u0027ya", "karendaa", "massugu", "ippai", "matcha", "teeburu", "waishatsu", "chawan"]); eq(JP.C.vocab["n5x-001"].ex.ro, "sora wa aoi desu."); eq(JP.C.vocab["n5x-194"].ex.ro.startsWith("dewa"), true); });
 
   const bad = results.filter(r => !r[0]);
   document.getElementById("out").innerHTML = `<p id="sum"><b>${results.length - bad.length}/${results.length} đạt</b></p>` + results.map(r => `<div class="${r[0] ? "p" : "f"}">${r[0] ? "ĐẠT" : "LỖI"} · ${u.esc(r[1])}</div>`).join("");

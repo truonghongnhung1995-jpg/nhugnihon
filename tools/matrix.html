@@ -16,7 +16,7 @@ Object.defineProperty(window, "localStorage", {value: {getItem: k => mem.has(k) 
   const inW = first(L => C.lessonWords(L)), inK = first(L => C.lessonKanji(L).map(k => k.id)), inG = first(L => C.lessonGrammar(L).map(g => g.id));
   const rows = [["loai", "ma", "muc", "cap_do", "bai_dau_tien", "chu_de", "dieu_kien", "nguon", "trang_thai_ra_soat"]];
   const add = (type, id, name, level, L, source) => rows.push([type, id, name, level, L ? L.id : "", L ? L.title : "chưa gắn bài", L && L.prereq ? L.prereq.join(" ") : "", source, "chưa được người bản ngữ rà soát"]);
-  C.vocabList.forEach(w => add("tu_vung", w.id, w.jp + " (" + w.reading + ")", w.level, inW[w.id], "soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp"));
+  C.vocabList.forEach(w => add("tu_vung", w.id, w.jp + " (" + w.reading + ")", w.level, inW[w.id], w.id.startsWith("n5x-") ? "danh sách N5 cộng đồng (J. Waller, CC BY, gián tiếp); cách đọc khớp JMdict; nghĩa và ví dụ soạn cho app" : "soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp"));
   C.kanjiList.forEach(k => add("kanji", k.id, k.ch, "N5 (tham khảo)", inK[k.id], "soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0"));
   C.grammarList.forEach(g => add("ngu_phap", g.id, u.plain(g.title), "N5 (tham khảo)", inG[g.id], "soạn cho app"));
   JP.skills.readings().forEach(r => add("bai_doc", r.id, r.title, "N5 (tham khảo)", C.lessons[r.lesson], "soạn cho app"));

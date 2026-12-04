@@ -1,4 +1,12 @@
-# Đối chiếu đặc tả N5 Master – bản 1.15.0
+# Đối chiếu đặc tả N5 Master – bản 1.16.0
+
+## Đợt 5 – bản 1.16.0 (2026-12-04, nhánh `n5-master`, **chưa đẩy**)
+- Thêm **326 từ** (mã `n5x-001` đến `n5x-326`) sau khi người dùng duyệt mẫu 20 từ: tổng **740 từ**. 414 từ gốc, mã và nội dung giữ nguyên.
+- Chọn từ danh sách N5 cộng đồng (700 dòng); mọi cặp chữ – cách đọc khớp danh sách và JMdict, trừ 明るい (danh sách ghi sai là 明い, mình sửa). Bỏ các dòng trùng, ghi sai hoặc nghĩa không rõ.
+- Nghĩa tiếng Việt, câu ví dụ: soạn cho app, **chưa được người bản ngữ rà soát**. Romaji tạo tự động; trợ từ đứng sau chữ kana đôi khi viết dính (ví dụ `tomodachini`).
+- Từ mới **chưa gắn vào bài học** (để không đổi nội dung bài đã có): 328/740 từ chưa có bài, chủ đề. Chưa có hình, chưa kiểm tệp thu âm cho từ mới (không có tệp thì đọc giọng máy).
+- Mục tiêu 800–1.000 từ: **chưa đạt** (740).
+- Kiểm thử: `tools/test.html` 45/45 (mã không trùng, không trùng chữ + cách đọc, ví dụ có cách đọc cho mọi chữ Hán, romaji mẫu). Thư viện 740 từ mở khoảng 0,2 giây trên máy thử; 167 tệp offline tải được. Chưa kiểm trên điện thoại.
 
 ## Đợt 4 – bản 1.15.0 (2026-12-04, nhánh `n5-master`, **chưa đẩy**; link đang chạy 1.14.0)
 
