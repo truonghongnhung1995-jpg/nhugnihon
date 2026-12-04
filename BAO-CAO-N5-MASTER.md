@@ -4,7 +4,7 @@ Ngày 2026-12-04. **Đặc tả chưa hoàn thành.** Đợt này làm xong nhó
 
 ## Đợt 3 – bản 1.14.0 (2026-12-04, đẩy lên cùng 1.13.0)
 
-**Đặc tả vẫn chưa hoàn thành.** Mục 6 bên dưới được thay bằng bảng trạng thái ở đây.
+**Đặc tả vẫn chưa hoàn thành.** Mục 6 bên dưới được thay bằng bảng trạng thái ở đây. Sau khi đẩy: nâng cấp từ 1.12.0 trên link (dữ liệu mẫu) giữ nguyên, lưu 160 tệp offline, `tools/test.html` trên link 34/34.
 
 **Thêm**
 - **Thi thử** (`#exam`): 5 bộ rút gọn không trùng câu, mỗi bộ 3 phần (12, 25, 10 phút), không gợi ý, tự nộp khi hết giờ, phần nghe mỗi đoạn một lần, lưu bài dở, kết quả theo phần và xem lại. Câu điền từ có nghĩa tiếng Việt để tránh nhiều đáp án đúng.
