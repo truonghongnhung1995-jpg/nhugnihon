@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.22.0 (2026-12-04, nhánh `n5-master`, chưa đẩy)
+## 1.22.0 (2026-12-04, đã đẩy lên link)
 Đặc tả tối ưu sản phẩm: phần còn lại của giai đoạn D và giai đoạn E ở mức bản chơi thử.
 
 ### Thêm

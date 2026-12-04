@@ -25,6 +25,8 @@ Sửa thêm: một kiểm thử đồng bộ chờ thời gian cố định nên
 
 **Chưa kiểm:** điện thoại thật, cảm ứng nhiều ngón, giọng đọc thật, người chơi thật (có vui không, có muốn chơi lại không).
 
+**Sau khi đẩy:** trên link thật `tools/test.html` 86/86 (Edge không giao diện); trong trình duyệt của app Claude nâng cấp 1.21.0 → 1.22.0 giữ nguyên dữ liệu mẫu, 193 tệp offline, các trò mở được, không vi phạm CSP.
+
 ## 3. Còn lại của toàn bộ đặc tả
 Mình làm được nhưng **chưa làm**:
 - Kana Bubble nội dung Kanji, từ, nghe; thêm màn, vụ án, địa điểm.
