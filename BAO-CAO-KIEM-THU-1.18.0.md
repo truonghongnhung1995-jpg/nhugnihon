@@ -16,5 +16,7 @@ Môi trường: Windows 11, Chromium trong ứng dụng Claude và Edge không g
 | Tràn ngang ở 375 px (9 trang mới hoặc đổi); canh giữa ở 1440 px (trang chủ đề) | Đạt |
 | Sao lưu, khôi phục, hoàn tác nhập, gộp hai máy, xung đột đồng bộ | Đạt với **Firebase giả trong bộ nhớ** |
 
+**Sau khi đẩy, trên link thật** (trình duyệt trong app Claude): nâng cấp 1.17.0 → 1.18.0 giữ nguyên dữ liệu mẫu (3 sự kiện, 3 thẻ ôn), 835 từ, 176 tệp offline, thư viện đồng bộ tải được (trạng thái chưa đăng nhập), `tools/test.html` 54/54.
+
 **Chưa kiểm:** đăng nhập và đồng bộ thật dưới CSP mới; iPhone, Android, máy tính bảng; trình đọc màn hình; giọng đọc Nhật thật; micro và shadowing; Rules trên Firebase.
 (Đăng nhập và đồng bộ thật đã được người dùng xác nhận ở bản 1.0.8, trước khi có cách gộp hiện nay và CSP.)

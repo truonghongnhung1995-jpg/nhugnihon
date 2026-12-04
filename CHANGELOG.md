@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.18.0 (2026-12-04, nhánh `n5-master`, chưa đẩy)
+## 1.18.0 (2026-12-04, đã đẩy lên link)
 Đợt "hoàn thiện chất lượng và chuẩn bị nghiệm thu N5". Gồm cả bản 1.17.1.
 
 ### Thêm

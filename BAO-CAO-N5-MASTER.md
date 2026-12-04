@@ -1,6 +1,8 @@
 # Đối chiếu đặc tả N5 Master – bản 1.18.0
 
-## Đợt 7 – bản 1.18.0 (2026-12-04, nhánh `n5-master`, **chưa đẩy**; link đang chạy 1.17.0) – bản đối chiếu hiện hành
+## Đợt 7 – bản 1.18.0 (2026-12-04, đã đẩy lên link) – bản đối chiếu hiện hành
+
+Trên link thật: nâng cấp 1.17.0 → 1.18.0 giữ dữ liệu mẫu, 176 tệp offline, `tools/test.html` 54/54.
 
 **Chưa đủ điều kiện nghiệm thu N5.** Còn thiếu: rà soát tiếng Nhật, thiết bị thật, Firebase thật, âm người bản ngữ cho câu, đối chiếu số câu đề thi. Điều kiện từng mục: `CAN-NGUOI-HOAC-THIET-BI.md`.
 
