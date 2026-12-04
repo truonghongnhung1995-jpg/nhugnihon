@@ -73,6 +73,13 @@ JP.skills = (() => {
   const missing = (root, hash, name) => { root.innerHTML = JP.mascot.empty("think", `Không tìm thấy bài này. <a href="#${hash}">Về danh sách ${name}</a>`); };
   const quiz = (el, qs, title, hash, hinted) => JP.quiz.run(el, {questions: qs, title, timeKind: "practice", src: "", hinted, back: () => { location.hash = "#" + hash; }, backLabel: "Về danh sách"});
 
+  /* Ghép câu tiếng Nhật với câu dịch khi hai bên có cùng số câu; không khớp thì chỉ có bản dịch cả đoạn */
+  function pairs(r) {
+    const ja = r.text.split("\n").flatMap(p => p.split(/(?<=[。？！])/)).map(x => x.trim()).filter(Boolean);
+    const vi = String(r.vi || "").split("\n").flatMap(p => p.split(/(?<=[.?!])\s+/)).map(x => x.trim()).filter(Boolean);
+    return ja.length > 1 && ja.length === vi.length ? ja.map((x, i) => [x, vi[i]]) : [];
+  }
+
   /* ----- Đọc ----- */
   JP.views.read = (root, id) => {
     const list = readings();
@@ -90,9 +97,11 @@ JP.skills = (() => {
       <p class="muted small">${u.esc(r.topic)} · ${REVIEW()}</p>${needs(r.lesson)}
       <section class="card"><p class="sk-text jp" lang="ja" id="skText">${u.ruby(r.text).replace(/\n/g, "<br>")}</p>
         <div class="row wrap"><button class="btn small" id="skFuri" aria-pressed="true">Ẩn furigana</button><button class="btn small" id="skPlay">${JP.ICON_SPK} Nghe đoạn</button><button class="btn small ghost" id="skVi">Xem bản dịch</button>${speeds(rate)}</div>
-        <p id="skViText" class="sk-vi" hidden>${u.esc(r.vi)}</p></section>
+        <p id="skViText" class="sk-vi" hidden>${u.esc(r.vi)}</p>
+        ${pairs(r).length ? `<details class="sk-pairs"><summary class="small">Dịch từng câu</summary>${pairs(r).map((x, i) => `<div class="sk-pair"><span class="jp" lang="ja">${u.ruby(x[0])}</span><button class="btn small ghost" data-pair="${i}">Hiện nghĩa</button><small class="muted" hidden>${u.esc(x[1])}</small></div>`).join("")}</details>` : ""}</section>
       ${words(r.text)}<div id="qz"></div>`;
     wireSpeeds(root);
+    u.$$("[data-pair]", root).forEach(b => b.onclick = () => { b.nextElementSibling.hidden = false; b.hidden = true; hinted = true; });
     u.$("#skFuri", root).onclick = e => { const off = u.$("#skText", root).classList.toggle("no-furi"); e.currentTarget.textContent = off ? "Hiện furigana" : "Ẩn furigana"; e.currentTarget.setAttribute("aria-pressed", !off); };
     u.$("#skPlay", root).onclick = () => JP.speech.speak(u.yomi(r.text).replace(/\n/g, " "), rate);
     u.$("#skVi", root).onclick = e => { const p = u.$("#skViText", root); p.hidden = !p.hidden; if (!p.hidden) hinted = true; e.currentTarget.textContent = p.hidden ? "Xem bản dịch" : "Ẩn bản dịch"; };
@@ -125,11 +134,13 @@ JP.skills = (() => {
       <section class="card"><div class="row wrap"><button class="btn primary" id="skAll">${JP.ICON_SPK} Nghe cả bài</button>${speeds(rate)}</div>
         <div class="row wrap sk-lines">${x.lines.map((l, i) => `<button class="btn small" data-line="${i}">Câu ${i + 1} (${u.esc(l[0])})</button>`).join("")}</div>
         <button class="btn small ghost" id="skShow">Xem lời thoại và bản dịch</button>
+        <div class="row wrap sk-peek">${x.lines.map((l, i) => `<button class="btn small ghost" data-peek="${i}">Hiện chữ câu ${i + 1}</button>`).join("")}</div><div id="skOne" aria-live="polite"></div>
         <div id="skScript" hidden>${x.lines.map(l => `<div class="sk-line"><b>${u.esc(l[0])}</b><span><span class="jp" lang="ja">${u.ruby(l[1])}</span><small class="muted">${u.esc(l[2])}</small></span></div>`).join("")}</div></section>
       <div id="qz"></div>`;
     wireSpeeds(root);
     u.$("#skAll", root).onclick = () => JP.speech.speak(fullText(x), rate);
     u.$$("[data-line]", root).forEach(b => b.onclick = () => JP.speech.speak(x.lines[+b.dataset.line][1], rate));
+    u.$$("[data-peek]", root).forEach(b => b.onclick = () => { const l = x.lines[+b.dataset.peek]; hinted = true; u.$("#skOne", root).innerHTML = `<div class="sk-line"><b>${u.esc(l[0])}</b><span><span class="jp" lang="ja">${u.ruby(l[1])}</span><small class="muted">${u.esc(l[2])}</small></span></div>`; });
     u.$("#skShow", root).onclick = e => { const p = u.$("#skScript", root); p.hidden = !p.hidden; if (!p.hidden) hinted = true; e.currentTarget.textContent = p.hidden ? "Xem lời thoại và bản dịch" : "Ẩn lời thoại"; };
     if (x.qs.length) quiz(u.$("#qz", root), x.qs.map((q, i) => mc("listen", x, i)), "Nghe hiểu", "listen", () => hinted);
   };
@@ -186,5 +197,5 @@ JP.skills = (() => {
     }
   };
 
-  return {readings, listenings, question, dictation, dictPool};
+  return {readings, listenings, question, dictation, dictPool, pairs};
 })();

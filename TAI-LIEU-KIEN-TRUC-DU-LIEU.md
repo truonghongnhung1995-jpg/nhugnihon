@@ -8,6 +8,7 @@ JavaScript thuần, không build; mọi tệp gắn vào đối tượng `JP`; �
 | Nội dung | `data/*.js`, dựng thành chỉ mục ở `js/content.js`; phiên bản từng mục ở `data/content-versions.js` |
 | Lưu trữ, SRS, đồng bộ | `js/store.js`, `js/sync.js` |
 | Học tập thông minh | `js/memory.js` (năng lực), `js/mistakes.js` (lỗi), `js/coach.js` (kế hoạch, học trở lại), `js/lab.js` (câu) |
+| Bản đồ, nhiệm vụ, liên kết (1.20.0) | `js/map.js`, `js/challenge.js`, `js/links.js`, `data/challenges.js` |
 | Bài tập, thi, trò chơi | `js/exercises.js`, `js/views-exam.js`, `js/games*.js` |
 | Giao diện | `js/ui.js`, `js/views-*.js`, `css/` |
 | Offline | `sw.js` (cache trước; đổi `CACHE_VERSION` mỗi bản) |

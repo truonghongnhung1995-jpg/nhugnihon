@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.20.0 (2026-12-04, nhánh `n5-master`, chưa đẩy)
+Đặc tả tối ưu sản phẩm, đợt 2: giai đoạn C.
+
+### Thêm
+- **Bản đồ kiến thức** (Tôi → Bản đồ kiến thức): ba chỉ số tách riêng (hoàn thành giáo trình, mức thành thạo, sẵn sàng cho JLPT), nhóm kiến thức mở rộng được, bài cần học trước, nút luyện theo bài, chủ đề.
+- **7 nhiệm vụ thực tế** (Luyện tập → Nhiệm vụ thực tế): nghe hội thoại, đọc thông báo, chọn câu nói, viết câu; từ hỗ trợ; đề xuất củng cố.
+- **Tra từ tại chỗ** trong bài học, bài đọc, bài nghe, hội thoại; lưu từ để học lại.
+- Đọc: dịch từng câu (khi bài khớp số câu). Nghe: hiện chữ từng câu.
+- Kanji: câu ví dụ lấy từ kho từ vựng. Chi tiết từ: từ liên quan. Ngữ pháp: liên kết hội thoại cùng bài.
+- Dữ liệu: kiểm tra gói offline (số tệp, dung lượng, tải lại tệp thiếu, xóa âm thanh đã tải).
+- 3 đề viết lời nhắn. Kế hoạch hôm nay có thể đề xuất nhiệm vụ thực tế.
+
+### Dữ liệu
+Không đổi mã, nội dung đã có hay cấu trúc lưu trữ. Thêm loại sự kiện `challenge`.
+
 ## 1.19.0 (2026-12-04, nhánh `n5-master`, chưa đẩy)
 Đợt 1 của đặc tả tối ưu sản phẩm: một phần giai đoạn A và giai đoạn B. Rà soát trước khi sửa: `BAO-CAO-RA-SOAT-CHUC-NANG.md`.
 

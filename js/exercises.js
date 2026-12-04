@@ -319,6 +319,7 @@ JP.gen = (() => {
     if (/^(drill|translate):/.test(x.src || "")) return JP.more.question(x.src);
     if (/^(cloze|exn):/.test(x.src || "")) return JP.exam.question(x.src);
     if (/^lab:/.test(x.src || "")) return JP.lab.question(x.src);
+    if (/^chal:/.test(x.src || "")) return JP.challenge.question(x.src);
     const m = /^([^#]+)#(\d+)$/.exec(x.src || ""), L = m && C.lessons[m[1]], ex = L && (L.exercises || [])[+m[2]];
     return ex ? authored(ex, L.id, +m[2]) : null;
   }

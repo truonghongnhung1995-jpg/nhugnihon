@@ -1,6 +1,13 @@
 /* Phiên bản từng mục nội dung: {mã: [số phiên bản, mã băm]}. Tạo bằng tools/export.html, không sửa tay.
    Kết quả rà soát của chuyên gia chỉ còn giá trị khi phiên bản chưa đổi. */
 JP.data.contentVersions = {
+"chal:H01":[1,"42b8fac5"],
+"chal:H02":[1,"c657039e"],
+"chal:H03":[1,"c3c5ebde"],
+"chal:H04":[1,"26b0cb2b"],
+"chal:H05":[1,"9d38b0da"],
+"chal:H06":[1,"ff1b27c0"],
+"chal:H07":[1,"781f7f45"],
 "cloze:0":[1,"b36e8917"],
 "cloze:1":[1,"5c884f12"],
 "cloze:10":[1,"66830bca"],

@@ -12,6 +12,12 @@
 ## Câu
 - **Luyện tập → Sentence Lab:** đổi từng thành phần, đọc giải thích, rồi **Ghép câu**, **Gõ cả câu**.
 
+## Bản đồ và nhiệm vụ
+- **Tôi → Bản đồ kiến thức:** xem đã học đến đâu; mở một nhóm rồi bấm **Luyện**.
+- **Luyện tập → Nhiệm vụ thực tế:** làm một tình huống từ đầu đến cuối.
+- Trong bài đọc, hội thoại, bài học: bấm **Tra từ**.
+- **Tôi → Đồng bộ và dữ liệu → Kiểm tra gói:** xem app đã đủ tệp để dùng khi mất mạng chưa.
+
 ## Sao lưu
 **Tôi → Đồng bộ và dữ liệu → Xuất dữ liệu (.json)**. Giữ tệp ở nơi khác máy. Nên làm trước mỗi lần cập nhật.
 

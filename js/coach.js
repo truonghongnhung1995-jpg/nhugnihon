@@ -41,6 +41,7 @@ JP.coach = (() => {
     const options = [talk && {href: "#talk/" + talk.id, title: "Hội thoại: " + talk.title, why: "Dùng kiến thức đã học trong một tình huống."},
       read && {href: "#read/" + read.id, title: "Đọc: " + read.title, why: "Đọc đoạn văn dùng kiến thức đã học."},
       S.isDone("L2-01") && {href: "#lab", title: "Ghép câu trong Sentence Lab", why: "Tự đổi thành phần để dùng mẫu câu."},
+      (() => { const c = pick(JP.data.challenges.filter(x => x.lessons.every(done))); return c && {href: "#challenge/" + c.id, title: "Nhiệm vụ: " + c.title, why: "Dùng nghe, đọc, viết trong một tình huống."}; })(),
       {href: "#games", title: "Một trò chơi ôn chữ và từ", why: "Đổi không khí mà vẫn luyện."}].filter(Boolean);
     return options[seed % options.length];
   }

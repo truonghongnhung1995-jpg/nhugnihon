@@ -203,7 +203,7 @@ JP.more = (() => {
   };
   JP.views.me = root => {
     JP.timer.set(null);
-    root.innerHTML = `${hubHead("wave", "Tôi")}<div class="sk-list">${[["#profile", "私", "Hồ sơ", "Thống kê, tiến độ"], ["#profile/settings", "設", "Cài đặt", "Giao diện, giọng đọc, mục tiêu"], ["#profile/data", "雲", "Đồng bộ và dữ liệu", "Sao lưu, khôi phục, offline"], ["#profile/audio", "音", "Âm thanh", "Giọng đọc, tải để nghe offline"], ["#tutor", "師", "Gia sư AI", "Prompt cho chatbot bên ngoài"], ["#profile/about", "解", "Giới thiệu", "Phiên bản, nguồn, giấy phép"]].map(hubRow).join("")}</div>`;
+    root.innerHTML = `${hubHead("wave", "Tôi")}<div class="sk-list">${[["#profile", "私", "Hồ sơ", "Thống kê, tiến độ"], ["#map", "図", "Bản đồ kiến thức", "Giáo trình, mức thành thạo, sẵn sàng thi"], ["#profile/settings", "設", "Cài đặt", "Giao diện, giọng đọc, mục tiêu"], ["#profile/data", "雲", "Đồng bộ và dữ liệu", "Sao lưu, khôi phục, offline"], ["#profile/audio", "音", "Âm thanh", "Giọng đọc, tải để nghe offline"], ["#tutor", "師", "Gia sư AI", "Prompt cho chatbot bên ngoài"], ["#profile/about", "解", "Giới thiệu", "Phiên bản, nguồn, giấy phép"]].map(hubRow).join("")}</div>`;
   };
 
   /* ----- Gợi ý hôm nay ----- */

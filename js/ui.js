@@ -89,6 +89,7 @@ JP.ui = (() => {
         <dt>Số nét</dt><dd>${JP.write.count(k.ch) || "?"}</dd><dt>Ghi nhớ</dt><dd>${JP.srs.LEVEL_LABEL[JP.srs.level(k.id)]}</dd></dl>
         ${k.verify ? `<span class="badge verify">cần kiểm chứng cấp độ</span><p class="muted small">${u.esc(k.refNote)}</p>` : ""}</div></div>
       ${radicalHTML(k)}
+      ${JP.links ? JP.links.kanjiMore(k) : ""}
       ${JP.memory ? JP.memory.panel(k.id) : ""}
       <p class="muted small">Âm On là cách đọc gốc Hán (viết bằng Katakana), thường dùng trong từ ghép. Âm Kun là cách đọc thuần Nhật (Hiragana), thường dùng khi chữ đứng một mình hoặc có đuôi Hiragana.</p>
       <p class="eyebrow">Từ ví dụ</p><div class="examples">${k.ex.map(e => `<div class="ex-row">${spk(e.r)}<div><span class="jp ex-jp" lang="ja">${u.esc(e.w)}</span> <span class="jp muted">${u.esc(e.r)}</span><div class="ex-vi">${u.esc(e.vi)}</div></div></div>`).join("")}</div>
@@ -105,7 +106,8 @@ JP.ui = (() => {
       ${g.form ? `<div class="g-form jp">${g.form.map(f => `<div>${u.ruby(f)}</div>`).join("")}</div>` : ""}
       <p>${u.fmt(g.explain)}</p>
       <div class="examples">${g.ex.map(x => `<div class="ex-row">${spk(x.jp)}<div><div class="jp ex-jp" lang="ja">${u.ruby(x.jp)}</div>${ro(x.ro)}<div class="ex-vi">${u.esc(x.vi)}</div></div></div>`).join("")}</div>
-      ${g.note ? `<div class="callout tip"><b>Lưu ý</b><p>${u.fmt(g.note)}</p></div>` : ""}</details>`;
+      ${g.note ? `<div class="callout tip"><b>Lưu ý</b><p>${u.fmt(g.note)}</p></div>` : ""}
+      ${(JP.data.talks || []).some(t => t.lesson === g.lesson) ? `<p class="small">Hội thoại cùng bài: ${JP.data.talks.filter(t => t.lesson === g.lesson).map(t => `<a href="#talk/${t.id}">${u.esc(t.title)}</a>`).join(" · ")}</p>` : ""}</details>`;
   }
 
   /* ----- Bảng trượt (sheet) ----- */

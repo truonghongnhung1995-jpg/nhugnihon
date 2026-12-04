@@ -48,7 +48,7 @@ Phân loại: **Giữ** (đã hoàn thiện), **Tối ưu**, **Tích hợp** (c�
 3. **D, E:** làm prototype từng game một, đo hiệu năng rồi mới làm nội dung. Cần chốt phong cách đồ họa trước khi vẽ (thay đổi định hướng giao diện, theo mục 36).
 4. **F:** cần người rà tiếng Nhật, thiết bị thật, người học thử.
 
-**Kết quả đợt 1.19.0:** xem `BAO-CAO-1.19.0.md`.
+**Kết quả đợt 1.19.0:** xem `BAO-CAO-1.19.0.md`. **Giai đoạn C (1.20.0):** `BAO-CAO-1.20.0.md`.
 
 ## Quyết định kỹ thuật
 - Không đổi cấu trúc IndexedDB; chiều năng lực và nhóm lỗi **tính ra từ lịch sử trả lời**, nên dữ liệu cũ dùng được ngay và dựng lại được.

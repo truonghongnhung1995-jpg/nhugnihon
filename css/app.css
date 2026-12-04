@@ -719,3 +719,20 @@ fieldset.ex-q { margin: 0 0 12px; min-width: 0; } .ex-q .opt[aria-pressed="true"
 .lab-ja.color .lp-pred, .lab-key .lp-pred { background: #ece4ff; border-color: #7b5fd0; }
 .lab-ja.color .lp-verb, .lab-key .lp-verb { background: #f1e6dc; border-color: #9a7352; }
 a.chip[aria-current="true"] { font-weight: 700; outline: 2px solid currentColor; }
+
+/* ---------- Bản đồ kiến thức, tra tại chỗ (1.20.0) ---------- */
+.km summary { display: flex; flex-direction: column; gap: .35rem; cursor: pointer; }
+.km-node { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+.km-node > div:first-child { flex: 1 1 14rem; min-width: 0; }
+.km-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.km-chip { font-size: .75rem; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); }
+.km-strong { border-color: #3f9a52; }
+.km-strong::before { content: "✓ "; }
+.km-weak { border-color: #d6538a; font-weight: 700; }
+.km-weak::before { content: "! "; }
+.km-due { border-style: dashed; }
+.lk-bar { justify-content: flex-end; margin: .5rem 0; }
+.lk-row { display: flex; gap: .5rem; align-items: center; justify-content: space-between; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.lk-row a { display: flex; flex-direction: column; min-width: 0; }
+.sk-pair { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.q-sentence { white-space: pre-line; }

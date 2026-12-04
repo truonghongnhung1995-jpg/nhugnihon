@@ -103,8 +103,9 @@ JP.memory = (() => {
   }
 
   JP.views = JP.views || {};
-  JP.views.memory = root => {
+  JP.views.memory = (root, arg) => {
     JP.timer.set(null);
+    const [from, value] = String(arg || "").split("."); /* mở thẳng một bộ ôn từ bản đồ kiến thức: memory/lesson.L2-01 */
     const all = studied().map(item), count = LEVELS.map((_, i) => all.filter(m => m.level === i).length);
     const lessons = C.lessonOrder.map(id => C.lessons[id]).filter(L => L && select("lesson", L.id).length);
     const topics = JP.topics.list.filter(t => select("topic", t.id).length);
@@ -118,14 +119,16 @@ JP.memory = (() => {
       ${lessons.length ? `<div class="mem-pick"><label>Bài học<select id="memLesson">${lessons.map(L => opt(L.id, L.title)).join("")}</select></label><button class="btn" data-mem="lesson" data-from="memLesson">Ôn bài này</button></div>` : ""}
       ${topics.length ? `<div class="mem-pick"><label>Chủ đề<select id="memTopic">${topics.map(t => opt(t.id, t.title)).join("")}</select></label><button class="btn" data-mem="topic" data-from="memTopic">Ôn chủ đề này</button></div>` : ""}`
       : JP.mascot.empty("think", "Chưa có dữ liệu. Học một bài rồi quay lại đây.")}<div id="memQz"></div>`;
-    u.$$("[data-mem]", root).forEach(b => b.onclick = () => {
-      const qs = quiz(b.dataset.mem, b.dataset.from ? u.$("#" + b.dataset.from, root).value : "");
+    const start = (kind, val) => {
+      const qs = quiz(kind, val);
       if (!qs.length) return u.toast("Chưa có mục nào phù hợp để ôn.");
       root.innerHTML = `<nav class="crumb"><a href="#memory" id="memBack">Memory Lab</a> › Ôn</nav><div id="memQz"></div>`;
       const back = () => JP.views.memory(root);
       u.$("#memBack", root).onclick = e => { e.preventDefault(); back(); };
       JP.quiz.run(u.$("#memQz", root), {questions: qs, title: "Memory Lab", timeKind: "review", src: "practice:memory", back, backLabel: "Về Memory Lab"});
-    });
+    };
+    u.$$("[data-mem]", root).forEach(b => b.onclick = () => start(b.dataset.mem, b.dataset.from ? u.$("#" + b.dataset.from, root).value : ""));
+    if (value && (from === "lesson" || from === "topic")) start(from, value);
   };
   /* Trang chi tiết từ: thêm khối năng lực */
   const wordView = JP.views.word;
