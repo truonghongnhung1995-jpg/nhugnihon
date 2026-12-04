@@ -20,6 +20,8 @@ Theo phương án đã duyệt (`PHUONG-AN-HOAN-THIEN-N5.md`). **Đặc tả v�
 | A12 | Offline, cập nhật, chuyển đổi | **Đạt** trong Edge không giao diện: cài 1.11.2 → cập nhật service worker lên 1.15.0 → tắt máy chủ → 21 trang mở được, học và tải lại vẫn giữ dữ liệu. Chưa kiểm trên điện thoại |
 | A13 | Trợ năng, máy tính bảng | **Chưa làm** |
 
+**Thêm sau khi được cho tải dữ liệu:** bộ thủ cho 105 Kanji (số bộ từ KANJIDIC2, tên bộ soạn riêng, chưa rà) và 13 nhóm chữ dễ nhầm trong trang chi tiết. Danh sách từ N5: 700 dòng, 353 chưa có trong app, 340 khớp JMdict; **mẫu 20 từ ở `MAU-20-TU-N5.md` chờ duyệt, chưa thêm vào app**. Kiểm thử sau bước này: 44/44.
+
 **Kiểm thử:** `tools/test.html` 43/43. 10 trang ở 375 px sáng và tối không tràn ngang.
 
 **Nguồn từ vựng:** trang gốc tanos.co.uk không mở được từ máy này (không phân giải tên miền). Bản chuyển đổi trên GitHub `Bluskyo/JLPT_Vocabulary` (mã MIT; kho ghi dữ liệu của Jonathan Waller, CC BY) là nguồn gián tiếp.

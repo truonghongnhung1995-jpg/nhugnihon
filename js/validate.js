@@ -133,6 +133,7 @@ JP.validate = function () {
   (D.listening || []).forEach(t => { skill(t, t.lines.map(l => l[1]).join("\n")); t.lines.forEach(l => { furi("Nội dung " + t.id, l[1]); if (!l[2]) err("Nội dung " + t.id + ": câu thiếu bản dịch"); }); });
   (D.verbs || []).forEach(v => { if (v.length !== 8 || [1, 2, 3, 4, 5].some(i => !/^[\u3041-\u3096\u30FC]+$/.test(v[i]))) err("Động từ " + v[0] + ": thiếu hoặc sai dạng"); });
   (D.adjectives || []).forEach(a => { if (a.length !== 7 || [1, 2, 3, 4].some(i => !/^[\u3041-\u3096|]+$/.test(a[i]))) err("Tính từ " + a[0] + ": thiếu hoặc sai dạng"); });
+  if (D.radicals) C.kanjiList.forEach(k => { const n = D.radicals[k.ch]; if (!n || n < 1 || n > 214) err(`Kanji ${k.ch}: thiếu bộ thủ`); else if (!(D.radicalNames || {})[n]) err(`Bộ thủ ${n}: thiếu tên`); });
   (D.cloze || []).forEach((x, i) => { if (x.length !== 5 || new Set(x.slice(1)).size !== 4 || x[0].split("＿").length !== 2) err("Câu điền từ thi thử " + i + ": cần một chỗ trống và 4 lựa chọn khác nhau"); });
   if ((D.reading || D.talks) && !(D.contentReview && D.contentReview.status)) err("Thiếu trạng thái rà soát cho nội dung mới");
 

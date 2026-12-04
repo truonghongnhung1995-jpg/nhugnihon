@@ -67,7 +67,7 @@ tools/  serve.ps1, build-strokes.ps1
 - Thứ tự nét: **KanjiVG** (kanjivg.tagaini.net), © Ulrich Apel, **CC BY-SA 3.0**.
 - Âm thanh người bản xứ: "This work by Kanji alive is licensed under a Creative Commons Attribution 4.0 International License." (github.com/kanjialive/kanji-data-media). Tệp được đổi tên.
 - Hình minh họa từ vựng: **Twemoji** (github.com/jdecked/twemoji), © Twitter, Inc. và cộng tác viên, **CC BY 4.0**; 106 tệp trong `images/tw/`, danh sách ghép ở `data/vocab-images.js`.
-- Đối chiếu cách đọc, cấp độ cũ: **JMdict, KANJIDIC2** © EDRDG (edrdg.org), **CC BY-SA 4.0**.
+- Đối chiếu cách đọc, cấp độ cũ: **JMdict, KANJIDIC2** © EDRDG (edrdg.org), **CC BY-SA 4.0**. Số bộ thủ của 105 Kanji (`data/kanji-radicals.js`) lấy từ KANJIDIC2.
 - Bài học, ví dụ, hội thoại: soạn riêng cho app, **chưa được người bản ngữ rà soát**.
 - JLPT không công bố danh sách chính thức; cấp độ chỉ để tham khảo.
 - Điểm trong app là điểm luyện tập, không phải điểm thi JLPT.

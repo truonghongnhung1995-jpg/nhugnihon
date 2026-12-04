@@ -686,4 +686,5 @@ fieldset.ex-q { margin: 0 0 12px; min-width: 0; } .ex-q .opt[aria-pressed="true"
 .an-bars { display: flex; align-items: flex-end; gap: 8px; } .an-bars > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; text-align: center; } .an-bars i { display: block; width: 100%; min-height: 3px; border-radius: 6px 6px 0 0; background: linear-gradient(var(--accent), var(--pink)); } .an-bars small { font-size: .68rem; line-height: 1.2; }
 
 /* ---------- 1.15.0: hinh trong cau hoi ---------- */
+.kd-sim .kanji-cell { width: 64px; flex: none; }
 .q-img { display: block; margin: 6px auto 10px; width: 120px; height: 120px; } .opt-img { display: block; margin: 0 auto; width: 72px; height: 72px; }

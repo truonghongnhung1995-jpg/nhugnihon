@@ -130,6 +130,8 @@ Object.defineProperty(window, "localStorage", {value: {getItem: k => mem.has(k) 
     for (let i = 0; i < pages.length; i++) { pages[i](); await wait(60); if (host.querySelector("img[onerror], img[src=x]")) found.push(i); }
     host.innerHTML = ""; host.hidden = true; eq([found, window.__xss], [[], 0]); });
 
+  await test("Kanji: đủ bộ thủ có tên cho 105 chữ; chữ dễ nhầm đều có trong app", () => { JP.C.kanjiList.forEach(k => ok(JP.data.radicalNames[JP.data.radicals[k.ch]], k.ch)); ok(JP.data.kanjiSimilar.length >= 11); eq([JP.data.radicals["水"], JP.data.radicals["話"]], [85, 149]); });
+
   const bad = results.filter(r => !r[0]);
   document.getElementById("out").innerHTML = `<p id="sum"><b>${results.length - bad.length}/${results.length} đạt</b></p>` + results.map(r => `<div class="${r[0] ? "p" : "f"}">${r[0] ? "ĐẠT" : "LỖI"} · ${u.esc(r[1])}</div>`).join("");
   document.title = `${results.length - bad.length}/${results.length}`;

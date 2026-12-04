@@ -72,6 +72,13 @@ JP.ui = (() => {
   const wordDetail = w => { if (w) location.hash = "#word/" + w.id; };
 
   /* ----- Kanji ----- */
+  /* Bộ thủ (ký tự bộ Khang Hy bắt đầu từ U+2F00) và các chữ dễ nhìn nhầm có trong app */
+  function radicalHTML(k) {
+    const n = (JP.data.radicals || {})[k.ch], name = n && (JP.data.radicalNames || {})[n];
+    const sim = (JP.data.kanjiSimilar || []).filter(g => g[0].includes(k.ch)).map(g => [g[0].filter(c => c !== k.ch && C.kanji[c]), g[1]]).filter(g => g[0].length);
+    return `${n ? `<p class="small"><b>Bộ thủ:</b> <span class="jp" lang="ja">${String.fromCharCode(0x2F00 + n - 1)}</span> ${name ? `${u.esc(name[0])} (${u.esc(name[1])}) · ` : ""}bộ số ${n}</p>` : ""}
+      ${sim.length ? `<p class="eyebrow">Chữ dễ nhầm</p>${sim.map(([chs, tip]) => `<div class="row wrap kd-sim">${chs.map(c => kanjiCell(C.kanji[c])).join("")}</div><p class="muted small">${u.esc(tip)}</p>`).join("")}` : ""}`;
+  }
   function kanjiDetail(k) {
     JP.srs.introduce(k.id);
     open(`<div class="kana-detail">
@@ -80,6 +87,7 @@ JP.ui = (() => {
         <dl class="kv small"><dt>Âm On</dt><dd class="jp">${u.esc(k.on.join("、") || "—")}</dd><dt>Âm Kun</dt><dd class="jp">${u.esc(k.kun.join("、") || "—")}</dd>
         <dt>Số nét</dt><dd>${JP.write.count(k.ch) || "?"}</dd><dt>Ghi nhớ</dt><dd>${JP.srs.LEVEL_LABEL[JP.srs.level(k.id)]}</dd></dl>
         ${k.verify ? `<span class="badge verify">cần kiểm chứng cấp độ</span><p class="muted small">${u.esc(k.refNote)}</p>` : ""}</div></div>
+      ${radicalHTML(k)}
       <p class="muted small">Âm On là cách đọc gốc Hán (viết bằng Katakana), thường dùng trong từ ghép. Âm Kun là cách đọc thuần Nhật (Hiragana), thường dùng khi chữ đứng một mình hoặc có đuôi Hiragana.</p>
       <p class="eyebrow">Từ ví dụ</p><div class="examples">${k.ex.map(e => `<div class="ex-row">${spk(e.r)}<div><span class="jp ex-jp" lang="ja">${u.esc(e.w)}</span> <span class="jp muted">${u.esc(e.r)}</span><div class="ex-vi">${u.esc(e.vi)}</div></div></div>`).join("")}</div>
       <p class="eyebrow">Luyện viết</p><div id="kdPad"></div></div>`, k.ch + " · " + k.hv);
