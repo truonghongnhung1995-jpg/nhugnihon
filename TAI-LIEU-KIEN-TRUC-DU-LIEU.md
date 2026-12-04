@@ -10,6 +10,7 @@ JavaScript thuần, không build; mọi tệp gắn vào đối tượng `JP`; �
 | Học tập thông minh | `js/memory.js` (năng lực), `js/mistakes.js` (lỗi), `js/coach.js` (kế hoạch, học trở lại), `js/lab.js` (câu) |
 | Bản đồ, nhiệm vụ, liên kết (1.20.0) | `js/map.js`, `js/challenge.js`, `js/links.js`, `data/challenges.js` |
 | Piggy Adventure (1.21.0) | `data/adventure.js` (màn), `js/adventure.js` (luật, kiểm thử được), `js/adventure-view.js` (vẽ, điều khiển); mã tải khi mở |
+| Piggy World (1.22.0) | `data/piggy.js`, `js/piggy.js` (khung chung), `js/cafe.js`, `js/detective.js`, `js/bubble.js`, `js/town.js`; mã tải khi mở |
 | Bài tập, thi, trò chơi | `js/exercises.js`, `js/views-exam.js`, `js/games*.js` |
 | Giao diện | `js/ui.js`, `js/views-*.js`, `css/` |
 | Offline | `sw.js` (cache trước; đổi `CACHE_VERSION` mỗi bản) |

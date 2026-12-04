@@ -340,6 +340,12 @@ JP.quiz = (() => {
   const SKILL = {recog: "Nhận diện chữ", read: "Đọc", listen: "Nghe", write: "Viết", speak: "Nói", vocab: "Từ vựng", grammar: "Ngữ pháp, câu", kanji: "Kanji", lesson: "Kiến thức bài", reading: "Đọc hiểu", meaning: "Nhớ nghĩa", use: "Dùng trong câu", talk: "Phản xạ giao tiếp"};
   JP.SKILL = SKILL;
 
+  /* Chèn ô vào trước phần đầu tiên nằm sau điểm thả (theo dòng, rồi theo chiều ngang) */
+  function insertTile(picked, j, boxes, x, y) {
+    if (picked.includes(j)) return picked;
+    let at = boxes.findIndex(b => y < b.top || (y <= b.bottom && x < b.left + b.width / 2));
+    picked.splice(at < 0 ? picked.length : at, 0, j); return picked;
+  }
   function run(root, opts) {
     const qs = opts.questions.filter(Boolean);
     const st = {i: 0, score: 0, wrong: [], skills: {}, answered: false};
@@ -402,8 +408,9 @@ JP.quiz = (() => {
       if (q.kind === "tiles") {
         const picked = [];
         const ans = u.$("#tAns", root);
-        const draw = () => { ans.innerHTML = picked.map(j => u.ruby(q.tiles[j])).join(q.sep === " " ? " " : ""); u.$$(".tile", root).forEach(t => t.disabled = picked.includes(+t.dataset.t) || st.answered); };
-        u.$$(".tile", root).forEach(t => t.onclick = () => { picked.push(+t.dataset.t); draw(); });
+        const draw = () => { ans.innerHTML = picked.map(j => `<span class="ans-part">${u.ruby(q.tiles[j])}</span>`).join(q.sep === " " ? " " : ""); u.$$(".tile", root).forEach(t => t.disabled = picked.includes(+t.dataset.t) || st.answered); };
+        u.$$(".tile", root).forEach(t => t.onclick = () => { if (t.dataset.dragged) { delete t.dataset.dragged; return; } picked.push(+t.dataset.t); draw(); });
+        dragTiles(root, ans, picked, () => st.answered, draw);
         u.$("#tClear", root).onclick = () => { if (!st.answered) { picked.length = 0; draw(); } };
         u.$("#tCheck", root).onclick = () => {
           if (st.answered || !picked.length) return;
@@ -417,6 +424,31 @@ JP.quiz = (() => {
       }
       if (q.kind === "write") JP.write.pad(u.$("#wpad", root), q.ch, (ok, info) => { if (!st.answered) feedback(q, ok, "", info); });
       if (q.kind === "speak") speakWire(q);
+    }
+    /* Kéo ô chữ thả vào dòng trả lời, đúng vị trí muốn chèn. Chuột, cảm ứng đều dùng được; chạm vẫn thêm vào cuối. */
+    function dragTiles(root, ans, picked, locked, draw) {
+      u.$$(".tile", root).forEach(tile => {
+        tile.style.touchAction = "none";
+        tile.addEventListener("pointerdown", e => {
+          if (locked() || tile.disabled) return;
+          const start = [e.clientX, e.clientY]; let ghost = null;
+          const move = ev => {
+            if (!ghost && Math.hypot(ev.clientX - start[0], ev.clientY - start[1]) < 8) return;
+            if (!ghost) { ghost = tile.cloneNode(true); ghost.className += " tile-ghost"; document.body.appendChild(ghost); }
+            ghost.style.left = ev.clientX + "px"; ghost.style.top = ev.clientY + "px";
+          };
+          const up = ev => {
+            window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+            if (!ghost) return;
+            ghost.remove(); tile.dataset.dragged = "1"; setTimeout(() => delete tile.dataset.dragged, 50);
+            const box = ans.getBoundingClientRect();
+            if (ev.type !== "pointerup" || ev.clientX < box.left || ev.clientX > box.right || ev.clientY < box.top - 12 || ev.clientY > box.bottom + 12) return;
+            insertTile(picked, +tile.dataset.t, [...ans.querySelectorAll(".ans-part")].map(p => p.getBoundingClientRect()), ev.clientX, ev.clientY);
+            draw();
+          };
+          window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+        });
+      });
     }
     function feedback(q, ok, v, info) {
       record(q, ok, v, info);
@@ -490,5 +522,5 @@ JP.quiz = (() => {
     if (q.kind === "write" || q.kind === "speak") return q.ch || q.target;
     return q.answer;
   }
-  return {run, summary};
+  return {run, summary, insertTile};
 })();

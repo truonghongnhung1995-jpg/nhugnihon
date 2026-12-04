@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.22.0 (2026-12-04, nhánh `n5-master`, chưa đẩy)
+Đặc tả tối ưu sản phẩm: phần còn lại của giai đoạn D và giai đoạn E ở mức bản chơi thử.
+
+### Thêm
+- **Piggy Café:** 3 màn nhận đơn, lấy món lên khay, bưng ra, tính tiền; thanh chờ (trừ chế độ thư giãn); xu trong trò chơi để trang trí quán.
+- **Piggy Detective:** 2 vụ: tìm đồ vật, đọc thư, nghe lời khai, sổ manh mối, kết luận.
+- **Kana Bubble:** 4 màn bắn bóng ghép 3 chữ cùng âm, có màn nối Hiragana với Katakana, bóng cầu vồng khi combo.
+- **Khu phố nhỏ** (Little Japan và Immersion thu gọn): nhà, cửa hàng, quán ăn, nhà ga; chạm đồ vật, tìm đồ theo tên, hội thoại phân nhánh; nghĩa tiếng Việt ẩn với từ đã nhận ra.
+- **Kéo thả** ô chữ khi ghép câu (chạm vẫn dùng được).
+
+### Dữ liệu
+Thêm loại sự kiện `play`; trò đang dở lưu ở `localStorage` (`jp-pg-*`); cài đặt `cafe` (xu, đồ trang trí). Không đổi dữ liệu cũ.
+
 ## 1.21.0 (2026-12-04, đã đẩy lên link cùng 1.21.0)
 Đặc tả tối ưu sản phẩm, giai đoạn D, bước đầu: bản chơi thử **Piggy Adventure** theo phong cách B đã duyệt.
 

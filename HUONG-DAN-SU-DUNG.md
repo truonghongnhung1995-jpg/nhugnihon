@@ -21,6 +21,9 @@
 ## Piggy Adventure
 **Luyện tập → Trò chơi → Piggy Adventure.** Giữ ◀ ▶ để đi, **Nhảy** để nhảy, **Thao tác** khi đứng gần rương, hoa, Mèo. Bấm ❚❚ để tạm dừng; màn dở được lưu, vào lại bấm **Chơi tiếp**.
 
+## Các trò Piggy World khác
+**Luyện tập → Trò chơi.** Café: chạm món để lấy lên khay, chạm trên khay để bỏ, rồi **Bưng ra**. Detective: làm theo lời nhắn, đọc sổ manh mối. Kana Bubble: chạm lên bàn bóng để ngắm và bắn. Khu phố nhỏ: chọn **Khám phá**, **Tìm đồ** hoặc **Trò chuyện**. Khi ghép câu, có thể kéo ô chữ vào đúng chỗ.
+
 ## Sao lưu
 **Tôi → Đồng bộ và dữ liệu → Xuất dữ liệu (.json)**. Giữ tệp ở nơi khác máy. Nên làm trước mỗi lần cập nhật.
 
