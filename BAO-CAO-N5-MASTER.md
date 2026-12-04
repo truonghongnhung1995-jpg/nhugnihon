@@ -1,6 +1,6 @@
 # Đối chiếu đặc tả N5 Master – bản 1.12.0
 
-Ngày 2026-12-04. **Đặc tả chưa hoàn thành.** Đợt này làm xong nhóm P0 mục 1–3 và phần Sổ tay lỗi sai của mục 7. Bản 1.12.0 nằm ở nhánh `n5-master`, **chưa đẩy lên mạng** (link vẫn là 1.11.2).
+Ngày 2026-12-04. **Đặc tả chưa hoàn thành.** Đợt này làm xong nhóm P0 mục 1–3 và phần Sổ tay lỗi sai của mục 7. Bản 1.12.0 **đã đẩy lên mạng ngày 2026-12-04** theo yêu cầu. Sau khi đẩy: link chạy 1.12.0, lưu đủ 155 tệp offline, làm sai trong bài tập hiện trong sổ tay; nâng cấp từ mã 1.11.2 lên 1.12.0 tại máy với dữ liệu mẫu giữ nguyên bài học, thẻ ôn, lịch sử, thời gian, yêu thích (gộp lại hai lần không nhân đôi).
 
 ## 1. Điểm khôi phục
 - Thẻ git `baseline-truoc-n5-master` (trước mọi thay đổi của đợt này); nhánh `main` giữ nguyên.
