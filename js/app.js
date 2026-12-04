@@ -1,9 +1,9 @@
 /* Khởi động app: định tuyến theo hash, giao diện sáng/tối, trạng thái mạng, service worker (offline). */
 (() => {
   const u = JP.u, S = JP.S;
-  const MOBILE = {home: "home", study: "study", path: "study", lesson: "study", kana: "study", vocab: "study", word: "study", search: "study", practice: "practice", games: "practice", read: "practice", listen: "practice", talk: "practice", exam: "practice", drill: "practice", compose: "practice", shadow: "practice", ontap: "ontap", review: "ontap", mistakes: "ontap", me: "me", profile: "me", tutor: "me"};
-  const NAV = {study: "path", ontap: "ontap", me: "profile", shadow: "practice", exam: "practice", drill: "practice", compose: "practice", search: "vocab", read: "practice", listen: "practice", talk: "practice", mistakes: "ontap", word: "vocab", home: "home", path: "path", lesson: "path", review: "ontap", kana: "path", vocab: "vocab", practice: "practice", games: "practice", tutor: "tutor", profile: "profile"};
-  const TITLE = {study: "Học", ontap: "Ôn tập", me: "Tôi", shadow: "Shadowing", exam: "Thi thử", drill: "Chia từ", compose: "Dịch và viết", search: "Tra cứu", read: "Đọc hiểu", listen: "Luyện nghe", talk: "Hội thoại", mistakes: "Lỗi sai", word: "Chi tiết từ", home: "Trang chủ", path: "Lộ trình", lesson: "Bài học", review: "Ôn tập", kana: "Bảng chữ", vocab: "Từ vựng", practice: "Luyện tập", games: "Trò chơi", tutor: "Gia sư AI", profile: "Hồ sơ"};
+  const MOBILE = {home: "home", study: "study", path: "study", lesson: "study", kana: "study", vocab: "study", word: "study", topic: "study", search: "study", practice: "practice", games: "practice", read: "practice", listen: "practice", talk: "practice", exam: "practice", drill: "practice", compose: "practice", shadow: "practice", ontap: "ontap", review: "ontap", mistakes: "ontap", me: "me", profile: "me", tutor: "me"};
+  const NAV = {study: "path", ontap: "ontap", me: "profile", shadow: "practice", exam: "practice", drill: "practice", compose: "practice", search: "vocab", read: "practice", listen: "practice", talk: "practice", mistakes: "ontap", word: "vocab", topic: "vocab", home: "home", path: "path", lesson: "path", review: "ontap", kana: "path", vocab: "vocab", practice: "practice", games: "practice", tutor: "tutor", profile: "profile"};
+  const TITLE = {study: "Học", ontap: "Ôn tập", me: "Tôi", shadow: "Shadowing", exam: "Thi thử", drill: "Chia từ", compose: "Dịch và viết", search: "Tra cứu", read: "Đọc hiểu", listen: "Luyện nghe", talk: "Hội thoại", mistakes: "Lỗi sai", word: "Chi tiết từ", topic: "Chủ đề từ vựng", home: "Trang chủ", path: "Lộ trình", lesson: "Bài học", review: "Ôn tập", kana: "Bảng chữ", vocab: "Từ vựng", practice: "Luyện tập", games: "Trò chơi", tutor: "Gia sư AI", profile: "Hồ sơ"};
 
   /* ----- Giao diện sáng/tối ----- */
   JP.applyTheme = () => {
@@ -32,7 +32,7 @@
       else if (key === "games") JP.views.games(view, a);
       else if (key === "word") JP.views.word(view, a);
       else if (key === "kana") JP.views.kana(view, a);
-      else if (["read", "listen", "talk", "exam", "drill", "compose", "shadow"].includes(key)) JP.views[key](view, a);
+      else if (["read", "listen", "talk", "exam", "drill", "compose", "shadow", "topic"].includes(key)) JP.views[key](view, a);
       else JP.views[key](view);
     } catch (e) {
       console.error(e);
@@ -62,6 +62,7 @@
   let reg = null;
   function showUpdate(worker) {
     const bar = u.$("#updateBar"); bar.hidden = false;
+    u.$("#updateLater").onclick = () => { bar.hidden = true; };
     u.$("#updateBtn").onclick = () => { worker.postMessage({type: "skip-waiting"}); };
   }
   JP.checkUpdate = async manual => {

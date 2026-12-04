@@ -1,0 +1,13 @@
+# Việc còn lại cần người, thiết bị hoặc nguồn bên ngoài
+
+Người làm app không tự làm được các mục này. Chưa mục nào được đánh dấu đạt.
+
+| Việc | Cần gì | Phần bạn làm | Phần mình làm sau đó | Đạt khi |
+|---|---|---|---|---|
+| Đăng nhập, đồng bộ thật dưới CSP mới | Bản 1.18.0 đã đẩy | Đăng nhập Google một lần (mật khẩu bạn tự nhập), xem trạng thái "đã đồng bộ" | Nếu bị chặn: sửa CSP hoặc quay lại bản trước | Đồng bộ báo thành công |
+| Hai thiết bị, xung đột | Điện thoại và máy tính, nên dùng tài khoản Google phụ | Đăng nhập, làm theo `PHIEU-THU.md` | Đọc kết quả, sửa lỗi | Không mất câu trả lời của máy nào |
+| Firestore Security Rules | Quyền vào Firebase Console | Đăng nhập Console | Đối chiếu Rules với `HUONG-DAN-ONLINE.md` | Chỉ chủ tài khoản đọc, ghi được dữ liệu của mình |
+| iPhone, Android, trình đọc màn hình, giọng Nhật, micro, shadowing | Máy thật | Thử theo `PHIEU-THU.md` (khoảng 15 phút), gửi ảnh lỗi nếu có | Sửa lỗi | Các dòng trong phiếu đạt |
+| Rà soát tiếng Nhật | Giáo viên hoặc người bản ngữ | Gửi họ `PHIEU-RA-SOAT-CHUYEN-GIA.csv` (nên bắt đầu từ ưu tiên 1) | Sửa theo góp ý, ghi người rà và ngày | Mục được rà đúng phiên bản |
+| Âm thanh người bản ngữ cho câu, hội thoại | Nguồn có giấy phép rõ hoặc người thu âm | Cho phép tải (mình sẽ nêu tên, nguồn, dung lượng) sau khi giấy phép được làm rõ | Gắn tệp, đối chiếu lời thoại | Âm khớp lời, ghi đủ nguồn |
+| Số câu từng dạng của đề N5 | Trang jlpt.jp (đang bảo trì ở lần thử gần nhất) | Không cần làm gì | Thử lại, chỉnh đề nếu lệch | Có tài liệu chính thức để đối chiếu |

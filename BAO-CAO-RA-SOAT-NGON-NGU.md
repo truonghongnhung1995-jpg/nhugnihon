@@ -1,27 +1,34 @@
-# Báo cáo rà soát ngôn ngữ (bản 1.17.0)
+# Báo cáo rà soát ngôn ngữ (bản 1.18.0)
 
 ## Kết luận
-**Chưa có nội dung nào được người bản ngữ hoặc giáo viên tiếng Nhật rà soát.** Mục “rà soát độ chính xác” của đặc tả: **chưa đạt**.
+**Chưa có nội dung nào được người bản ngữ hoặc giáo viên tiếng Nhật rà soát.** Mục "rà soát độ chính xác": **chưa đạt**.
+Đợt này là kiểm tự động và người làm app tự đọc.
 
-## Những gì đã kiểm (tự động hoặc người làm app tự đọc)
+## Kiểm tự động (đối chiếu JMdict, KANJIDIC2 bản tải 2026-12-04)
 | Kiểm tra | Phạm vi | Kết quả |
 |---|---|---|
-| Cặp chữ – cách đọc khớp JMdict | 326 từ lấy từ danh sách N5 (trừ 明るい, sửa lỗi ghi của danh sách) | Khớp |
-| Cách đọc có trong JMdict | 88 từ bổ sung đợt 5 | Khớp theo cách đọc (từ có tiền tố お kiểm theo cách đọc) |
-| Đối chiếu bản 1.5.0 | 414 từ gốc, Kanji | Còn mục không khớp, xem `BAO-CAO-HOAN-THIEN-1.5.0.md` |
-| Mọi chữ Hán trong bài đọc, nghe, hội thoại, ví dụ từ mới có cách đọc | Tự động | Đạt |
-| Mỗi câu hỏi đủ lựa chọn khác nhau, có dẫn chứng trong bài | Tự động | Đạt |
-| Đọc lại danh sách cặp furigana của nội dung mới | 511 cặp, người làm app đọc | Không thấy cặp sai; đây không phải rà bản ngữ |
+| Cặp chữ – cách đọc có trong JMdict | 835 từ | 829 khớp. 6 không có mục riêng vì là dạng ghép hoặc dạng chia: 勉強する, 歩いて, 結婚する, 心配する, コピーする, 練習する |
+| Câu ví dụ có chứa từ cần học | 835 từ | Công cụ báo vài động từ する do ví dụ dùng dạng します; đọc lại: đúng |
+| Chữ Hán trong câu có cách đọc | Mọi ví dụ, bài đọc, nghe, hội thoại | Không thiếu |
+| Cách đọc từng đoạn furigana giải thích được | 703 cặp khác nhau | 701 khớp; 2 còn lại hợp lệ khi đọc lại (dạng ghi 分 ふん／ぷん; âm đục ぐち trong 入り口) |
+| Romaji khớp cách đọc | 835 từ | 4 chênh lệch là từ ngoại lai ghi đúng (harowin, webu, wookingu, vaiorin) |
+| Đáp án nhiễu cùng nghĩa | Trắc nghiệm từ vựng | Đã sửa lỗi, có kiểm thử |
+| Đối chiếu danh sách N5 cộng đồng (700 dòng, J. Waller CC BY, bản chuyển đổi gián tiếp) | | 692 dòng có trong app (khớp theo chữ **hoặc** cách đọc, nên từ đồng âm có thể được tính). 8 dòng còn lại: biến thể じゃ, そうして, ゆっくりと, ラジオカセット; より và ほう đã dạy ở phần ngữ pháp |
 
-## Những gì máy không kiểm được
-Độ tự nhiên của câu, nghĩa tiếng Việt, mức độ phù hợp N5, độ khó câu thi, đáp án nhiễu có vô tình đúng, giải thích ngữ pháp, tên bộ thủ tiếng Việt.
+Danh sách cộng đồng **không phải** danh sách chính thức: JLPT không công bố danh sách từ, Kanji, ngữ pháp theo cấp.
 
-## Cần rà theo thứ tự ưu tiên
-1. `data/exam-n5.js` (50 câu điền từ trong đề thi: mỗi câu chỉ được có một đáp án đúng).
-2. `data/grammar-extra.js` (15 mẫu mới và 11 mục phân biệt).
-3. `data/skills-n5.js`, `data/skills-n5b.js` (bài đọc, hội thoại).
-4. `data/practice-n5.js`, `data/listening-n5b.js` (bài nghe, chia từ, đề viết).
-5. `data/vocab-extra-*.js` (414 từ mới).
-6. `data/kanji-radicals.js`, dữ liệu gốc.
+## Cấp độ từ vựng
+N5: 766. N4: 7 (giữ nhãn, không mở rộng N4). Khác: 62 (phần lớn là từ dùng để học bảng chữ, gồm từ ngoại lai); giữ nguyên, không tính vào độ phủ N5.
 
-`MA-TRAN-N5.csv` liệt kê từng mục kèm trạng thái để người rà đánh dấu.
+## Cần chuyên gia tiếng Nhật
+Phiếu `PHIEU-RA-SOAT-CHUYEN-GIA.csv`: 1.188 dòng, mỗi dòng có mã, **phiên bản nội dung**, tiếng Nhật, tiếng Việt, cột kết quả, góp ý, người rà, ngày. Cột `uu_tien`:
+1. Câu thi thử (100 câu dạng mới, 50 câu điền từ): mỗi câu chỉ được có một đáp án đúng.
+2. Ngữ pháp (66 mẫu: giải thích, ví dụ, câu hỏi).
+3. Từ vựng bổ sung (421 từ). 4. Từ vựng gốc.
+5. Bài đọc. 6. Hội thoại. 7. Bài nghe.
+
+Điểm nên hỏi thêm: câu ghép ★ có trật tự khác cũng đúng không; câu "nói cách khác" và "đáp nhanh" có đáp án nhiễu nào chấp nhận được không; việc xếp 414 từ vào chủ đề.
+
+Quy tắc: kết quả rà chỉ áp dụng cho đúng phiên bản ghi trên dòng. Sửa nội dung thì phiên bản tăng và mục đó cần rà lại.
+
+Chưa được rà và không có trong phiếu: nghĩa Kanji, tên bộ thủ tiếng Việt, bảng chia động từ, tính từ, đề viết (xem `MA-TRAN-N5.csv`).

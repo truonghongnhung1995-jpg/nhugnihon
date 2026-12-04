@@ -1,6 +1,41 @@
-# Đối chiếu đặc tả N5 Master – bản 1.17.0
+# Đối chiếu đặc tả N5 Master – bản 1.18.0
 
-## Đợt 6 – bản 1.17.0 (2026-12-04) – bản đối chiếu hiện hành
+## Đợt 7 – bản 1.18.0 (2026-12-04, nhánh `n5-master`, **chưa đẩy**; link đang chạy 1.17.0) – bản đối chiếu hiện hành
+
+**Chưa đủ điều kiện nghiệm thu N5.** Còn thiếu: rà soát tiếng Nhật, thiết bị thật, Firebase thật, âm người bản ngữ cho câu, đối chiếu số câu đề thi. Điều kiện từng mục: `CAN-NGUOI-HOAC-THIET-BI.md`.
+
+Chi tiết: `CHANGELOG.md`, `BAO-CAO-KIEM-THU-1.18.0.md`, `BAO-CAO-RA-SOAT-NGON-NGU.md`, `MA-TRAN-N5.csv` (1.341 dòng, không còn từ vựng chưa gắn bài hoặc chủ đề; bảng chia động từ, tính từ vẫn chưa gắn).
+
+| Mục | Trạng thái | Còn thiếu |
+|---|---|---|
+| IV Vòng học | Đã nâng cấp một phần | Chưa tách đủ 8 mức nắm kiến thức |
+| V Giáo trình | Đạt phần liên kết (kiểm tự động) | 421 từ trong bài bắt buộc, 414 từ ở chủ đề tự chọn: học hết lộ trình **chưa** buộc học đủ 835 từ; phân chủ đề chưa được giáo viên duyệt; bảng chia từ chưa gắn bài |
+| VI Kana | Đã có, đạt (bản trước) | |
+| VII Kanji | Đã nâng cấp | Chưa rà |
+| VIII Từ vựng | Đạt số lượng (835), phủ 692/700 dòng danh sách tham khảo | Chưa rà; hình cho từ mới |
+| IX Ngữ pháp | Đã nâng cấp | Chưa rà |
+| X Nghe | Đạt số lượng | Chất lượng: giọng máy, nhiều bài theo mẫu; đợt này chỉ thêm dạng câu nghe trong đề thi |
+| XI Nói | Đã nâng cấp | **Micro thật chưa kiểm** |
+| XII Đọc | Đạt số lượng (41) | Chưa rà |
+| XIII Viết | Đã nâng cấp (thêm đáp án tương đương) | Không chấm được mọi cách nói; người học tự đối chiếu |
+| XIV Hội thoại | Đạt số lượng (21) | Chưa rà |
+| XV SRS, XVI Lỗi sai | Đạt trong kiểm thử | Lọc lỗi theo chủ đề |
+| XVII Trò chơi | Đạt (bản trước) | |
+| XVIII Thi thử | Đã đủ dạng câu chính; 5 bộ, 91–95 câu, 20 + 40 + 30 phút; điểm là điểm luyện tập, không quy đổi điểm JLPT | **Chưa đạt**: số câu từng dạng chưa đối chiếu chính thức; câu nghe không có tranh, giọng máy; độ khó, đáp án chưa rà |
+| XIX–XXII | Đạt trong kiểm thử | |
+| XXIII UI/UX | Đạt kiểm tự động | Người dùng thật, trình đọc màn hình, thiết bị thật |
+| XXIV Dữ liệu | Đạt: có phiên bản từng mục, giữ nguyên mã và tiến độ | |
+| XXV Offline | Đạt trong Edge không giao diện (nâng cấp 1.17.0 → 1.18.0) | Thiết bị thật |
+| XXV Đồng bộ | Đạt với Firebase giả | **Chưa kiểm Firebase thật, hai thiết bị** |
+| XXVI Bảo mật | Đã thêm CSP, kiểm hồi quy đạt | Đăng nhập thật dưới CSP; Rules chưa đối chiếu |
+| XXVII Kiểm định | Đạt phần tự động | **Rà ngôn ngữ: chưa đạt** |
+| Âm người bản ngữ cho câu, hội thoại | **Chưa đạt** | Giấy phép, cho phép tải, hoặc người thu âm |
+| XXX Bàn giao | Có ZIP, changelog, ma trận, báo cáo | Chưa đủ điều kiện nghiệm thu |
+
+---
+
+# Lịch sử (bản 1.17.0 trở về trước)
+## Đợt 6 – bản 1.17.0 (2026-12-04)
 
 Đã đẩy lên mạng. Trên link thật: nâng cấp từ 1.14.0 giữ nguyên dữ liệu mẫu, 171 tệp offline, `tools/test.html` 47/47.
 

@@ -8,7 +8,7 @@ App học tiếng Nhật miễn phí cho người Việt, từ con số 0 đến
 
 - **Nhập môn, Hiragana, Katakana:** 31 bài, 221 chữ có thứ tự nét và khung luyện viết.
 - **JLPT N5:** 29 bài, 105 Kanji, 66 mẫu ngữ pháp, bài đọc, bài nghe, kiểm tra chương và đề thi thử.
-- **Từ vựng:** 828 từ (chưa phải từ điển đầy đủ); 414 từ bổ sung chưa được người bản ngữ rà soát. **Đọc** 41 bài, **nghe** 111 bài có câu hỏi, **21** tình huống hội thoại, 5 bộ thi thử.
+- **Từ vựng:** 835 từ (chưa phải từ điển đầy đủ), có 15 chủ đề từ mở rộng; 421 từ bổ sung chưa được người bản ngữ rà soát. **Đọc** 41 bài, **nghe** 111 bài có câu hỏi, **21** tình huống hội thoại, 5 bộ thi thử.
 - **10 trò chơi** (Luyện tập → Trò chơi), trang thống kê và gợi ý hằng ngày.
 - **Ôn tập ngắt quãng**, luyện tập, kiểm tra, gia sư AI qua prompt, sao lưu và khôi phục.
 

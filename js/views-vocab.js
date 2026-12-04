@@ -108,6 +108,7 @@ JP.vocab = (() => {
       <div class="row between"><span class="muted small num" id="vCount" aria-live="polite"></span>
         <div class="seg small" role="group" aria-label="Kiểu hiển thị"><button data-view="list" aria-pressed="${viewMode() === "list"}">Danh sách</button><button data-view="card" aria-pressed="${viewMode() === "card"}">Thẻ</button></div></div>
       <div class="row wrap"><button class="btn small" id="vFlash">Flashcard các từ đang lọc</button><button class="btn small" id="vQuiz">Kiểm tra nhanh các từ đang lọc</button><button class="btn small ghost" id="vReset">Xóa bộ lọc</button></div>
+      <p class="small"><a href="#topic">Học từ mở rộng theo chủ đề</a></p>
       <div id="vList"></div><div id="vRun"></div>
       <p class="muted small">Cấp độ JLPT chỉ mang tính tham khảo, vì JLPT không công bố danh sách từ chính thức. Chỉ xem từ không được tính là đã học.</p>`;
     let list = [];

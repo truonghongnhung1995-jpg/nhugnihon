@@ -6,8 +6,29 @@ JP.exam = (() => {
   const SETS = 5, KEY = "jp-exam";
   const PARTS = [["Phần 1 · Chữ và từ vựng", 20], ["Phần 2 · Ngữ pháp và đọc hiểu", 40], ["Phần 3 · Nghe hiểu", 30]];
   const share = (list, set) => list.filter((x, i) => i % SETS === set - 1);
-  const flat = q => q && {skill: q.skill, itemId: q.itemId, src: q.src || "", ask: q.ask, big: q.big || "", sentence: q.sentence || "", bigVi: q.bigVi || "",
-    opts: q.opts, answer: q.answer, why: u.plain(q.explain ? q.explain(q.answer) : "")};
+  const flat = q => q && Object.assign({skill: q.skill, itemId: q.itemId, src: q.src || "", ask: q.ask, big: q.big || "", sentence: q.sentence || "", bigVi: q.bigVi || "",
+    opts: q.opts, answer: q.answer, why: u.plain(q.explain ? q.explain(q.answer) : "")}, q.passage ? {passage: q.passage} : null, q.say && q.listenOnly ? {say: q.say} : null);
+
+  /* ----- Các dạng câu soạn riêng cho đề (data/exam-n5-items.js) ----- */
+  const items = () => JP.data.examItems;
+  const mc = (type, key, skill, ask, opts, why, more) => Object.assign({kind: "mc", skill, itemId: null, src: "exn:" + type + "-" + key + "#0", ask,
+    opts: u.shuffle(opts.map((o, j) => ({val: String(j), label: o, jp: true}))), answer: "0", explain: () => why}, more);
+  /* Câu nghe có lựa chọn đọc thành tiếng: trên màn hình chỉ có số 1, 2, 3 */
+  function spoken(type, i, ask, x) {
+    const order = u.shuffle([1, 2, 3]), end = t => /[。、？！]$/.test(t) ? t : t + "。";
+    const say = end(x[0]) + order.map((k, n) => (n + 1) + "、" + end(x[k])).join("");
+    return {kind: "mc", skill: "listen", itemId: null, src: "exn:" + type + "-" + i + "#0", ask, listenOnly: true, say, sayAfter: false,
+      opts: [1, 2, 3].map((n, k) => ({val: String(k), label: String(n)})), answer: String(order.indexOf(1)), explain: () => "Đáp án: " + x[1] + ". Lời đọc: " + say};
+  }
+  const MAKE = {
+    para: i => { const x = items().para[i]; return x && mc("para", i, "vocab", "Câu nào gần nghĩa nhất với câu sau?", x.slice(1), x[0] + " ＝ " + x[1], {sentence: x[0]}); },
+    order: i => { const x = items().order[i]; return x && mc("order", i, "grammar", "Sắp xếp 4 mảnh vào chỗ trống, chọn mảnh đứng ở vị trí ★", x[1].slice(2, 3).concat(x[1].slice(0, 2), x[1].slice(3)), "Câu đúng: " + [x[0], ...x[1], x[2]].join(" ").trim(), {sentence: (x[0] + " ＿ ＿ ★ ＿ " + x[2]).trim()}); },
+    text: key => { const [i, n] = String(key).split(".").map(Number), x = items().text[i], o = x && x[1][n]; return o && mc("text", i + "." + n, "grammar", "Đọc đoạn văn, chọn từ điền vào chỗ （" + "１２３４"[n] + "）", o, "Chỗ （" + "１２３４"[n] + "）: " + o[0], {passage: x[0]}); },
+    info: i => { const x = items().info[i]; return x && mc("info", i, "reading", x[1], x.slice(2), "Đáp án: " + x[2], {passage: x[0]}); },
+    say: i => items().say[i] && spoken("say", i, "Nghe tình huống và 3 câu nói, chọn câu phù hợp", items().say[i]),
+    reply: i => items().reply[i] && spoken("reply", i, "Nghe câu nói và 3 câu đáp, chọn câu đáp phù hợp", items().reply[i])
+  };
+  const ofSet = (type, set) => share(items()[type].map((x, i) => i), set).map(MAKE[type]);
 
   /* Câu điền từ: đáp án nhiễu soạn sẵn, không kèm bản dịch */
   function clozeQ(i) {
@@ -21,15 +42,15 @@ JP.exam = (() => {
     const G = JP.gen;
     const byId = (a, b) => a.id < b.id ? -1 : 1;
     const kanjiW = share(C.vocabList.filter(w => w.script === "kanji").slice().sort(byId), set);
-    const read = kanjiW.slice(0, 12), write = kanjiW.slice(12, 20);
+    const read = kanjiW.slice(0, 10), write = kanjiW.slice(10, 17);
     const cloze = share(JP.data.cloze.map((x, i) => i), set).map(clozeQ);
-    const p1 = read.map(G.wordKanjiRead).concat(write.map(G.wordKanjiWrite), cloze).map(flat);
-    const grams = share(C.grammarList.flatMap(G.grammarQs), set).slice(0, 18).map(flat);
+    const p1 = read.map(G.wordKanjiRead).concat(write.map(G.wordKanjiWrite), cloze, ofSet("para", set)).map(flat);
+    const grams = share(C.grammarList.flatMap(G.grammarQs), set).slice(0, 12).concat(ofSet("order", set), items().text[set - 1][1].map((o, n) => MAKE.text((set - 1) + "." + n))).map(flat);
     const passages = share(JP.skills.readings(), set);
     const reading = passages.flatMap(r => r.qs.map((q, i) => Object.assign(flat(JP.skills.question("read:" + r.id + "#" + i)), {sentence: "", passage: r.text, big: ""})));
-    const heard = share(JP.skills.listenings().filter(x => x.qs.length), set).slice(0, 22)
-      .map(x => { const q = JP.skills.question("listen:" + x.id + "#0"); return Object.assign(flat(q), {say: q.say}); });
-    return [p1, grams.concat(reading), heard];
+    const heard = share(JP.skills.listenings().filter(x => x.qs.length), set).slice(0, 13)
+      .map(x => flat(JP.skills.question("listen:" + x.id + "#0"))).concat(ofSet("say", set).map(flat), ofSet("reply", set).map(flat));
+    return [p1, grams.concat(reading, ofSet("info", set).map(flat)), heard];
   }
 
   const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); return o && Array.isArray(o.parts) && o.parts.length === 3 ? o : null; } catch (e) { return null; } };
@@ -116,12 +137,17 @@ JP.exam = (() => {
     const set = +n;
     if (set >= 1 && set <= SETS) { const o = cur && cur.set === set ? cur : start(set); return drawPart(root, o); }
     root.innerHTML = `<header class="page-head">${JP.mascot.side("think")}<h1>Thi thử N5</h1></header>
-      <div class="callout tip"><p>5 bộ đề đủ thời gian, mỗi bộ ba phần như đề N5 (chữ và từ vựng; ngữ pháp và đọc; nghe), thời gian ${PARTS.map(x => x[1]).join(" + ")} phút. Số câu ở mỗi phần được đặt gần với đề thật nhưng <b>chưa đối chiếu được số câu từng dạng</b> với trang chính thức jlpt.jp, và chưa có đủ mọi dạng câu. Câu hỏi soạn riêng cho app, chưa được người bản ngữ rà soát.</p></div>
+      <div class="callout tip"><p>5 bộ đề đủ thời gian, mỗi bộ ba phần như đề N5 (chữ và từ vựng; ngữ pháp và đọc; nghe), thời gian ${PARTS.map(x => x[1]).join(" + ")} phút. Đề có các dạng câu chính của N5 (đọc chữ Hán, viết, điền từ, nói cách khác, ngữ pháp, ghép câu ★, đoạn văn, đọc hiểu, tìm thông tin, nghe hiểu, nói trong tình huống, đáp nhanh). Số câu từng dạng được đặt gần đề thật nhưng <b>chưa đối chiếu được</b> với trang chính thức jlpt.jp; phần nghe dùng giọng máy và không có tranh. Câu hỏi soạn riêng cho app, chưa được người bản ngữ rà soát.</p></div>
       ${cur ? JP.tiles.next({label: "Đang làm dở", title: "Bộ " + cur.set + " · " + PARTS[cur.part][0], note: "Đồng hồ vẫn chạy khi bạn rời trang", href: "#exam/run", btn: "Làm tiếp"}) : ""}
       <div class="sk-list">${Array.from({length: SETS}, (_, i) => { const last = S.tests.filter(t => t.id === "exam-" + (i + 1)).slice(-1)[0]; return `<a class="card sk-row" href="#exam/${i + 1}"><span class="sk-g jp">${i + 1}</span><span class="sk-t"><b>Bộ đề ${i + 1}</b><small class="muted">${last ? "Lần gần nhất: " + last.score + "/" + last.total : "Chưa làm"}</small></span></a>`; }).join("")}</div>
       ${cur ? `<p class="muted small">Mở một bộ khác sẽ bỏ bài đang làm dở.</p>` : ""}`;
   };
   window.addEventListener("hashchange", stop);
-  const question = src => { const m = /^cloze:(\d+)#0$/.exec(src); return m ? clozeQ(+m[1]) : null; };
+  const question = src => {
+    let m = /^cloze:(\d+)#0$/.exec(src); if (m) return clozeQ(+m[1]);
+    m = /^exn:(\w+)-([\d.]+)#0$/.exec(src); const q = m && MAKE[m[1]] && MAKE[m[1]](m[2]);
+    if (q && q.passage) q.sentence = q.passage.replace(/\n/g, " ／ ");
+    return q || null;
+  };
   return {build, start, finish, nextPart, load, save, question, SETS};
 })();

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Xuất nội dung để rà soát</title></head><body><pre id="out">Đang tạo…</pre><div id="toast" hidden></div>
+<script>
+/* Xuất toàn bộ nội dung tiếng Nhật (JSON) kèm phiên bản từng mục, dùng cho rà soát và kiểm tự động. Không đụng dữ liệu người học. */
+const mem = new Map();
+Object.defineProperty(window, "localStorage", {value: {getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k)}});
+(async () => {
+  const load = src => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.body.appendChild(s); });
+  const index = await (await fetch("../index.html")).text();
+  window.JP = {views: {}};
+  for (const f of [...index.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(f => f !== "js/app.js")) await load("../" + f);
+  JP.S.storageOk = false;
+  const C = JP.C, u = JP.u, rev = JP.topics.rev;
+  const words = C.vocabList.map(w => ({id: w.id, jp: w.jp, reading: w.reading, ro: w.ro, vi: w.vi, pos: w.pos, level: w.level, ex: w.ex.raw || w.ex.jp, exRo: w.ex.ro, exVi: w.ex.vi, rev: rev(w)}));
+  /* Mọi câu tiếng Nhật có furigana, kèm mã mục */
+  const lines = [];
+  const add = (where, text) => { if (text) lines.push({where, text: String(text)}); };
+  C.vocabList.forEach(w => add(w.id, w.ex.raw || w.ex.jp));
+  C.grammarList.forEach(g => { (g.ex || []).forEach((x, i) => add(g.id + " ví dụ " + (i + 1), x.jp)); (g.form || []).forEach(f => add(g.id + " dạng", f)); });
+  C.kanjiList.forEach(k => k.ex.forEach(e => add(k.id, "{" + e.w + ":" + e.r + "}")));
+  JP.skills.readings().forEach(r => add(r.id, r.text));
+  JP.data.listening.forEach(t => (t.lines || []).forEach((l, i) => add(t.id + " " + (i + 1), Array.isArray(l) ? l[1] : l.jp)));
+  JP.data.talks.forEach(t => t.lines.forEach((l, i) => add(t.id + " " + (i + 1), l[1])));
+  const sets = [1, 2, 3, 4, 5].map(s => JP.exam.build(s).map(p => p.map(q => ({src: q.src, item: q.itemId, ask: q.ask, big: q.big || "", sentence: q.sentence || "", opts: q.opts.map(o => o.label), answer: q.opts.findIndex(o => o.val === q.answer)}))));
+  /* Bảng phiên bản mới: mục đổi nội dung tăng số phiên bản, mục mới bắt đầu từ 1 */
+  const old = JP.data.contentVersions || {}, now = JP.topics.catalog();
+  const versions = Object.keys(now).sort().map(id => { const o = old[id]; return JSON.stringify(id) + ":" + JSON.stringify(!o ? [1, now[id]] : o[1] === now[id] ? o : [o[0] + 1, now[id]]); });
+  const versionsFile = "/* Phiên bản từng mục nội dung: {mã: [số phiên bản, mã băm]}. Tạo bằng tools/export.html, không sửa tay.\n   Kết quả rà soát của chuyên gia chỉ còn giá trị khi phiên bản chưa đổi. */\nJP.data.contentVersions = {\n" + versions.join(",\n") + "\n};\n";
+  const review = {grammar: C.grammarList.map(g => ({id: g.id, title: u.plain(g.title), meaning: g.meaning, explain: g.explain, ex: g.ex.map(x => x.jp + " = " + x.vi), quiz: (g.quiz || []).map(q => [q.q, q.show, q.opts.join(" / "), q.opts[q.a]].join(" | "))})),
+    readings: JP.data.reading.map(r => ({id: r.id, title: r.title, text: r.text, vi: r.vi, qs: r.qs.map(q => q.join(" | "))})),
+    listening: JP.data.listening.map(t => ({id: t.id, title: t.title, lines: t.lines.map(l => l.slice(1).join(" = ")), qs: t.qs.map(q => q.join(" | "))})),
+    talks: JP.data.talks.map(t => ({id: t.id, title: t.title, lines: t.lines.map(l => l.join(" = ")), qs: (t.qs || []).map(q => [].concat(q).join(" | "))})),
+    cloze: JP.data.cloze, items: JP.data.examItems};
+  document.getElementById("out").textContent = JSON.stringify({version: JP.VERSION, words, lines, sets, versions: JSON.parse("{" + versions.join(",") + "}"), versionsFile, review});
+})().catch(e => { document.getElementById("out").textContent = "LOI " + e.message + " " + e.stack; });
+</script></body></html>

@@ -151,7 +151,7 @@ JP.GC = (() => {
   }
   /* Từ cùng nghĩa trong kho: khi hỏi "nghĩa này viết thế nào", gõ từ nào cũng đúng */
   const SAME = [["n5-kissaten", "w-kafe"], ["n5-ban", "w-yoru"]];
-  const synonyms = word => C.vocabList.filter(x => x.id !== word.id && (x.vi.toLowerCase() === word.vi.toLowerCase() || SAME.some(g => g.includes(x.id) && g.includes(word.id))));
+  const synonyms = word => C.vocabList.filter(x => x.id !== word.id && (x.vi.toLowerCase() === word.vi.toLowerCase() || JP.gen.sameMeaning(x, word) || SAME.some(g => g.includes(x.id) && g.includes(word.id))));
   const meaningMatch = (input, word) => jaMatch(input, word) || synonyms(word).some(x => jaMatch(input, x));
   const ALT = {shi: ["si"], chi: ["ti"], tsu: ["tu"], fu: ["hu"], ji: ["zi", "di"], zu: ["du"], wo: ["o"], n: ["nn"],
     sha: ["sya"], shu: ["syu"], sho: ["syo"], cha: ["tya"], chu: ["tyu"], cho: ["tyo"], ja: ["jya", "zya"], ju: ["jyu", "zyu"], jo: ["jyo", "zyo"]};

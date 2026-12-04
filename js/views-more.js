@@ -41,14 +41,26 @@ JP.more = (() => {
   /* ----- Dịch và viết ----- */
   const clean = s => u.normJa(s);
   const pool = () => C.vocabList.filter(w => w.ex && w.ex.vi && w.ex.ro && [...clean(u.yomi(w.ex.say || w.ex.raw || w.ex.jp))].length <= 14);
-  /* Cách viết tương đương được chấp nhận: bỏ chủ ngữ わたしは, じゃ = では, viết kana hoặc chữ Hán, romaji "wa" hoặc "ha".
-     Cách nói khác nữa thì người học tự đối chiếu. */
-  const roKey = s => u.normRo(s).replace(/[.,!?。、]/g, "");
+  /* Cách viết tương đương được chấp nhận: bỏ chủ ngữ (わたしは, ぼくは), じゃ = では, ないです = ありません, あまり = あんまり,
+     mỗi từ viết bằng chữ Hán hoặc kana tùy ý, romaji "wa/ha", "o/wo". Cách nói khác nữa thì người học tự đối chiếu. */
+  const roKey = s => u.normRo(s).replace(/[.,!?。、]/g, "").replace(/wo/g, "o");
+  /* Mọi cách trộn chữ Hán và kana theo từng đoạn furigana (tối đa 64 cách) */
+  function mixed(raw) {
+    let out = [""];
+    String(raw).split(/(\{[^{}:]+:[^{}]+\})/).forEach(p => {
+      const m = /^\{([^{}:]+):([^{}]+)\}$/.exec(p), opts = m ? [m[2], m[1]] : [p];
+      out = out.length * opts.length > 64 ? out.map(s => s + opts[0]) : out.flatMap(s => opts.map(o => s + o));
+    });
+    return out;
+  }
   function accepted(w) {
-    const ja = [clean(u.yomi(w.ex.say || w.ex.raw || w.ex.jp)), clean(u.plain(w.ex.raw || w.ex.jp))], ro = [roKey(w.ex.ro)];
+    const raw = w.ex.raw || w.ex.jp;
+    const ja = u.uniq([clean(u.yomi(w.ex.say || raw)), clean(u.plain(raw))].concat(mixed(raw).map(clean))), ro = [roKey(w.ex.ro)];
     const grow = (list, rules) => { rules.forEach(f => list.slice().forEach(s => { const t = f(s); if (t && !list.includes(t)) list.push(t); })); return list; };
-    return {ja: grow(ja, [s => s.replace(/^(わたしは|私は)/, ""), s => s.replace(/では(?=ありません|ない)/, "じゃ"), s => s.replace(/じゃ(?=ありません|ない)/, "では")]),
-      ro: grow(ro, [s => s.replace(/^watashiwa/, ""), s => s.replace(/dewa(?=arimasen|nai)/, "ja"), s => s.replace(/ja(?=arimasen|nai)/, "dewa")])};
+    return {ja: grow(ja, [s => s.replace(/^(わたしは|私は|ぼくは|僕は)/, ""), s => s.replace(/では(?=ありません|ない)/, "じゃ"), s => s.replace(/じゃ(?=ありません|ない)/, "では"),
+        s => s.replace(/(じゃ|では|く)ありません/, "$1ないです"), s => s.replace(/(じゃ|では|く)ないです/, "$1ありません"), s => s.replace(/あまり/, "あんまり")]),
+      ro: grow(ro, [s => s.replace(/^(watashi|boku)(wa|ha)/, ""), s => s.replace(/dewa(?=arimasen|nai)/, "ja"), s => s.replace(/ja(?=arimasen|nai)/, "dewa"),
+        s => s.replace(/(ja|dewa|ku)arimasen/, "$1naidesu"), s => s.replace(/(ja|dewa|ku)naidesu/, "$1arimasen"), s => s.replace(/amari/, "anmari")])};
   }
   const isJa = v => /[぀-ヿ一-龯]/.test(v);
   const matches = (v, w) => { const a = accepted(w); return isJa(v) ? a.ja.includes(clean(v)) : a.ro.includes(roKey(v)); };
@@ -182,7 +194,7 @@ JP.more = (() => {
     JP.timer.set(null);
     const next = ui.nextLesson();
     root.innerHTML = `${hubHead("study", "Học")}<div class="sk-list">${hubRow(["#path", "道", "Lộ trình", next ? "Bài tiếp theo: " + next.title : "Các chặng học"])}</div><h2 class="sub-h">Thư viện kiến thức</h2>
-      <div class="bt-grid">${[["#kana", "あ", "Bảng chữ", "Hiragana, Katakana"], ["#vocab/kanji", "字", "Kanji", C.kanjiList.length + " chữ"], ["#vocab", "語", "Từ vựng", C.vocabList.length + " từ"], ["#vocab/grammar", "法", "Ngữ pháp", C.grammarList.length + " mẫu"], ["#search", "索", "Tra cứu", "Trong dữ liệu app"], ["#talk", "会", "Hội thoại", D.talks.length + " tình huống"]].map(([href, glyph, name, desc], i) => JP.tiles.big({href, glyph, name, desc, color: i}, i)).join("")}</div>`;
+      <div class="bt-grid">${[["#kana", "あ", "Bảng chữ", "Hiragana, Katakana"], ["#vocab/kanji", "字", "Kanji", C.kanjiList.length + " chữ"], ["#vocab", "語", "Từ vựng", C.vocabList.length + " từ"], ["#vocab/grammar", "法", "Ngữ pháp", C.grammarList.length + " mẫu"], ["#search", "索", "Tra cứu", "Trong dữ liệu app"], ["#talk", "会", "Hội thoại", D.talks.length + " tình huống"]].map(([href, glyph, name, desc], i) => JP.tiles.big({href, glyph, name, desc, color: i}, i)).join("")}</div><div class="sk-list">${hubRow(["#topic", "題", "Từ vựng theo chủ đề", "Từ mở rộng, nối với bài học"])}</div>`;
   };
   JP.views.ontap = root => {
     JP.timer.set(null);
