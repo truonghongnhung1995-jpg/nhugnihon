@@ -26,6 +26,8 @@
 | Edge không giao diện, 390×844: bot bấm phím chơi cả ba màn | Hoàn thành cả ba (màn 2 gồm hướng "lên trên"); không lỗi, không vi phạm CSP |
 | Nâng cấp 1.18.0 (đang trên mạng) → 1.21.0, tắt máy chủ | Giữ dữ liệu mẫu; trò chơi mở và chạy khi mất mạng, rời trang thì dừng; 187/187 tệp |
 
+**Sau khi đẩy, trên link thật** (trình duyệt trong app Claude): nâng cấp 1.18.0 → 1.21.0 giữ nguyên dữ liệu mẫu (3 sự kiện, 3 thẻ ôn), 835 từ, 187 tệp offline, trò chơi mở được và rời trang thì dừng, không vi phạm CSP, `tools/test.html` 77/77.
+
 ## Hiệu năng
 Đo trên máy Windows này bằng Edge không giao diện, **không phải điện thoại**.
 | Đo | Kết quả |

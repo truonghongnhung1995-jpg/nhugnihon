@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.21.0 (2026-12-04, nhánh `n5-master`, chưa đẩy)
+## 1.21.0 (2026-12-04, đã đẩy lên link cùng 1.21.0)
 Đặc tả tối ưu sản phẩm, giai đoạn D, bước đầu: bản chơi thử **Piggy Adventure** theo phong cách B đã duyệt.
 
 ### Thêm
@@ -12,7 +12,7 @@
 ### Dữ liệu
 Thêm loại sự kiện `adventure` (sao của màn); màn đang dở lưu ở `localStorage` (`jp-adv`). Không đổi dữ liệu cũ.
 
-## 1.20.0 (2026-12-04, nhánh `n5-master`, chưa đẩy)
+## 1.20.0 (2026-12-04, đã đẩy lên link cùng 1.21.0)
 Đặc tả tối ưu sản phẩm, đợt 2: giai đoạn C.
 
 ### Thêm
@@ -27,7 +27,7 @@ Thêm loại sự kiện `adventure` (sao của màn); màn đang dở lưu ở 
 ### Dữ liệu
 Không đổi mã, nội dung đã có hay cấu trúc lưu trữ. Thêm loại sự kiện `challenge`.
 
-## 1.19.0 (2026-12-04, nhánh `n5-master`, chưa đẩy)
+## 1.19.0 (2026-12-04, đã đẩy lên link cùng 1.21.0)
 Đợt 1 của đặc tả tối ưu sản phẩm: một phần giai đoạn A và giai đoạn B. Rà soát trước khi sửa: `BAO-CAO-RA-SOAT-CHUC-NANG.md`.
 
 ### Thêm
