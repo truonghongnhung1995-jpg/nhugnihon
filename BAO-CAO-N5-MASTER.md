@@ -2,6 +2,8 @@
 
 ## Đợt 6 – bản 1.17.0 (2026-12-04) – bản đối chiếu hiện hành
 
+Đã đẩy lên mạng. Trên link thật: nâng cấp từ 1.14.0 giữ nguyên dữ liệu mẫu, 171 tệp offline, `tools/test.html` 47/47.
+
 **Chưa đủ điều kiện nghiệm thu N5**: còn các mục cần người rà, thiết bị thật và âm thanh người thật.
 
 ### Thêm
