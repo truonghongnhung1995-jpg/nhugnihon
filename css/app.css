@@ -660,3 +660,16 @@ details.stage[open] > summary { margin-bottom: 8px; }
 .mk p { margin: 4px 0; } .mk-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .mk-name { font-size: 1.15rem; line-height: 1.5; min-width: 0; overflow-wrap: anywhere; }
 .mk p b { overflow-wrap: anywhere; }
+
+/* ---------- Doc, Nghe, Hoi thoai (1.13.0) ---------- */
+.sk-list { display: grid; gap: 8px; }
+.card.sk-row { display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 14px; text-decoration: none; color: var(--ink); }
+.card.sk-row + .sub-h { margin-top: 16px; }
+.sk-g { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-ink); font-size: 1.35rem; font-weight: 600; }
+.sk-t { flex: 1; min-width: 0; } .sk-t b, .sk-t small { display: block; overflow-wrap: anywhere; line-height: 1.4; }
+.sk-text { font-size: 1.2rem; line-height: 2.2; margin: 0 0 12px; } .sk-text.no-furi rt { visibility: hidden; }
+.sk-vi { margin: 12px 0 0; } .sk-words { margin-bottom: 14px; } .sk-lines { margin: 10px 0; }
+.sk-line { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--line); } .sk-line:last-child { border-bottom: 0; }
+.sk-line > b { flex: none; min-width: 34px; color: var(--accent-ink); } .sk-line > span { flex: 1; min-width: 0; } .sk-line .jp { display: block; font-size: 1.1rem; line-height: 2; } .sk-line small { display: block; }
+.sk-line .speak { flex: none; } #skScript { margin-top: 8px; } .sk-say { font-size: 1.05rem; }
+#qz:not(:empty) { margin-top: 12px; }

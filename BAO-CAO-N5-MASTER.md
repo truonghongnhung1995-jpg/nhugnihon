@@ -1,6 +1,23 @@
-# Đối chiếu đặc tả N5 Master – bản 1.12.0
+# Đối chiếu đặc tả N5 Master – bản 1.13.0
 
 Ngày 2026-12-04. **Đặc tả chưa hoàn thành.** Đợt này làm xong nhóm P0 mục 1–3 và phần Sổ tay lỗi sai của mục 7. Bản 1.12.0 **đã đẩy lên mạng ngày 2026-12-04** theo yêu cầu. Sau khi đẩy: link chạy 1.12.0, lưu đủ 155 tệp offline, làm sai trong bài tập hiện trong sổ tay; nâng cấp từ mã 1.11.2 lên 1.12.0 tại máy với dữ liệu mẫu giữ nguyên bài học, thẻ ôn, lịch sử, thời gian, yêu thích (gộp lại hai lần không nhân đôi).
+
+## 0. Đợt 2 – bản 1.13.0 (2026-12-04, **chưa đẩy**; link đang chạy 1.12.0)
+
+**Thêm**
+- **Đọc hiểu** (`#read`): 15 đoạn (3 cũ, 12 mới theo chủ đề), bật tắt furigana, nghe, bản dịch mở khi bấm, từ trong kho chạm để xem, câu hỏi có dẫn chứng.
+- **Luyện nghe** (`#listen`): 13 hội thoại tình huống và 12 hội thoại ngắn có câu hỏi, 20 hội thoại trong bài học (nghe và đối chiếu), chép chính tả từ 388 câu ví dụ; tốc độ 0.7, 0.9, 1; lời thoại ẩn đến khi bấm.
+- **Hội thoại** (`#talk`): 13 tình huống có bối cảnh, ghi chú lịch sự, đóng vai tự đánh giá.
+- Câu sai ở đọc, nghe vào Sổ tay lỗi sai và luyện lại được. Mở bản dịch hoặc lời thoại được ghi là có gợi ý.
+- **Khung rà soát:** `MA-TRAN-N5.csv` liệt kê 598 mục (414 từ, 105 Kanji, 51 mẫu, 15 bài đọc, 13 hội thoại) với cấp độ, bài đầu tiên, điều kiện, nguồn, trạng thái. **Mọi mục đều ghi chưa được người bản ngữ rà soát.** Tạo lại bằng `tools/matrix.html`. 2 từ chưa gắn bài.
+- Bộ kiểm dữ liệu thêm: chữ Hán phải kèm cách đọc, câu hỏi đủ 3 lựa chọn khác nhau, dẫn chứng có trong bài, bài liên quan tồn tại.
+
+**Dữ liệu:** chỉ thêm `data/skills-n5.js`; không đổi dữ liệu học. Câu đã đọc, nghe nằm trong lịch sử (`src` dạng `read:R01#0`, `listen:C01#0`).
+
+**Kiểm thử:** `tools/test.html` 29/29 đạt; 157 tệp offline tải được. Trên màn hình 375 px, sáng và tối: danh sách và trang chi tiết đọc, nghe, hội thoại, đóng vai, chép chính tả (**giọng đọc giả lập** vì khung thử không có giọng Nhật), sổ tay lỗi sai: không lỗi, không tràn ngang.
+**Chưa kiểm:** âm thanh thật, điện thoại, máy tính bảng, cập nhật offline của 1.13.0.
+
+**So với mục tiêu:** đọc 15/40–60; nghe 25 bài có câu hỏi (cộng 20 hội thoại chỉ nghe và chép chính tả)/60–100; tình huống 13/20–30. Cả ba **chưa đạt**.
 
 ## 1. Điểm khôi phục
 - Thẻ git `baseline-truoc-n5-master` (trước mọi thay đổi của đợt này); nhánh `main` giữ nguyên.

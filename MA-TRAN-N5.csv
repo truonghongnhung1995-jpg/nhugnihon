@@ -1,0 +1,599 @@
+﻿loai,ma,muc,cap_do,bai_dau_tien,chu_de,dieu_kien,nguon,trang_thai_ra_soat
+tu_vung,w-ame,雨 (あめ),N5,L1-01,Hiragana hàng あ,L0-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-inu,犬 (いぬ),N5,L1-01,Hiragana hàng あ,L0-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-umi,海 (うみ),N5,L1-01,Hiragana hàng あ,L0-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-eki,駅 (えき),N5,L1-01,Hiragana hàng あ,L0-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-ocha,お茶 (おちゃ),N5,L1-01,Hiragana hàng あ,L0-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kasa,傘 (かさ),N5,L1-02,Hiragana hàng か,L1-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-ki,木 (き),N5,L1-02,Hiragana hàng か,L1-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kuruma,車 (くるま),N5,L1-02,Hiragana hàng か,L1-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kesa,今朝 (けさ),N5,L1-02,Hiragana hàng か,L1-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kodomo,子供 (こども),N5,L1-02,Hiragana hàng か,L1-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-sakana,魚 (さかな),N5,L1-03,Hiragana hàng さ,L1-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-shio,塩 (しお),N5,L1-03,Hiragana hàng さ,L1-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-sushi,寿司 (すし),Khác,L1-03,Hiragana hàng さ,L1-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-sensei,先生 (せんせい),N5,L1-03,Hiragana hàng さ,L1-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-sora,空 (そら),N5,L1-03,Hiragana hàng さ,L1-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-tamago,卵 (たまご),N5,L1-04,Hiragana hàng た,L1-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-chizu,地図 (ちず),N5,L1-04,Hiragana hàng た,L1-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-tsukue,机 (つくえ),N5,L1-04,Hiragana hàng た,L1-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-te,手 (て),N5,L1-04,Hiragana hàng た,L1-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-tokei,時計 (とけい),N5,L1-04,Hiragana hàng た,L1-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-natsu,夏 (なつ),N5,L1-05,Hiragana hàng な,L1-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-niku,肉 (にく),N5,L1-05,Hiragana hàng な,L1-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-nuigurumi,ぬいぐるみ (ぬいぐるみ),Khác,L1-05,Hiragana hàng な,L1-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-neko,猫 (ねこ),N5,L1-05,Hiragana hàng な,L1-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-nomimono,飲み物 (のみもの),N5,L1-05,Hiragana hàng な,L1-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-hana,花 (はな),N5,L1-06,Hiragana hàng は,L1-05,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-hito,人 (ひと),N5,L1-06,Hiragana hàng は,L1-05,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-fuyu,冬 (ふゆ),N5,L1-06,Hiragana hàng は,L1-05,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-heya,部屋 (へや),N5,L1-06,Hiragana hàng は,L1-05,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-hon,本 (ほん),N5,L1-06,Hiragana hàng は,L1-05,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-mado,窓 (まど),N5,L1-07,Hiragana hàng ま,L1-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-mizu,水 (みず),N5,L1-07,Hiragana hàng ま,L1-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-mushi,虫 (むし),N4,L1-07,Hiragana hàng ま,L1-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-me,目 (め),N5,L1-07,Hiragana hàng ま,L1-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-momo,桃 (もも),Khác,L1-07,Hiragana hàng ま,L1-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-yama,山 (やま),N5,L1-08,"Hiragana hàng や, ら, わ và ん",L1-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-yuki,雪 (ゆき),N5,L1-08,"Hiragana hàng や, ら, わ và ん",L1-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-yoru,夜 (よる),N5,L1-08,"Hiragana hàng や, ら, わ và ん",L1-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-rainen,来年 (らいねん),N5,L1-08,"Hiragana hàng や, ら, わ và ん",L1-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-ringo,りんご (りんご),Khác,L1-08,"Hiragana hàng や, ら, わ và ん",L1-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-rusu,留守 (るす),N4,L1-08,"Hiragana hàng や, ら, わ và ん",L1-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-reizouko,冷蔵庫 (れいぞうこ),N5,L1-08,"Hiragana hàng や, ら, わ và ん",L1-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-roku,六 (ろく),N5,L1-08,"Hiragana hàng や, ら, わ và ん",L1-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-watashi,私 (わたし),N5,L1-08,"Hiragana hàng や, ら, わ và ん",L1-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-o,を (を),N5,L1-08,"Hiragana hàng や, ら, わ và ん",L1-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-nihon,日本 (にほん),N5,L1-08,"Hiragana hàng や, ら, わ và ん",L1-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-gakusei,学生 (がくせい),N5,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-ginkou,銀行 (ぎんこう),N5,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kagu,家具 (かぐ),Khác,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-genki,元気 (げんき),N5,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-gohan,ご飯 (ごはん),N5,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-hiza,膝 (ひざ),Khác,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-jikan,時間 (じかん),N5,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-suzushii,涼しい (すずしい),N5,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kaze,風邪 (かぜ),N5,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-zou,象 (ぞう),Khác,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-daigaku,大学 (だいがく),N5,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-hanaji,鼻血 (はなぢ),Khác,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-tsuzuku,続く (つづく),N4,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-denwa,電話 (でんわ),N5,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-doko,どこ (どこ),N5,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-bangohan,晩ご飯 (ばんごはん),N5,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-ebi,海老 (えび),Khác,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-buta,豚 (ぶた),Khác,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-tabemono,食べ物 (たべもの),N5,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-boku,僕 (ぼく),N4,L1-10,Âm đục: が ざ だ ば,L1-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kanpai,乾杯 (かんぱい),Khác,L1-11,Âm bán đục: ぱ,L1-10,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-enpitsu,鉛筆 (えんぴつ),N5,L1-11,Âm bán đục: ぱ,L1-10,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-tenpura,天ぷら (てんぷら),Khác,L1-11,Âm bán đục: ぱ,L1-10,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-pekopeko,ぺこぺこ (ぺこぺこ),Khác,L1-11,Âm bán đục: ぱ,L1-10,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-sanpo,散歩 (さんぽ),N5,L1-11,Âm bán đục: ぱ,L1-10,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kyou,今日 (きょう),N5,L1-12,Âm ghép (yōon),L1-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-shashin,写真 (しゃしん),N5,L1-12,Âm ghép (yōon),L1-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-shukudai,宿題 (しゅくだい),N5,L1-12,Âm ghép (yōon),L1-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-toshokan,図書館 (としょかん),N5,L1-12,Âm ghép (yōon),L1-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-chotto,ちょっと (ちょっと),N5,L1-12,Âm ghép (yōon),L1-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-hyaku,百 (ひゃく),N5,L1-12,Âm ghép (yōon),L1-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-ryokou,旅行 (りょこう),N5,L1-12,Âm ghép (yōon),L1-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-gyuunyuu,牛乳 (ぎゅうにゅう),N5,L1-12,Âm ghép (yōon),L1-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-jugyou,授業 (じゅぎょう),N5,L1-12,Âm ghép (yōon),L1-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-jouzu,上手 (じょうず),N5,L1-12,Âm ghép (yōon),L1-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-byouin,病院 (びょういん),N5,L1-12,Âm ghép (yōon),L1-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-ryuugakusei,留学生 (りゅうがくせい),N5,L1-12,Âm ghép (yōon),L1-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kyuu,九 (きゅう),N5,L1-12,Âm ghép (yōon),L1-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-okaasan,お母さん (おかあさん),N5,L1-14,Trường âm (âm kéo dài),L1-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-otousan,お父さん (おとうさん),N5,L1-14,Trường âm (âm kéo dài),L1-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-oniisan,お兄さん (おにいさん),N5,L1-14,Trường âm (âm kéo dài),L1-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-oneesan,お姉さん (おねえさん),N5,L1-14,Trường âm (âm kéo dài),L1-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-obaasan,お祖母さん (おばあさん),N5,,chưa gắn bài,,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-obasan,伯母さん・叔母さん (おばさん),N5,,chưa gắn bài,,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kuuki,空気 (くうき),N4,L1-14,Trường âm (âm kéo dài),L1-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-ookii,大きい (おおきい),N5,L1-14,Trường âm (âm kéo dài),L1-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kitte,切手 (きって),N5,L1-13,Âm ngắt っ,L1-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-zasshi,雑誌 (ざっし),N5,L1-13,Âm ngắt っ,L1-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-gakkou,学校 (がっこう),N5,L1-13,Âm ngắt っ,L1-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-aisu,アイス (アイス),Khác,L1-16,Katakana hàng ア và カ,L1-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-igirisu,イギリス (イギリス),Khác,L1-16,Katakana hàng ア và カ,L1-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-uisukii,ウイスキー (ウイスキー),Khác,L1-16,Katakana hàng ア và カ,L1-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-eakon,エアコン (エアコン),Khác,L1-16,Katakana hàng ア và カ,L1-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-orenji,オレンジ (オレンジ),Khác,L1-16,Katakana hàng ア và カ,L1-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kamera,カメラ (カメラ),N5,L1-16,Katakana hàng ア và カ,L1-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kiro,キロ (キロ),N5,L1-16,Katakana hàng ア và カ,L1-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kurasu,クラス (クラス),N5,L1-16,Katakana hàng ア và カ,L1-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-keeki,ケーキ (ケーキ),Khác,L1-16,Katakana hàng ア và カ,L1-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-koohii,コーヒー (コーヒー),N5,L1-16,Katakana hàng ア và カ,L1-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-sakkaa,サッカー (サッカー),Khác,L1-17,Katakana hàng サ và タ,L1-16,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-shatsu,シャツ (シャツ),N5,L1-17,Katakana hàng サ và タ,L1-16,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-supuun,スプーン (スプーン),N5,L1-17,Katakana hàng サ và タ,L1-16,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-seetaa,セーター (セーター),N5,L1-17,Katakana hàng サ và タ,L1-16,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-soosu,ソース (ソース),Khác,L1-17,Katakana hàng サ và タ,L1-16,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-takushii,タクシー (タクシー),N5,L1-17,Katakana hàng サ và タ,L1-16,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-chiizu,チーズ (チーズ),Khác,L1-17,Katakana hàng サ và タ,L1-16,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-tsuaa,ツアー (ツアー),Khác,L1-17,Katakana hàng サ và タ,L1-16,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-terebi,テレビ (テレビ),N5,L1-17,Katakana hàng サ và タ,L1-16,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-toire,トイレ (トイレ),N5,L1-17,Katakana hàng サ và タ,L1-16,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-naifu,ナイフ (ナイフ),N5,L1-18,Katakana hàng ナ và ハ,L1-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-nyuusu,ニュース (ニュース),N5,L1-18,Katakana hàng ナ và ハ,L1-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-nuudoru,ヌードル (ヌードル),Khác,L1-18,Katakana hàng ナ và ハ,L1-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-nekutai,ネクタイ (ネクタイ),N5,L1-18,Katakana hàng ナ và ハ,L1-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-nooto,ノート (ノート),N5,L1-18,Katakana hàng ナ và ハ,L1-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-hanbaagaa,ハンバーガー (ハンバーガー),Khác,L1-18,Katakana hàng ナ và ハ,L1-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-hiitaa,ヒーター (ヒーター),Khác,L1-18,Katakana hàng ナ và ハ,L1-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-furansu,フランス (フランス),Khác,L1-18,Katakana hàng ナ và ハ,L1-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-herikoputaa,ヘリコプター (ヘリコプター),Khác,L1-18,Katakana hàng ナ và ハ,L1-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-hoteru,ホテル (ホテル),N5,L1-18,Katakana hàng ナ và ハ,L1-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-masuku,マスク (マスク),Khác,L1-19,"Katakana hàng マ, ヤ, ラ",L1-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-miruku,ミルク (ミルク),Khác,L1-19,"Katakana hàng マ, ヤ, ラ",L1-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-geemu,ゲーム (ゲーム),Khác,L1-19,"Katakana hàng マ, ヤ, ラ",L1-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-meeru,メール (メール),Khác,L1-19,"Katakana hàng マ, ヤ, ラ",L1-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-moderu,モデル (モデル),Khác,L1-19,"Katakana hàng マ, ヤ, ラ",L1-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-taiya,タイヤ (タイヤ),Khác,L1-19,"Katakana hàng マ, ヤ, ラ",L1-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-yunifoomu,ユニフォーム (ユニフォーム),Khác,L1-19,"Katakana hàng マ, ヤ, ラ",L1-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-yooguruto,ヨーグルト (ヨーグルト),Khác,L1-19,"Katakana hàng マ, ヤ, ラ",L1-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-rajio,ラジオ (ラジオ),N5,L1-19,"Katakana hàng マ, ヤ, ラ",L1-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-rimokon,リモコン (リモコン),Khác,L1-19,"Katakana hàng マ, ヤ, ラ",L1-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-ruuru,ルール (ルール),Khác,L1-19,"Katakana hàng マ, ヤ, ラ",L1-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-resutoran,レストラン (レストラン),N5,L1-19,"Katakana hàng マ, ヤ, ラ",L1-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-robotto,ロボット (ロボット),Khác,L1-19,"Katakana hàng マ, ヤ, ラ",L1-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-wain,ワイン (ワイン),Khác,L1-24,Ôn tập Katakana và chữ dễ nhầm,L1-23,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-pan,パン (パン),N5,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-gasu,ガス (ガス),Khác,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-gitaa,ギター (ギター),N5,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-gurasu,グラス (グラス),Khác,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-gorufu,ゴルフ (ゴルフ),Khác,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-piza,ピザ (ピザ),Khác,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-juusu,ジュース (ジュース),Khác,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-zero,ゼロ (ゼロ),Khác,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-dansu,ダンス (ダンス),Khác,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-depaato,デパート (デパート),N5,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-doa,ドア (ドア),N5,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-basu,バス (バス),N5,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-biiru,ビール (ビール),Khác,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-burashi,ブラシ (ブラシ),Khác,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-beddo,ベッド (ベッド),N5,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-booru,ボール (ボール),Khác,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-piano,ピアノ (ピアノ),Khác,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-puuru,プール (プール),N5,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-pen,ペン (ペン),N5,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-posuto,ポスト (ポスト),N5,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-paatii,パーティー (パーティー),N5,L1-23,Âm mở rộng cho từ ngoại lai,L1-22,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-dinaa,ディナー (ディナー),Khác,L1-23,Âm mở rộng cho từ ngoại lai,L1-22,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-fairu,ファイル (ファイル),Khác,L1-23,Âm mở rộng cho từ ngoại lai,L1-22,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-firumu,フィルム (フィルム),N5,L1-23,Âm mở rộng cho từ ngoại lai,L1-22,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-kafe,カフェ (カフェ),Khác,L1-23,Âm mở rộng cho từ ngoại lai,L1-22,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-fooku,フォーク (フォーク),N5,L1-23,Âm mở rộng cho từ ngoại lai,L1-22,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-harowin,ハロウィン (ハロウィン),Khác,L1-23,Âm mở rộng cho từ ngoại lai,L1-22,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-webu,ウェブ (ウェブ),Khác,L1-23,Âm mở rộng cho từ ngoại lai,L1-22,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-wookingu,ウォーキング (ウォーキング),Khác,L1-23,Âm mở rộng cho từ ngoại lai,L1-22,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-shefu,シェフ (シェフ),Khác,L1-23,Âm mở rộng cho từ ngoại lai,L1-22,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-jetto,ジェット (ジェット),Khác,L1-23,Âm mở rộng cho từ ngoại lai,L1-22,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-chekku,チェック (チェック),Khác,L1-22,Katakana âm ghép và âm ngắt ッ,L1-21,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-zoon,ゾーン (ゾーン),Khác,L1-21,Katakana âm đục và bán đục,L1-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,w-baiorin,ヴァイオリン (ヴァイオリン),Khác,L1-23,Âm mở rộng cho từ ngoại lai,L1-22,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-anata,あなた (あなた),N5,L2-01,Tự giới thiệu,L1-26,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-namae,名前 (なまえ),N5,L2-01,Tự giới thiệu,L1-26,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kaishain,会社員 (かいしゃいん),N5,L2-01,Tự giới thiệu,L1-26,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-isha,医者 (いしゃ),N5,L2-01,Tự giới thiệu,L1-26,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-tomodachi,友達 (ともだち),N5,L2-01,Tự giới thiệu,L1-26,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kuni,国 (くに),N5,L2-01,Tự giới thiệu,L1-26,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-betonamu,ベトナム (ベトナム),N5,L2-01,Tự giới thiệu,L1-26,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-betonamujin,ベトナム人 (ベトナムじん),N5,L2-01,Tự giới thiệu,L1-26,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-chuugoku,中国 (ちゅうごく),N5,L2-01,Tự giới thiệu,L1-26,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-amerika,アメリカ (アメリカ),N5,L2-01,Tự giới thiệu,L1-26,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kankoku,韓国 (かんこく),N5,L2-01,Tự giới thiệu,L1-26,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-hai,はい (はい),N5,L2-01,Tự giới thiệu,L1-26,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-iie,いいえ (いいえ),N5,L2-01,Tự giới thiệu,L1-26,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kore,これ (これ),N5,L2-02,Đây là gì? Của ai?,L2-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-sore,それ (それ),N5,L2-02,Đây là gì? Của ai?,L2-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-are,あれ (あれ),N5,L2-02,Đây là gì? Của ai?,L2-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kono,この (この),N5,L2-02,Đây là gì? Của ai?,L2-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-sono,その (その),N5,L2-02,Đây là gì? Của ai?,L2-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ano,あの (あの),N5,L2-02,Đây là gì? Của ai?,L2-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-nan,何 (なん),N5,L2-02,Đây là gì? Của ai?,L2-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-dare,誰 (だれ),N5,L2-02,Đây là gì? Của ai?,L2-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kaban,かばん (かばん),N5,L2-02,Đây là gì? Của ai?,L2-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-isu,いす (いす),N5,L2-02,Đây là gì? Của ai?,L2-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-jisho,辞書 (じしょ),N5,L2-02,Đây là gì? Của ai?,L2-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-shinbun,新聞 (しんぶん),N5,L2-02,Đây là gì? Của ai?,L2-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kagi,鍵 (かぎ),N5,L2-02,Đây là gì? Của ai?,L2-01,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ichi,一 (いち),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ni,二 (に),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-san,三 (さん),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-yon,四 (よん),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-go,五 (ご),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-nana,七 (なな),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-hachi,八 (はち),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-juu,十 (じゅう),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-sen,千 (せん),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-man,一万 (いちまん),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-en,円 (えん),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ikura,いくら (いくら),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-koko,ここ (ここ),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-soko,そこ (そこ),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-asoko,あそこ (あそこ),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kyoushitsu,教室 (きょうしつ),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-shokudou,食堂 (しょくどう),N5,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-uketsuke,受付 (うけつけ),N4,L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ima,今 (いま),N5,L2-04,Giờ giấc,L2-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-han,半 (はん),N5,L2-04,Giờ giấc,L2-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-asa,朝 (あさ),N5,L2-04,Giờ giấc,L2-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-hiru,昼 (ひる),N5,L2-04,Giờ giấc,L2-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ban,晩 (ばん),N5,L2-04,Giờ giấc,L2-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-gozen,午前 (ごぜん),N5,L2-04,Giờ giấc,L2-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-gogo,午後 (ごご),N5,L2-04,Giờ giấc,L2-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-shigoto,仕事 (しごと),N5,L2-04,Giờ giấc,L2-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-yasumi,休み (やすみ),N5,L2-04,Giờ giấc,L2-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-hiruyasumi,昼休み (ひるやすみ),N5,L2-04,Giờ giấc,L2-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kaigi,会議 (かいぎ),N4,L2-04,Giờ giấc,L2-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-yuubinkyoku,郵便局 (ゆうびんきょく),N5,L2-04,Giờ giấc,L2-03,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ashita,明日 (あした),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kinou,昨日 (きのう),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-getsuyoubi,月曜日 (げつようび),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kayoubi,火曜日 (かようび),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-suiyoubi,水曜日 (すいようび),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-mokuyoubi,木曜日 (もくようび),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kinyoubi,金曜日 (きんようび),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-doyoubi,土曜日 (どようび),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-nichiyoubi,日曜日 (にちようび),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-tanjoubi,誕生日 (たんじょうび),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-itsu,いつ (いつ),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-konshuu,今週 (こんしゅう),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-raishuu,来週 (らいしゅう),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kongetsu,今月 (こんげつ),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kotoshi,今年 (ことし),N5,L2-05,"Ngày, thứ, tháng",L2-04,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-okiru,起きる (おきる),N5,L2-07,Một ngày của tôi,L2-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-neru,寝る (ねる),N5,L2-07,Một ngày của tôi,L2-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-hataraku,働く (はたらく),N5,L2-07,Một ngày của tôi,L2-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-benkyousuru,勉強する (べんきょうする),N5,L2-07,Một ngày của tôi,L2-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-yasumu,休む (やすむ),N5,L2-07,Một ngày của tôi,L2-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-owaru,終わる (おわる),N5,L2-07,Một ngày của tôi,L2-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-hajimaru,始まる (はじまる),N5,L2-07,Một ngày của tôi,L2-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-maiasa,毎朝 (まいあさ),N5,L2-07,Một ngày của tôi,L2-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-maiban,毎晩 (まいばん),N5,L2-07,Một ngày của tôi,L2-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-mainichi,毎日 (まいにち),N5,L2-07,Một ngày của tôi,L2-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-itsumo,いつも (いつも),N5,L2-07,Một ngày của tôi,L2-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-tokidoki,時々 (ときどき),N5,L2-07,Một ngày của tôi,L2-06,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-iku,行く (いく),N5,L2-08,Đi lại,L2-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kuru,来る (くる),N5,L2-08,Đi lại,L2-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kaeru,帰る (かえる),N5,L2-08,Đi lại,L2-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-densha,電車 (でんしゃ),N5,L2-08,Đi lại,L2-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-jitensha,自転車 (じてんしゃ),N5,L2-08,Đi lại,L2-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-hikouki,飛行機 (ひこうき),N5,L2-08,Đi lại,L2-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-chikatetsu,地下鉄 (ちかてつ),N5,L2-08,Đi lại,L2-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-aruite,歩いて (あるいて),N5,L2-08,Đi lại,L2-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-uchi,家 (うち),N5,L2-08,Đi lại,L2-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-isshoni,一緒に (いっしょに),N5,L2-08,Đi lại,L2-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-hitoride,一人で (ひとりで),N5,L2-08,Đi lại,L2-07,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-taberu,食べる (たべる),N5,L2-09,Ăn uống và mua sắm,L2-08,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-nomu,飲む (のむ),N5,L2-09,Ăn uống và mua sắm,L2-08,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kau,買う (かう),N5,L2-09,Ăn uống và mua sắm,L2-08,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-miru,見る (みる),N5,L2-09,Ăn uống và mua sắm,L2-08,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kiku,聞く (きく),N5,L2-09,Ăn uống và mua sắm,L2-08,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-yomu,読む (よむ),N5,L2-09,Ăn uống và mua sắm,L2-08,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kaku,書く (かく),N5,L2-09,Ăn uống và mua sắm,L2-08,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-eiga,映画 (えいが),N5,L2-09,Ăn uống và mua sắm,L2-08,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ongaku,音楽 (おんがく),N5,L2-09,Ăn uống và mua sắm,L2-08,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kudamono,果物 (くだもの),N5,L2-09,Ăn uống và mua sắm,L2-08,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-yasai,野菜 (やさい),N5,L2-09,Ăn uống và mua sắm,L2-08,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-suupaa,スーパー (スーパー),N5,L2-09,Ăn uống và mua sắm,L2-08,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-au,会う (あう),N5,L2-10,Rủ rê và hẹn gặp,L2-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kaisha,会社 (かいしゃ),N5,L2-10,Rủ rê và hẹn gặp,L2-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-mise,店 (みせ),N5,L2-10,Rủ rê và hẹn gặp,L2-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kissaten,喫茶店 (きっさてん),N5,L2-10,Rủ rê và hẹn gặp,L2-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kouen,公園 (こうえん),N5,L2-10,Rủ rê và hẹn gặp,L2-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-nihongo,日本語 (にほんご),N5,L2-10,Rủ rê và hẹn gặp,L2-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-eigo,英語 (えいご),N5,L2-10,Rủ rê và hẹn gặp,L2-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-tegami,手紙 (てがみ),N5,L2-10,Rủ rê và hẹn gặp,L2-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-shuumatsu,週末 (しゅうまつ),N5,L2-10,Rủ rê và hẹn gặp,L2-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-asobu,遊ぶ (あそぶ),N5,L2-10,Rủ rê và hẹn gặp,L2-09,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-chiisai,小さい (ちいさい),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-takai,高い (たかい),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-yasui,安い (やすい),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-atarashii,新しい (あたらしい),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-furui,古い (ふるい),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-nagai,長い (ながい),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-shiroi,白い (しろい),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-shizuka,静か (しずか),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-nigiyaka,にぎやか (にぎやか),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kirei,きれい (きれい),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-benri,便利 (べんり),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-yuumei,有名 (ゆうめい),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-totemo,とても (とても),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-amari,あまり (あまり),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-machi,町 (まち),N5,L2-12,Tính từ,L2-11,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-atsui,暑い (あつい),N5,L2-13,Thời tiết và so sánh,L2-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-samui,寒い (さむい),N5,L2-13,Thời tiết và so sánh,L2-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-atatakai,暖かい (あたたかい),N5,L2-13,Thời tiết và so sánh,L2-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-tenki,天気 (てんき),N5,L2-13,Thời tiết và so sánh,L2-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ii,いい (いい),N5,L2-13,Thời tiết và so sánh,L2-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-warui,悪い (わるい),N5,L2-13,Thời tiết và so sánh,L2-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ooi,多い (おおい),N5,L2-13,Thời tiết và so sánh,L2-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-sukunai,少ない (すくない),N5,L2-13,Thời tiết và so sánh,L2-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ichiban,一番 (いちばん),N5,L2-13,Thời tiết và so sánh,L2-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-haru,春 (はる),N5,L2-13,Thời tiết và so sánh,L2-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-aki,秋 (あき),N5,L2-13,Thời tiết và so sánh,L2-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kumori,曇り (くもり),N5,L2-13,Thời tiết và so sánh,L2-12,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-suki,好き (すき),N5,L2-14,Sở thích và lý do,L2-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kirai,嫌い (きらい),N5,L2-14,Sở thích và lý do,L2-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-heta,下手 (へた),N5,L2-14,Sở thích và lý do,L2-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-wakaru,分かる (わかる),N5,L2-14,Sở thích và lý do,L2-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-hanasu,話す (はなす),N5,L2-14,Sở thích và lý do,L2-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-iu,言う (いう),N5,L2-14,Sở thích và lý do,L2-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ryouri,料理 (りょうり),N5,L2-14,Sở thích và lý do,L2-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-supootsu,スポーツ (スポーツ),N5,L2-14,Sở thích và lý do,L2-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-uta,歌 (うた),N5,L2-14,Sở thích và lý do,L2-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-doushite,どうして (どうして),N5,L2-14,Sở thích và lý do,L2-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-yoku,よく (よく),N5,L2-14,Sở thích và lý do,L2-13,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-aru,ある (ある),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-iru,いる (いる),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ue,上 (うえ),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-shita,下 (した),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-naka,中 (なか),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-soto,外 (そと),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-mae,前 (まえ),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ushiro,後ろ (うしろ),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-migi,右 (みぎ),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-hidari,左 (ひだり),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-tonari,隣 (となり),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-chikaku,近く (ちかく),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-higashi,東 (ひがし),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-nishi,西 (にし),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-minami,南 (みなみ),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kita,北 (きた),N5,L2-15,"Có gì, ở đâu",L2-14,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kawa,川 (かわ),N5,L2-16,Thiên nhiên và cách đếm,L2-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-tori,鳥 (とり),N5,L2-16,Thiên nhiên và cách đếm,L2-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-niwa,庭 (にわ),N5,L2-16,Thiên nhiên và cách đếm,L2-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ike,池 (いけ),N5,L2-16,Thiên nhiên và cách đếm,L2-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-hitotsu,一つ (ひとつ),N5,L2-16,Thiên nhiên và cách đếm,L2-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-futatsu,二つ (ふたつ),N5,L2-16,Thiên nhiên và cách đếm,L2-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-mittsu,三つ (みっつ),N5,L2-16,Thiên nhiên và cách đếm,L2-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ikutsu,いくつ (いくつ),N5,L2-16,Thiên nhiên và cách đếm,L2-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-hitori,一人 (ひとり),N5,L2-16,Thiên nhiên và cách đếm,L2-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-futari,二人 (ふたり),N5,L2-16,Thiên nhiên và cách đếm,L2-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kami,紙 (かみ),N5,L2-16,Thiên nhiên và cách đếm,L2-15,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-tatsu,立つ (たつ),N5,L2-18,Thể て và lời nhờ,L2-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-suwaru,座る (すわる),N5,L2-18,Thể て và lời nhờ,L2-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-akeru,開ける (あける),N5,L2-18,Thể て và lời nhờ,L2-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-shimeru,閉める (しめる),N5,L2-18,Thể て và lời nhờ,L2-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-matsu,待つ (まつ),N5,L2-18,Thể て và lời nhờ,L2-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-miseru,見せる (みせる),N5,L2-18,Thể て và lời nhờ,L2-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-oshieru,教える (おしえる),N5,L2-18,Thể て và lời nhờ,L2-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-tetsudau,手伝う (てつだう),N5,L2-18,Thể て và lời nhờ,L2-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ashi,足 (あし),N5,L2-18,Thể て và lời nhờ,L2-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-mimi,耳 (みみ),N5,L2-18,Thể て và lời nhờ,L2-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kuchi,口 (くち),N5,L2-18,Thể て và lời nhờ,L2-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-yukkuri,ゆっくり (ゆっくり),N5,L2-18,Thể て và lời nhờ,L2-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-mouichido,もう一度 (もういちど),N5,L2-18,Thể て và lời nhờ,L2-17,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-chichi,父 (ちち),N5,L2-19,Gia đình và việc đang làm,L2-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-haha,母 (はは),N5,L2-19,Gia đình và việc đang làm,L2-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ani,兄 (あに),N5,L2-19,Gia đình và việc đang làm,L2-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ane,姉 (あね),N5,L2-19,Gia đình và việc đang làm,L2-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-otouto,弟 (おとうと),N5,L2-19,Gia đình và việc đang làm,L2-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-imouto,妹 (いもうと),N5,L2-19,Gia đình và việc đang làm,L2-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kazoku,家族 (かぞく),N5,L2-19,Gia đình và việc đang làm,L2-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-otoko,男の人 (おとこのひと),N5,L2-19,Gia đình và việc đang làm,L2-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-onna,女の人 (おんなのひと),N5,L2-19,Gia đình và việc đang làm,L2-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-sumu,住む (すむ),N5,L2-19,Gia đình và việc đang làm,L2-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kekkonsuru,結婚する (けっこんする),N5,L2-19,Gia đình và việc đang làm,L2-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-shiru,知る (しる),N5,L2-19,Gia đình và việc đang làm,L2-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-mou,もう (もう),N5,L2-19,Gia đình và việc đang làm,L2-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-mada,まだ (まだ),N5,L2-19,Gia đình và việc đang làm,L2-18,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-wasureru,忘れる (わすれる),N5,L2-20,Thể ない và điều không nên,L2-19,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-hairu,入る (はいる),N5,L2-20,Thể ない và điều không nên,L2-19,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-deru,出る (でる),N5,L2-20,Thể ない và điều không nên,L2-19,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-dasu,出す (だす),N5,L2-20,Thể ない và điều không nên,L2-19,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-suu,吸う (すう),N5,L2-20,Thể ない và điều không nên,L2-19,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-tabako,たばこ (たばこ),N5,L2-20,Thể ない và điều không nên,L2-19,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-shinpaisuru,心配する (しんぱいする),N5,L2-20,Thể ない và điều không nên,L2-19,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-iriguchi,入口 (いりぐち),N5,L2-20,Thể ない và điều không nên,L2-19,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-deguchi,出口 (でぐち),N5,L2-20,Thể ない và điều không nên,L2-19,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-abunai,危ない (あぶない),N5,L2-20,Thể ない và điều không nên,L2-19,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kusuri,薬 (くすり),N5,L2-20,Thể ない và điều không nên,L2-19,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-byouki,病気 (びょうき),N5,L2-20,Thể ない và điều không nên,L2-19,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-hoshii,欲しい (ほしい),N5,L2-21,Mong muốn,L2-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-okane,お金 (おかね),N5,L2-21,Mong muốn,L2-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-oyogu,泳ぐ (およぐ),N5,L2-21,Mong muốn,L2-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-fuku,服 (ふく),N5,L2-21,Mong muốn,L2-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kutsu,靴 (くつ),N5,L2-21,Mong muốn,L2-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-boushi,帽子 (ぼうし),N5,L2-21,Mong muốn,L2-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kaimono,買い物 (かいもの),N5,L2-21,Mong muốn,L2-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-gaikoku,外国 (がいこく),N5,L2-21,Mong muốn,L2-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kippu,切符 (きっぷ),N5,L2-21,Mong muốn,L2-20,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-arau,洗う (あらう),N5,L2-22,Trước và sau,L2-21,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ha,歯 (は),N5,L2-22,Trước và sau,L2-21,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-migaku,磨く (みがく),N5,L2-22,Trước và sau,L2-21,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-ofuro,お風呂 (おふろ),N5,L2-22,Trước và sau,L2-21,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-abiru,浴びる (あびる),N5,L2-22,Trước và sau,L2-21,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-shawaa,シャワー (シャワー),N5,L2-22,Trước và sau,L2-21,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-souji,掃除 (そうじ),N5,L2-22,Trước và sau,L2-21,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-sentaku,洗濯 (せんたく),N5,L2-22,Trước và sau,L2-21,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-atode,後で (あとで),N5,L2-22,Trước và sau,L2-21,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-sorekara,それから (それから),N5,L2-22,Trước và sau,L2-21,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-kiru,着る (きる),N5,L2-22,Trước và sau,L2-21,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+tu_vung,n5-tsukuru,作る (つくる),N5,L2-22,Trước và sau,L2-21,"soạn cho app; cách đọc đối chiếu JMdict ở bản 1.5.0, còn mục chưa khớp",chưa được người bản ngữ rà soát
+kanji,kanji:人,人,N5 (tham khảo),L2-01,Tự giới thiệu,L1-26,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:日,日,N5 (tham khảo),L2-01,Tự giới thiệu,L1-26,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:本,本,N5 (tham khảo),L2-01,Tự giới thiệu,L1-26,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:先,先,N5 (tham khảo),L2-01,Tự giới thiệu,L1-26,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:生,生,N5 (tham khảo),L2-01,Tự giới thiệu,L1-26,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:国,国,N5 (tham khảo),L2-01,Tự giới thiệu,L1-26,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:何,何,N5 (tham khảo),L2-02,Đây là gì? Của ai?,L2-01,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:名,名,N5 (tham khảo),L2-02,Đây là gì? Của ai?,L2-01,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:学,学,N5 (tham khảo),L2-02,Đây là gì? Của ai?,L2-01,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:校,校,N5 (tham khảo),L2-02,Đây là gì? Của ai?,L2-01,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:一,一,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:二,二,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:三,三,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:四,四,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:五,五,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:六,六,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:七,七,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:八,八,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:九,九,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:十,十,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:百,百,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:千,千,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:万,万,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:円,円,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:時,時,N5 (tham khảo),L2-04,Giờ giấc,L2-03,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:分,分,N5 (tham khảo),L2-04,Giờ giấc,L2-03,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:半,半,N5 (tham khảo),L2-04,Giờ giấc,L2-03,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:午,午,N5 (tham khảo),L2-04,Giờ giấc,L2-03,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:前,前,N5 (tham khảo),L2-04,Giờ giấc,L2-03,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:後,後,N5 (tham khảo),L2-04,Giờ giấc,L2-03,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:今,今,N5 (tham khảo),L2-04,Giờ giấc,L2-03,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:月,月,N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:火,火,N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:水,水,N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:木,木,N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:金,金,N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:土,土,N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:曜,曜,N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:週,週,N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:年,年,N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:休,休,N5 (tham khảo),L2-07,Một ngày của tôi,L2-06,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:間,間,N5 (tham khảo),L2-07,Một ngày của tôi,L2-06,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:毎,毎,N5 (tham khảo),L2-07,Một ngày của tôi,L2-06,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:行,行,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:来,来,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:出,出,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:入,入,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:車,車,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:電,電,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:駅,駅,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:道,道,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:食,食,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:飲,飲,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:買,買,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:見,見,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:聞,聞,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:読,読,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:書,書,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:魚,魚,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:会,会,N5 (tham khảo),L2-10,Rủ rê và hẹn gặp,L2-09,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:社,社,N5 (tham khảo),L2-10,Rủ rê và hẹn gặp,L2-09,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:店,店,N5 (tham khảo),L2-10,Rủ rê và hẹn gặp,L2-09,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:語,語,N5 (tham khảo),L2-10,Rủ rê và hẹn gặp,L2-09,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:大,大,N5 (tham khảo),L2-12,Tính từ,L2-11,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:小,小,N5 (tham khảo),L2-12,Tính từ,L2-11,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:高,高,N5 (tham khảo),L2-12,Tính từ,L2-11,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:安,安,N5 (tham khảo),L2-12,Tính từ,L2-11,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:新,新,N5 (tham khảo),L2-12,Tính từ,L2-11,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:古,古,N5 (tham khảo),L2-12,Tính từ,L2-11,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:長,長,N5 (tham khảo),L2-12,Tính từ,L2-11,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:白,白,N5 (tham khảo),L2-12,Tính từ,L2-11,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:多,多,N5 (tham khảo),L2-13,Thời tiết và so sánh,L2-12,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:少,少,N5 (tham khảo),L2-13,Thời tiết và so sánh,L2-12,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:気,気,N5 (tham khảo),L2-13,Thời tiết và so sánh,L2-12,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:天,天,N5 (tham khảo),L2-13,Thời tiết và so sánh,L2-12,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:話,話,N5 (tham khảo),L2-14,Sở thích và lý do,L2-13,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:言,言,N5 (tham khảo),L2-14,Sở thích và lý do,L2-13,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:友,友,N5 (tham khảo),L2-14,Sở thích và lý do,L2-13,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:上,上,N5 (tham khảo),L2-15,"Có gì, ở đâu",L2-14,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:下,下,N5 (tham khảo),L2-15,"Có gì, ở đâu",L2-14,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:中,中,N5 (tham khảo),L2-15,"Có gì, ở đâu",L2-14,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:外,外,N5 (tham khảo),L2-15,"Có gì, ở đâu",L2-14,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:右,右,N5 (tham khảo),L2-15,"Có gì, ở đâu",L2-14,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:左,左,N5 (tham khảo),L2-15,"Có gì, ở đâu",L2-14,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:東,東,N5 (tham khảo),L2-15,"Có gì, ở đâu",L2-14,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:西,西,N5 (tham khảo),L2-15,"Có gì, ở đâu",L2-14,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:南,南,N5 (tham khảo),L2-15,"Có gì, ở đâu",L2-14,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:北,北,N5 (tham khảo),L2-15,"Có gì, ở đâu",L2-14,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:山,山,N5 (tham khảo),L2-16,Thiên nhiên và cách đếm,L2-15,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:川,川,N5 (tham khảo),L2-16,Thiên nhiên và cách đếm,L2-15,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:田,田,N5 (tham khảo),L2-16,Thiên nhiên và cách đếm,L2-15,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:花,花,N5 (tham khảo),L2-16,Thiên nhiên và cách đếm,L2-15,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:空,空,N5 (tham khảo),L2-16,Thiên nhiên và cách đếm,L2-15,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:雨,雨,N5 (tham khảo),L2-16,Thiên nhiên và cách đếm,L2-15,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:手,手,N5 (tham khảo),L2-18,Thể て và lời nhờ,L2-17,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:足,足,N5 (tham khảo),L2-18,Thể て và lời nhờ,L2-17,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:目,目,N5 (tham khảo),L2-18,Thể て và lời nhờ,L2-17,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:耳,耳,N5 (tham khảo),L2-18,Thể て và lời nhờ,L2-17,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:口,口,N5 (tham khảo),L2-18,Thể て và lời nhờ,L2-17,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:立,立,N5 (tham khảo),L2-18,Thể て và lời nhờ,L2-17,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:父,父,N5 (tham khảo),L2-19,Gia đình và việc đang làm,L2-18,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:母,母,N5 (tham khảo),L2-19,Gia đình và việc đang làm,L2-18,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:子,子,N5 (tham khảo),L2-19,Gia đình và việc đang làm,L2-18,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:男,男,N5 (tham khảo),L2-19,Gia đình và việc đang làm,L2-18,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+kanji,kanji:女,女,N5 (tham khảo),L2-19,Gia đình và việc đang làm,L2-18,soạn cho app; nét: KanjiVG; đối chiếu KANJIDIC2 ở bản 1.5.0,chưa được người bản ngữ rà soát
+ngu_phap,gram:wa-desu,A は B です,N5 (tham khảo),L2-01,Tự giới thiệu,L1-26,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:ja-arimasen,A は B じゃありません,N5 (tham khảo),L2-01,Tự giới thiệu,L1-26,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:ka,〜ですか,N5 (tham khảo),L2-01,Tự giới thiệu,L1-26,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:no,N1 の N2,N5 (tham khảo),L2-01,Tự giới thiệu,L1-26,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:mo,N も,N5 (tham khảo),L2-01,Tự giới thiệu,L1-26,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:kore-sore,これ・それ・あれ,N5 (tham khảo),L2-02,Đây là gì? Của ai?,L2-01,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:kono-sono,この・その・あの N,N5 (tham khảo),L2-02,Đây là gì? Của ai?,L2-01,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:nan-dare,何・誰,N5 (tham khảo),L2-02,Đây là gì? Của ai?,L2-01,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:koko-soko,ここ・そこ・あそこ・どこ,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:ikura,いくらですか,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:ji-fun,〜時 〜分,N5 (tham khảo),L2-04,Giờ giấc,L2-03,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:kara-made,〜から 〜まで,N5 (tham khảo),L2-04,Giờ giấc,L2-03,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:date,"ngày, tháng, thứ",N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:deshita,〜でした・じゃありませんでした,N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:masu,〜ます・〜ません,N5 (tham khảo),L2-07,Một ngày của tôi,L2-06,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:mashita,〜ました・〜ませんでした,N5 (tham khảo),L2-07,Một ngày của tôi,L2-06,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:ni-time,(thời gian) に V,N5 (tham khảo),L2-07,Một ngày của tôi,L2-06,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:e-iku,(nơi) へ 行きます,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:de-means,(phương tiện) で,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:to-with,(người) と,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:wo,N を V,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:de-place,(nơi) で V,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:masenka,〜ませんか,N5 (tham khảo),L2-10,Rủ rê và hẹn gặp,L2-09,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:mashou,〜ましょう,N5 (tham khảo),L2-10,Rủ rê và hẹn gặp,L2-09,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:ni-au,(người) に 会います,N5 (tham khảo),L2-10,Rủ rê và hẹn gặp,L2-09,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:i-adj,Tính từ đuôi い,N5 (tham khảo),L2-12,Tính từ,L2-11,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:na-adj,Tính từ đuôi な,N5 (tham khảo),L2-12,Tính từ,L2-11,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:totemo-amari,とても・あまり,N5 (tham khảo),L2-12,Tính từ,L2-11,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:adj-past,Quá khứ của tính từ,N5 (tham khảo),L2-13,Thời tiết và so sánh,L2-12,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:yori,A は B より …,N5 (tham khảo),L2-13,Thời tiết và so sánh,L2-12,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:ichiban,（trong ...）で 一番 …,N5 (tham khảo),L2-13,Thời tiết và so sánh,L2-12,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:deshou,〜でしょう,N5 (tham khảo),L2-13,Thời tiết và so sánh,L2-12,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:ga-suki,N が 好き・上手・分かります,N5 (tham khảo),L2-14,Sở thích và lý do,L2-13,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:kara-reason,câu 1 から、câu 2,N5 (tham khảo),L2-14,Sở thích và lý do,L2-13,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:doushite,どうして〜か,N5 (tham khảo),L2-14,Sở thích và lý do,L2-13,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:arimasu,N が あります・います,N5 (tham khảo),L2-15,"Có gì, ở đâu",L2-14,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:position,N1 は N2 の 上・下・中 にあります,N5 (tham khảo),L2-15,"Có gì, ở đâu",L2-14,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:counters,Đếm: 〜つ・〜人・〜枚,N5 (tham khảo),L2-16,Thiên nhiên và cách đếm,L2-15,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:te-form,Thể て,N5 (tham khảo),L2-18,Thể て và lời nhờ,L2-17,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:te-kudasai,〜てください,N5 (tham khảo),L2-18,Thể て và lời nhờ,L2-17,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:teiru,〜ています,N5 (tham khảo),L2-19,Gia đình và việc đang làm,L2-18,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:mou-mada,もう〜ました・まだ〜ていません,N5 (tham khảo),L2-19,Gia đình và việc đang làm,L2-18,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:nai-form,Thể ない,N5 (tham khảo),L2-20,Thể ない và điều không nên,L2-19,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:naide-kudasai,〜ないでください,N5 (tham khảo),L2-20,Thể ない và điều không nên,L2-19,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:tai,〜たいです,N5 (tham khảo),L2-21,Mong muốn,L2-20,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:ni-iku,V (bỏ ます) に 行きます,N5 (tham khảo),L2-21,Mong muốn,L2-20,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:hoshii,N が 欲しいです,N5 (tham khảo),L2-21,Mong muốn,L2-20,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:mae-ni,〜前に,N5 (tham khảo),L2-22,Trước và sau,L2-21,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:te-kara,〜てから,N5 (tham khảo),L2-22,Trước và sau,L2-21,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:tari,〜たり〜たりします,N5 (tham khảo),L2-22,Trước và sau,L2-21,soạn cho app,chưa được người bản ngữ rà soát
+ngu_phap,gram:ato-de,〜後で,N5 (tham khảo),L2-22,Trước và sau,L2-21,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,L1,Một ngày của Lan,N5 (tham khảo),L2-24,Đọc hiểu N5,L2-23,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,L2,Tin nhắn,N5 (tham khảo),L2-24,Đọc hiểu N5,L2-23,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,L3,Phòng của tôi,N5 (tham khảo),L2-24,Đọc hiểu N5,L2-23,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R01,Bạn Minh,N5 (tham khảo),L2-01,Tự giới thiệu,L1-26,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R02,Gia đình tôi,N5 (tham khảo),L2-19,Gia đình và việc đang làm,L2-18,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R03,Giờ mở cửa,N5 (tham khảo),L2-04,Giờ giấc,L2-03,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R04,Chủ nhật của tôi,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R05,Trường của tôi,N5 (tham khảo),L2-15,"Có gì, ở đâu",L2-14,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R06,Lời nhờ ở công ty,N5 (tham khảo),L2-18,Thể て và lời nhờ,L2-17,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R07,Đi siêu thị,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R08,Đường đến công ty,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R09,Xin nghỉ học,N5 (tham khảo),L2-18,Thể て và lời nhờ,L2-17,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R10,Thông báo của thư viện,N5 (tham khảo),L2-20,Thể ない và điều không nên,L2-19,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R11,Một tuần của tôi,N5 (tham khảo),L2-05,"Ngày, thứ, tháng",L2-04,soạn cho app,chưa được người bản ngữ rà soát
+bai_doc,R12,Giá ở quán ăn,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app,chưa được người bản ngữ rà soát
+hoi_thoai,C01,Chào hỏi buổi sáng,N5 (tham khảo),L0-01,Làm quen tiếng Nhật và cách học,,soạn cho app,chưa được người bản ngữ rà soát
+hoi_thoai,C02,Tự giới thiệu,N5 (tham khảo),L2-01,Tự giới thiệu,L1-26,soạn cho app,chưa được người bản ngữ rà soát
+hoi_thoai,C03,Làm quen,N5 (tham khảo),L2-14,Sở thích và lý do,L2-13,soạn cho app,chưa được người bản ngữ rà soát
+hoi_thoai,C04,Hỏi đường,N5 (tham khảo),L2-03,"Số đếm, giá tiền, nơi chốn",L2-02,soạn cho app,chưa được người bản ngữ rà soát
+hoi_thoai,C05,Hỏi giờ,N5 (tham khảo),L2-04,Giờ giấc,L2-03,soạn cho app,chưa được người bản ngữ rà soát
+hoi_thoai,C06,Mua hàng,N5 (tham khảo),L2-18,Thể て và lời nhờ,L2-17,soạn cho app,chưa được người bản ngữ rà soát
+hoi_thoai,C07,Gọi món,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app,chưa được người bản ngữ rà soát
+hoi_thoai,C08,Đi xe buýt,N5 (tham khảo),L2-08,Đi lại,L2-07,soạn cho app,chưa được người bản ngữ rà soát
+hoi_thoai,C09,Hỏi giá,N5 (tham khảo),L2-09,Ăn uống và mua sắm,L2-08,soạn cho app,chưa được người bản ngữ rà soát
+hoi_thoai,C10,Hẹn ăn trưa,N5 (tham khảo),L2-10,Rủ rê và hẹn gặp,L2-09,soạn cho app,chưa được người bản ngữ rà soát
+hoi_thoai,C11,Nhờ đồng nghiệp,N5 (tham khảo),L2-18,Thể て và lời nhờ,L2-17,soạn cho app,chưa được người bản ngữ rà soát
+hoi_thoai,C12,Xin phép chụp ảnh,N5 (tham khảo),L2-20,Thể ない và điều không nên,L2-19,soạn cho app,chưa được người bản ngữ rà soát
+hoi_thoai,C13,Xin lỗi và cảm ơn,N5 (tham khảo),L2-10,Rủ rê và hẹn gặp,L2-09,soạn cho app,chưa được người bản ngữ rà soát

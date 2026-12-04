@@ -298,6 +298,7 @@ JP.gen = (() => {
   function forMistake(x) {
     const it = x.item && C.item(x.item);
     if (it) return it.type === "word" ? (it.script === "kanji" ? wordKanjiRead(it) : wordMeaning(it)) : it.type === "kanji" ? kanjiMeaning(it) : it.type === "grammar" ? oneGrammarQ(it) : k2r(it);
+    if (/^(read|listen):/.test(x.src || "")) return JP.skills.question(x.src);
     const m = /^([^#]+)#(\d+)$/.exec(x.src || ""), L = m && C.lessons[m[1]], ex = L && (L.exercises || [])[+m[2]];
     return ex ? authored(ex, L.id, +m[2]) : null;
   }
@@ -331,7 +332,8 @@ JP.quiz = (() => {
       if (opts.onProgress) opts.onProgress(st.i + 1);
       if (ok) st.score++; else st.wrong.push(q);
       const s = st.skills[q.skill] || (st.skills[q.skill] = {ok: 0, n: 0}); s.n++; if (ok) s.ok++;
-      JP.S.answer(q.itemId, ok, q.skill, q.src || opts.src || "", ok ? null : {m: mistakeDetail(q, v, info)});
+      const extra = Object.assign({}, ok ? null : {m: mistakeDetail(q, v, info)}, opts.hinted && opts.hinted() ? {hint: true} : null);
+      JP.S.answer(q.itemId, ok, q.skill, q.src || opts.src || "", extra);
     }
     function head() {
       return `<div class="q-head"><span class="pill">Câu ${st.i + 1}/${qs.length}</span>${opts.title ? `<span class="muted small">${u.esc(opts.title)}</span>` : ""}<span class="muted small num">Đúng ${st.score}</span><span class="q-pig" id="qPig">${qPig(qs[st.i])}</span></div>
@@ -358,7 +360,7 @@ JP.quiz = (() => {
       let body = "";
       if (q.kind === "mc") { const longOpt = q.opts.some(o => u.plain(o.label).length > 16); body = `<div class="opts${longOpt ? " one" : ""}">${q.opts.map((o, j) => `<button class="opt${o.jp ? " jp" : ""}" data-j="${j}">${u.ruby(o.label)}</button>`).join("")}</div>`; }
       else if (q.kind === "tiles") body = `<div class="tiles-answer jp" id="tAns" aria-label="Câu trả lời của bạn"></div><div class="tiles">${q.tiles.map((t, j) => `<button class="tile jp" data-t="${j}">${u.ruby(t)}</button>`).join("")}</div><div class="row center"><button class="btn ghost" id="tClear">Xóa</button><button class="btn primary" id="tCheck">Kiểm tra</button></div>`;
-      else if (q.kind === "type") body = `<form class="typein" id="tForm"><input id="tIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gõ romaji" placeholder="Gõ romaji"><button class="btn primary">Kiểm tra</button></form>`;
+      else if (q.kind === "type") body = `<form class="typein" id="tForm"><input id="tIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${u.esc(q.ph || "Gõ romaji")}" placeholder="${u.esc(q.ph || "Gõ romaji")}"><button class="btn primary">Kiểm tra</button></form>`;
       else if (q.kind === "write") body = `<div id="wpad"></div>`;
       else if (q.kind === "speak") body = speakBody(q);
       root.innerHTML = `<div class="quiz">${head()}<div class="q-card">${promptHTML(q)}${body}<p class="feedback" id="fb" aria-live="polite"></p></div>
@@ -388,7 +390,7 @@ JP.quiz = (() => {
       }
       if (q.kind === "type") {
         const inp = u.$("#tIn", root); inp.focus();
-        u.$("#tForm", root).onsubmit = e => { e.preventDefault(); if (st.answered) return; const v = u.normRo(inp.value); if (!v) return; inp.disabled = true; feedback(q, q.accept.includes(v), v); };
+        u.$("#tForm", root).onsubmit = e => { e.preventDefault(); if (st.answered) return; const v = (q.norm || u.normRo)(inp.value); if (!v) return; inp.disabled = true; feedback(q, q.accept.includes(v), v); };
       }
       if (q.kind === "write") JP.write.pad(u.$("#wpad", root), q.ch, (ok, info) => { if (!st.answered) feedback(q, ok, "", info); });
       if (q.kind === "speak") speakWire(q);

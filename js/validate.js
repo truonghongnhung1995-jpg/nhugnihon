@@ -110,6 +110,28 @@ JP.validate = function () {
     (p.body.match(/{{(\w+)}}/g) || []).forEach(m => { const k = m.slice(2, -2); if (!keys.includes(k)) err(`Prompt ${p.id}: chỗ trống {{${k}}} không có ô nhập`); });
   });
 
+  /* Bài đọc và hội thoại tình huống */
+  const seen = new Set();
+  const KANJI = /[\u4E00-\u9FFF\u3005]/, RUBY = /\{([^:{}]+):([^{}]+)\}/g;
+  const furi = (at, s) => {
+    if (KANJI.test(String(s).replace(RUBY, ""))) err(`${at}: có chữ Hán chưa kèm cách đọc`);
+    for (const m of String(s).matchAll(RUBY)) if (!/^[\u3041-\u30FF]+$/.test(m[2])) err(`${at}: cách đọc "${m[2]}" không phải kana`);
+  };
+  const skill = (x, text) => {
+    const at = "Nội dung " + x.id;
+    if (seen.has(x.id)) err(at + ": trùng mã"); seen.add(x.id);
+    if (!C.lessons[x.lesson]) err(at + ": bài liên quan không tồn tại");
+    if (!x.qs || !x.qs.length) err(at + ": không có câu hỏi");
+    (x.qs || []).forEach(q => {
+      const opts = q.slice(1, 4);
+      if (q.length !== 5 || new Set(opts).size !== 3 || opts.some(o => !o)) err(`${at}: câu "${q[0]}" cần 3 lựa chọn khác nhau và dẫn chứng`);
+      else if (!u.plain(text).includes(q[4])) err(`${at}: dẫn chứng "${q[4]}" không có trong bài`);
+    });
+  };
+  (D.reading || []).forEach(r => { skill(r, r.text); furi("Nội dung " + r.id, r.text); if (!r.vi || !r.title) err("Nội dung " + r.id + ": thiếu tiêu đề hoặc bản dịch"); });
+  (D.talks || []).forEach(t => { skill(t, t.lines.map(l => l[1]).join("\n")); t.lines.forEach(l => { furi("Nội dung " + t.id, l[1]); if (!l[0] || !l[2]) err("Nội dung " + t.id + ": câu thiếu vai hoặc bản dịch"); }); if (!t.ctx || !t.polite) err("Nội dung " + t.id + ": thiếu bối cảnh hoặc ghi chú lịch sự"); });
+  if ((D.reading || D.talks) && !(D.contentReview && D.contentReview.status)) err("Thiếu trạng thái rà soát cho nội dung mới");
+
   return {errors: E, warnings: W, stats: {kana: C.kanaList.length, words: C.vocabList.length, kanji: C.kanjiList.length, grammar: C.grammarList.length, lessons: D.lessons.length,
     exercises: D.lessons.reduce((n, l) => n + (l.exercises || []).length, 0), prompts: D.tutor.prompts.length}};
 };

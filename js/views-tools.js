@@ -128,6 +128,8 @@
       ${last ? JP.tiles.next({label: "Làm tiếp", title: P.find(p => p[0] === last.k)[1], pct: u.pct(last.done, last.total), note: `Đã làm ${last.done}/${last.total} câu, còn ${last.total - last.done} câu mới`, href: "#practice/" + last.k, btn: "Làm tiếp", id: "pResume"}) : ""}
       <a class="banner" href="#games"><span class="jp" aria-hidden="true">遊</span><span><b>Trò chơi</b><small>Mưa chữ, Nghe nhanh, Điền từ, Thử thách Kanji, hội thoại và nhiều trò khác. Có thống kê.</small></span></a>
       <a class="card mk-link" href="#mistakes"><span class="jp" aria-hidden="true">直</span><span><b>Sổ tay lỗi sai</b><small class="muted">${JP.mistakes.count("open")} cần sửa · ${JP.mistakes.count("fixing")} đang sửa</small></span></a>
+      <h2 class="sub-h">${JP.mascot.emblem(2)}Đọc, nghe, hội thoại</h2>
+      <div class="bt-grid">${[["#read", "読", "Đọc hiểu", JP.skills.readings().length + " đoạn, có câu hỏi"], ["#listen", "聞", "Luyện nghe", JP.skills.listenings().length + " hội thoại và chép chính tả"], ["#talk", "会", "Hội thoại", JP.data.talks.length + " tình huống, đóng vai"]].map(([href, glyph, name, desc], i) => JP.tiles.big({href, glyph, name, desc, color: i + 1}, i)).join("")}</div>
       <p class="muted small">Bài tập ưu tiên nội dung bạn đã học. Nếu chưa học đủ, app dùng toàn bộ nội dung có sẵn.</p>
       ${[["Bảng chữ và từ cơ bản (theo phạm vi chọn ở trên)", P.filter(p => !p[4] && !["mistakes", "weak", "quick", "placement"].includes(p[0]))], ["JLPT N5", P.filter(p => p[4] === "N5" && hasN5(p[0]))], ["Tổng hợp", P.filter(p => ["mistakes", "weak", "quick", "placement"].includes(p[0]))]].map(([h, list], i) => `<h2 class="sub-h">${JP.mascot.emblem([1, 4, 3][i])}${h}</h2>
       <div class="bt-grid">${list.map(tile).join("")}</div>`).join("")}`;
