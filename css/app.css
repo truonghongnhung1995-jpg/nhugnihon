@@ -864,3 +864,6 @@ body.forest-playing .view > * { max-width: 960px; }
 .fr-item { display: grid; justify-items: center; align-content: start; gap: .2rem; padding: .6rem; text-align: center; border-radius: 16px; background: var(--card, #fff); border: 1px solid var(--line); }
 .fr-item canvas { width: 72px; height: 72px; }
 .fr-item.off { border-style: dashed; }
+/* Katakana Island 1.25.0 */
+.fr-hero.island { background: linear-gradient(180deg, #bfe3f7, #fde7d9 55%, #bfe8e2); }
+.fr-entries { display: grid; gap: .5rem; }

@@ -184,5 +184,7 @@ JP.forestArt = (() => {
     A.deco = []; for (let x = 60; x < 6560; x += 108 + r() * 90) A.deco.push({x, kind: r() < .26 ? "tree" : r() < .5 ? "bush" : "flower", v: Math.floor(r() * 12), s: .75 + r() * .35});
     return A;
   }
-  return {build, treasures, npcSprite, mochi, ANIM, sheet, make, lg, rg, ell, rr, path, seeded, JPF};
+  /* hình dùng chung cho các khu khác */
+  const parts = {coin: coinSprite, chest: chestSprite, lever: leverSprite, plinth: plinthSprite, board: boardSprite, butterflies: butterflyFrames, crystal: crystalSprite, scroll: scrollSprite, letter: letterSprite, lantern: lanternSprite, shard: shardSprite};
+  return {build, treasures, npcSprite, parts, mochi, ANIM, sheet, make, lg, rg, ell, rr, path, seeded, JPF};
 })();
