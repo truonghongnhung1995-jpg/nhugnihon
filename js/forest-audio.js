@@ -27,14 +27,20 @@ JP.forestAudio = (() => {
   const N = {D3: 146.8, G3: 196, A3: 220, B3: 246.9, D4: 293.7, E4: 329.6, Fs4: 370, A4: 440, B4: 493.9, D5: 587.3, E5: 659.3, Fs5: 740};
   const CHORDS = [[N.D3, N.A3, N.D4], [N.G3, N.B3, N.D4], [N.A3, N.E4, N.A4], [N.G3, N.D4, N.B4]];
   const TUNE = [N.D5, 0, N.A4, N.B4, N.D5, 0, N.E5, 0, N.D5, N.B4, N.A4, 0, N.Fs4, 0, N.A4, 0, N.B4, 0, N.D5, N.E5, N.Fs5, 0, N.E5, N.D5, N.B4, 0, N.A4, 0, N.E4, N.Fs4, N.A4, 0];
+  /* Chủ đề biển: điệu chậm, rộng hơn; hải âu thay tiếng chim rừng */
+  const SEA = [N.A4, 0, 0, N.E5, 0, N.D5, N.B4, 0, N.A4, 0, N.Fs4, 0, N.A4, 0, 0, 0, N.B4, 0, 0, N.Fs5, 0, N.E5, N.D5, 0, N.B4, 0, N.A4, 0, N.E4, 0, 0, 0];
+  const SEA_CHORDS = [[N.D3, N.Fs4, N.A4], [N.A3, N.E4, N.A4], [N.G3, N.D4, N.B4], [N.D3, N.A3, N.Fs4]];
+  let mood = "forest";
+  const theme = name => { mood = name === "sea" ? "sea" : "forest"; };
   function schedule() {
     if (!ctx || ctx.state !== "running") return;
     while (next < ctx.currentTime + 0.4) {
-      const i = step % TUNE.length;
-      if (i % 8 === 0) CHORDS[Math.floor(i / 8)].forEach(f => tone(buses.music, f, next, 2.5, {type: "triangle", gain: 0.07, attack: 0.5}));
-      if (TUNE[i]) tone(buses.music, TUNE[i], next, 0.55, {gain: 0.11});
-      if (step % 23 === 11) { const f = 1800 + (step % 5) * 260; [0, 0.11, 0.2].forEach((d, k) => tone(buses.music, f + k * 150, next + d, 0.08, {to: f * 1.35, gain: 0.05})); }
-      step++; next += 0.3;
+      const sea = mood === "sea", tune = sea ? SEA : TUNE, i = step % tune.length;
+      if (i % 8 === 0) (sea ? SEA_CHORDS : CHORDS)[Math.floor(i / 8)].forEach(f => tone(buses.music, f, next, 2.5, {type: "triangle", gain: 0.07, attack: 0.5}));
+      if (tune[i]) tone(buses.music, tune[i], next, sea ? 0.8 : 0.55, {gain: 0.1});
+      if (sea && step % 41 === 17) [0, 0.28].forEach(d => tone(buses.music, 1500, next + d, 0.22, {to: 980, type: "triangle", gain: 0.035}));
+      if (!sea && step % 23 === 11) { const f = 1800 + (step % 5) * 260; [0, 0.11, 0.2].forEach((d, k) => tone(buses.music, f + k * 150, next + d, 0.08, {to: f * 1.35, gain: 0.05})); }
+      step++; next += sea ? 0.36 : 0.3;
     }
   }
   const SFX = {
@@ -56,6 +62,11 @@ JP.forestAudio = (() => {
     talk: t => [520, 660, 590].forEach((f, i) => tone(buses.sfx, f, t + i * 0.07, 0.07, {type: "triangle", gain: 0.09})),
     quest: t => [659, 784, 988, 1319].forEach((f, i) => tone(buses.sfx, f, t + i * 0.1, 0.5, {gain: 0.13})),
     open: t => { tone(buses.sfx, 110, t, 0.3, {to: 220, type: "sawtooth", gain: 0.07}); },
+    raft: t => tone(buses.sfx, 95, t, 0.18, {to: 75, type: "triangle", gain: 0.09}),
+    tide: t => { tone(buses.sfx, 180, t, 1.1, {to: 520, gain: 0.07, attack: 0.3}); tone(buses.sfx, 90, t, 1.2, {to: 150, type: "triangle", gain: 0.08}); },
+    ruins: t => [196, 247, 294, 392].forEach((f, i) => tone(buses.sfx, f, t + i * 0.11, 0.7, {type: "triangle", gain: 0.13})),
+    door: t => tone(buses.sfx, 70, t, 0.9, {to: 45, type: "sawtooth", gain: 0.09}),
+    lighthouse: t => { [262, 392, 523, 659, 784, 1047].forEach((f, i) => tone(buses.sfx, f, t + i * 0.14, 1.2, {gain: 0.13, attack: 0.08})); tone(buses.sfx, 400, t, 1.6, {to: 3000, gain: 0.04}); },
     splash: t => tone(buses.sfx, 500, t, 0.35, {to: 90, type: "sawtooth", gain: 0.09}),
     win: t => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(buses.sfx, f, t + i * 0.13, 0.5, {type: "triangle", gain: 0.16}))
   };
@@ -90,5 +101,5 @@ JP.forestAudio = (() => {
   const voiceOk = () => vol().voice > 0 && JP.speech.status().ok;
   const pause = () => { if (ctx && ctx.state === "running") ctx.suspend(); if ("speechSynthesis" in window) speechSynthesis.cancel(); };
   function stop() { clearInterval(timer); timer = null; amb = null; if ("speechSynthesis" in window) speechSynthesis.cancel(); if (ctx) { ctx.close().catch(() => {}); ctx = null; buses = null; } duck = 1; st.ducked = false; }
-  return {unlock, sfx, say, ambience, source, voiceOk, vol, setVol, pause, stop, state: st, running: () => !!ctx};
+  return {unlock, sfx, say, ambience, theme, source, voiceOk, vol, setVol, pause, stop, state: st, running: () => !!ctx};
 })();

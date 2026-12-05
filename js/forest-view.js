@@ -1,14 +1,10 @@
-/* Hiragana Forest: màn hình, vẽ cảnh, điều khiển, lời dẫn. Dừng vòng lặp, đóng âm thanh và bỏ tấm sprite khi rời trang. */
+/* Hiragana Forest: bộ vẽ cảnh và phần riêng của khu. Khung màn chơi (điều khiển, vòng lặp, lời nhắc) ở area-view.js. */
 (() => {
-  const u = JP.u, C = JP.C, S = JP.S, F = JP.forest, A = JP.forestArt, Snd = JP.forestAudio, Fx = JP.forestFx, Q = JP.quest, P = JP.piggy, D = F.D;
-  const {PW, PH, STEP} = F;
+  const u = JP.u, C = JP.C, S = JP.S, F = JP.forest, A = JP.forestArt, Snd = JP.forestAudio, Fx = JP.forestFx, P = JP.piggy, D = F.D;
+  const {PW, PH} = F;
   const JA = {auto: "Theo tiến độ của bạn", starter: "Chỉ あ い う", listen: "Thử thách: chỉ nghe", recall: "Thử thách: tự nhớ"};
-  const KINDS = {match: "làm quen (có chữ mẫu)", recog: "nhận ra", listen: "nghe", recall: "tự nhớ", word: "đọc từ", apply: "hiểu lời nhờ", unheard: "chưa nghe được âm"};
   const ANCIENT = [[120, "g0"], [760, "g1"], [1330, "g1"], [1640, "g2"], [2880, "g3"], [3350, "g3"], [4090, "g4"], [4560, "g5"], [6380, "g7"]];
   const itemName = it => { const c = (D.collection[it.kind] || []).find(q => q[0] === it.id); if (!c) return "Pha lê"; if (it.kind === "scroll") { const v = C.vocab[c[1]]; return `Cuộn giấy ${v.reading} (${v.ro}) – ${v.vi}`; } return c[1]; };
-  let run = null;
-  const reduced = () => S.settings.motion === "off" || !!S.settings.forestCalm || matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   /* ================= Vẽ ================= */
   function painter(screen, art) {
     let ctx = screen, camBottom = 0;
@@ -206,239 +202,44 @@
     };
   }
 
-  /* ================= Vòng chơi ================= */
-  const svg = body => `<svg class="fr-svg" viewBox="0 0 32 32" aria-hidden="true">${body}</svg>`;
-  const tri = d => svg(`<path d="${d}" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>`);
-  const ICON = {
-    left: tri("M21 7L9 16l12 9z"), right: tri("M11 7l12 9-12 9z"), jump: tri("M7 21l9-12 9 12z"),
-    pause: svg(`<rect x="8" y="7" width="5.5" height="18" rx="2.5" fill="currentColor"/><rect x="18.5" y="7" width="5.5" height="18" rx="2.5" fill="currentColor"/>`),
-    /* tương tác: viên đá ngôn ngữ phát sáng */
-    act: svg(`<path d="M16 7c6 0 9 6 9 11 0 5-4 8-9 8s-9-3-9-8c0-5 3-11 9-11z" fill="#fffaf0" stroke="currentColor" stroke-width="2.4"/><path d="M16 12l1.8 4.2 4.2 1.8-4.2 1.8L16 24l-1.8-4.2L10 18l4.2-1.8z" fill="currentColor"/><path d="M16 1.5v3M5.5 5.5l2.2 2.2M26.5 5.5l-2.2 2.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`)
-  };
-  function stop() {
-    if (!run) return;
-    cancelAnimationFrame(run.raf); run.off.forEach(f => f()); F.save(run.world); Snd.stop(); run.art = null; run = null;
-    document.body.classList.remove("forest-playing");
-  }
-  window.addEventListener("hashchange", () => { if (!/^#forest(\/|$)/.test(location.hash)) stop(); });
-
-  function play(root, world, fresh) {
-    stop(); JP.timer.set("practice"); document.body.classList.add("forest-playing");
-    root.innerHTML = `<div class="fr-wrap">
-      <div class="fr-hud"><button class="fr-icon" id="frPause" aria-label="Tạm dừng">${ICON.pause}</button>
-        <div class="fr-ask" id="frAsk" hidden><span class="fr-label" id="frLabel"></span><span class="fr-q"><b class="jp" lang="ja" id="frGlyph"></b><b id="frRo"></b></span><button class="fr-icon" id="frSay" aria-label="Nghe lại">${JP.ICON_SPK}</button></div>
-        <div class="fr-bag"><span class="fr-stones" id="frStones" aria-label="Đá đã tìm được"></span><span class="fr-coins num" id="frCoins"></span></div></div>
-      <p class="fr-quest" id="frQuest" ${world.quest ? "" : "hidden"}></p>
-      <div class="fr-stage"><canvas id="frCv" role="img" aria-label="Rừng chữ cái. Điều khiển Mochi tìm ba viên đá ngôn ngữ và khôi phục cây cầu."></canvas><div class="fr-over" id="frOver" hidden></div><div class="fr-msg" id="frMsg" aria-live="polite"></div>
-        <form class="fr-type" id="frType" hidden autocomplete="off"><label for="frIn">Cách đọc (chữ Latinh)</label><div class="row"><input id="frIn" type="text" maxlength="6" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn primary" type="submit">Đọc</button></div></form></div>
-      <div class="fr-pad"><div class="fr-group"><button class="fr-key" data-k="left" aria-label="Sang trái">${ICON.left}</button><button class="fr-key" data-k="right" aria-label="Sang phải">${ICON.right}</button></div>
-        <div class="fr-group"><button class="fr-key act" id="frAct" aria-label="Tương tác" disabled>${ICON.act}</button><button class="fr-key jump" data-k="jump" aria-label="Nhảy">${ICON.jump}</button></div></div>
-      <p class="muted small fr-help">A D hoặc ← → để đi · Space để nhảy · E để tương tác · Esc để tạm dừng</p></div>`;
-    const cv = u.$("#frCv", root), ctx = cv.getContext("2d", {alpha: false}), art = A.build(world.set), draw = painter(ctx, art);
-    const view = {vw: 480, vh: 480, camX: 0, camY: 0, calm: reduced(), fx: [], bounce: 0, bridgeT: 0, chestT: 0, openT: 0, winT: world.bridge.placed === 3 ? 9 : 0, stride: 0, stepAt: 0, anim: "idle", gold: null, req: null};
-    const finds = [];
-    const keys = {left: false, right: false, jump: false, held: false};
-    const stats = {frames: 0, drawn: 0, total: 0, worst: 0, long: 0};
-    let paused = false, last = 0, acc = 0, msgTimer = 0, shown = "", askKey = "", skip = false, winAt = 0, ending = false, lastDraw = 0, maxDpr = 2, ambAt = 0, rate = {t: 0, n: 0};
-    const fit = () => {
-      const wrap = cv.parentNode, wide = window.innerWidth >= 900, w = Math.min(960, wrap.clientWidth || 360), h = Math.max(300, Math.min(wide ? 560 : 700, window.innerHeight - (wide ? 190 : 170) - (world.quest ? 36 : 0)));
-      let k = h / 480, vw = w / k; if (vw < 350) { k = w / 350; vw = 350; } if (vw > 920) { k = w / 920; vw = 920; }
-      view.vw = vw; view.vh = h / k; const dpr = Math.min(maxDpr, window.devicePixelRatio || 1) * (view.calm ? .75 : 1);
-      cv.style.width = w + "px"; cv.style.height = h + "px"; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
-    };
-    const aim = () => { const p = world.p; return [Math.max(0, Math.min(D.width - view.vw, p.x - view.vw * .42 + p.face * 46)), Math.min(480 - view.vh, p.y - view.vh * .5)]; };
-    const msg = (t, ms = 3200) => { const el = u.$("#frMsg", root); if (!el) return; el.textContent = t; el.classList.toggle("on", !!t); clearTimeout(msgTimer); if (t) msgTimer = setTimeout(() => { el.textContent = ""; el.classList.remove("on"); }, ms); };
-    const burst = (x, y, n, colors, kind = "star", up = 120) => { if (view.calm) n = Math.ceil(n / 4); for (let i = 0; i < n && view.fx.length < 120; i++) view.fx.push({kind, x, y, vx: (Math.random() - .5) * 190, vy: -Math.random() * up - 20, g: kind === "confetti" ? 180 : 260, rot: Math.random() * 6, vr: (Math.random() - .5) * 9, r: 3 + Math.random() * 5, color: colors[i % colors.length], life: .7 + Math.random() * .6, max: 1.3}); };
-    const voice = () => Snd.voiceOk() || !!JP.speech.recorded(world.set[0]);
-    const reqNow = () => F.request(world, voice());
-    /* đang ở trên không thì giữ nguyên yêu cầu, tránh đổi qua đổi lại */
-    const current = () => { if (world.p.on || !view.req) view.req = reqNow(); return view.req; };
-    const sayReq = r => { if (!r || !r.audio) return; Snd.say(r.say, ok => { if (!run || run.world !== world) return; if (!ok && !world.mute) msg("Chưa phát được âm thanh: chuyển sang romaji, không tính là sai.", 4200); F.heard(world, r.slot, ok); shown = ""; }); };
-    const speakReq = () => sayReq(reqNow());
-    const HINT = {match: "Tìm chữ giống chữ mẫu và nghe cách đọc.", recog: "Tìm chữ có cách đọc này.", listen: "Nghe âm rồi tìm chữ.", recall: "Đến bàn đá rồi gõ cách đọc của chữ.", word: "Tìm biển ghi đúng từ.", apply: "Nghe lời Momo nhờ rồi lấy đúng món."};
-    function hud() {
-      const r = current(), got = world.zones.filter(z => z.got).map(z => z.target), quest = F.questLabel(world);
-      const k2 = r ? r.slot + r.kind + r.say : ""; if (k2 !== askKey) { askKey = k2; if (r && !paused) { sayReq(r); msg((r.bridge && r.kind !== "recall" ? "Đặt viên đá đúng lên bệ. " : "") + HINT[r.kind]); } }
-      const nowNear = F.near(world), typing = !!(nowNear && nowNear.recall && !paused), form = u.$("#frType", root); if (form && form.hidden === typing) { form.hidden = !typing; if (!typing) u.$("#frIn", root).blur(); }
-      const key = JSON.stringify([r && [r.slot, r.glyph, r.ro, r.text, r.vi, r.label, r.kind], got, F.collected(world), world.bridge.placed, quest, world.mute]);
-      if (key === shown) return; shown = key;
-      const box = u.$("#frAsk", root); box.hidden = !r;
-      if (r) { u.$("#frLabel", root).textContent = r.label; u.$("#frGlyph", root).textContent = r.glyph || r.text || ""; u.$("#frRo", root).textContent = [r.ro, r.vi].filter(Boolean).join(" · ") || (r.glyph || r.text ? "" : "nghe âm"); u.$("#frSay", root).hidden = !r.audio; box.classList.toggle("long", (r.text || "").length > 5); }
-      u.$("#frStones", root).innerHTML = world.zones.map(z => `<i class="${z.got ? "on" : ""} jp">${z.got ? u.esc(z.target) : ""}</i>`).join("");
-      u.$("#frCoins", root).textContent = F.collected(world) + " xu";
-      if (world.quest) { const q = u.$("#frQuest", root); q.textContent = world.quest.st.done ? "Nhiệm vụ phụ: đã xong" : "Nhiệm vụ phụ: " + quest; q.title = q.textContent; }
-    }
-    const over = html => { const o = u.$("#frOver", root); o.hidden = !html; o.innerHTML = html || ""; return o; };
-    const resume = () => { paused = false; last = 0; keys.left = keys.right = keys.jump = keys.held = false; over(""); };
-    const card = (html, wire) => { paused = true; keys.left = keys.right = keys.jump = keys.held = false; const o = over(`<div class="card fr-card">${html}</div>`); wire(o); const b = o.querySelector("button.primary"); if (b) b.focus({preventScroll: true}); };
-    function pauseMenu() {
-      if (world.done) return; F.save(world); Snd.pause();
-      const v = Snd.vol(), slider = (k, label) => `<label class="fr-slider">${label}<input type="range" min="0" max="100" step="5" value="${Math.round(v[k] * 100)}" data-vol="${k}"></label>`;
-      card(`<h2>Tạm dừng</h2>${slider("music", "Nhạc nền")}${slider("sfx", "Hiệu ứng")}${slider("voice", "Giọng đọc")}
-        <label class="fr-check"><input type="checkbox" id="frCalm" ${S.settings.forestCalm ? "checked" : ""}> Giảm hiệu ứng</label>
-        <label class="fr-check"><input type="checkbox" id="frAssist" ${world.assist ? "checked" : ""}> Trợ giúp nhảy (bệ rộng hơn, bệ chạy chậm)</label>
-        <button class="btn primary" id="frGo">Chơi tiếp</button><a class="btn" href="#forest">Lưu và thoát</a>`, o => {
-        o.querySelectorAll("[data-vol]").forEach(i => i.oninput = () => Snd.setVol(i.dataset.vol, i.value / 100));
-        o.querySelector("#frCalm").onchange = e => { S.setSetting("forestCalm", e.target.checked); view.calm = reduced(); fit(); };
-        o.querySelector("#frAssist").onchange = e => { world.assist = e.target.checked; F.save(world); };
-        o.querySelector("#frGo").onclick = () => { Snd.unlock(); resume(); };
-      });
-    }
-    function tabletCard() {
-      const src = Snd.source(world.set[0]);
-      card(`<p class="eyebrow">Bia đá của khu rừng</p><div class="fr-kana">${world.set.map(ch => `<button class="fr-k" data-k="${ch}"><b class="jp" lang="ja">${ch}</b><span>${C.kana[ch].ro}</span></button>`).join("")}</div><p class="muted small">Chạm từng chữ để nghe. ${src ? "Đang nghe: " + src + "." : "Máy này chưa có giọng tiếng Nhật nên chỉ hiện romaji."}</p><button class="btn primary" id="frGo">Vào rừng</button>`, o => {
-        o.querySelectorAll("[data-k]").forEach(b => b.onclick = () => Snd.say(b.dataset.k));
-        o.querySelector("#frGo").onclick = resume; Snd.say(world.set.join("、"));
-      });
-    }
-    function learningRows() {
-      const by = {}; Object.values(world.traces).forEach(tr => { const r = by[tr.id] || (by[tr.id] = {n: 0, ok: 0, kinds: new Set()}); r.n++; if (tr.first) r.ok++; r.kinds.add(KINDS[tr.kind] || tr.kind); });
-      const rows = Object.entries(by).map(([id, r]) => { const it = C.item(id), name = C.vocab[id] ? `<b class="jp">${u.esc(C.vocab[id].reading)}</b> ${u.esc(C.vocab[id].vi)}` : `<b class="jp">${u.esc(it.ch)}</b> ${it.ro}`; return `<div class="lvl-row"><span>${name}</span><span class="small">đúng ngay ${r.ok}/${r.n} · ${[...r.kinds].join(", ")}</span></div>`; });
-      return rows.join("") || `<p class="muted small">Lượt này chưa có lượt chọn nào được ghi.</p>`;
-    }
-    function results(e) {
-      card(`<div class="result-pig">${JP.mascot.svg("award", {size: 96, still: true})}</div><h2>Cây cầu đã sáng!</h2><p>${P.starRow(e.stars)}</p>
-        <ul class="fr-goals">${F.goals(world).map(([name, ok]) => `<li class="${ok ? "on" : ""}"><span>${name}</span><span class="small">${ok ? "đạt" : "chưa"}</span></li>`).join("")}</ul>
-        <p class="eyebrow">Khám phá</p><p class="small">Xu nhặt ${F.collected(world)}/${world.coins.length} · Pha lê ${e.crystals || 0} · Thưởng ${e.coins} xu (ví Piggy: ${P.wallet.balance()} xu)${e.first ? " · Thành tựu: Người khôi phục cầu" : ""}${world.chest ? " · Quà: Hoa rừng cho quán" : ""}</p>
-        ${finds.length ? `<p class="small">Tìm được: ${finds.map(n => u.esc(n)).join(", ")}</p>` : ""}<p class="small">Bộ sưu tập ${F.progress().have}/${F.progress().total}</p>
-        <p class="eyebrow">Tiếng Nhật trong lượt này</p>${learningRows()}<p class="muted small">Đây là bằng chứng trong trò chơi, chưa phải mức thành thạo. Sao chỉ tính kết quả chơi.</p>
-        <button class="btn primary" id="frAgain">Chơi lại (rừng đổi khác)</button><a class="btn" href="#forest/collection">Xem bộ sưu tập</a><a class="btn" href="#adventure">Về Piggy Adventure</a>`, o => { o.querySelector("#frAgain").onclick = () => start(root); });
-    }
-    function handle(events) {
-      events.forEach(e => {
-        const p = world.p, cx = p.x + PW / 2;
-        if (e.type === "jump") Snd.sfx("jump");
-        else if (e.type === "land") { burst(cx, p.y + PH, e.hard ? 7 : 3, ["#ead9c4", "#fff"], "star", 40); if (e.hard) Snd.sfx("land"); }
-        else if (e.type === "bounce") { Snd.sfx("bounce"); view.bounce = .3; burst(cx, p.y + PH, 10, ["#ffc1d4", "#fff"]); }
-        else if (e.type === "coin") { Snd.sfx("coin"); burst(e.x, e.y, 6, ["#ffe27a", "#fff6c8"]); }
-        else if (e.type === "checkpoint") { Snd.sfx("lantern"); F.save(world); const [x, s] = D.checkpoints[e.i]; burst(x, F.groundY(s) - 50, 14, ["#ffe9a8", "#ffb85c"]); msg("Đèn sáng: nếu rơi, Mochi quay lại đây."); }
-        else if (e.type === "respawn") { Snd.sfx("splash"); msg("Tõm! Về lại đèn gần nhất, không mất gì."); view.camX = aim()[0]; view.camY = aim()[1]; }
-        else if (e.type === "offer-assist") card(`<h2>Đoạn này khó nhỉ?</h2><p>Bật trợ giúp: bệ rộng hơn và bệ di chuyển chậm lại.</p><button class="btn primary" id="frYes">Bật trợ giúp</button><button class="btn" id="frNo">Tự thử tiếp</button>`, o => { o.querySelector("#frYes").onclick = () => { world.assist = true; F.save(world); resume(); }; o.querySelector("#frNo").onclick = () => { world.stats.fallsHere = -99; resume(); }; });
-        else if (e.type === "secret") { msg("Có lối bí mật sau thác nước!"); Snd.sfx("secret"); }
-        else if (e.type === "switch") { Snd.sfx("switch"); burst(e.x, p.y, 20, ["#c9ffdd", "#fff", "#ffe9a8"]); D.gated.filter(g => g[5] === e.id).forEach(g => burst(g[1] + g[3] / 2, g[2], 10, ["#c9ffdd", "#fff"])); msg(e.text, 4200); F.save(world); }
-        else if (e.type === "tablet") { F.save(world); tabletCard(); }
-        else if (e.type === "npc") { Snd.sfx("talk"); msg(`${D.npcNames[e.npc]}: ${e.text}`, 5200); }
-        else if (e.type === "quest") { if (e.done) { Snd.sfx("quest"); burst(cx, p.y - 10, 30, ["#ffe27a", "#fff", "#c9b6ff"], "confetti", 150); } shown = ""; F.save(world); }
-        else if (e.type === "quest-item") { Snd.sfx("item"); burst(e.x, e.y, 12, ["#ffc07a", "#fff"]); F.save(world); }
-        else if (e.type === "picked") { Snd.sfx("stone"); burst(e.x, p.y, 18, ["#ffe27a", "#fff"]); msg(`Đúng rồi: ${e.name}.`, 3200); setTimeout(() => Snd.say(e.name), 300); F.save(world); }
-        else if (e.type === "item") { const name = itemName(e); Snd.sfx(e.kind === "crystal" ? "crystal" : "item"); burst(e.x, e.y, e.kind === "crystal" ? 12 : 24, ["#e8d6ff", "#fff", "#bfe9ff"]); if (e.kind !== "crystal") { finds.push(name); msg("Tìm được: " + name, 5200); if (e.kind === "scroll") { const c = D.collection.scroll.find(q => q[0] === e.id); setTimeout(() => Snd.say(C.vocab[c[1]].reading), 650); } } else msg("Pha lê: +3 xu khi hoàn thành.", 2200); F.save(world); }
-        else if (e.type === "butterfly") Snd.sfx("flutter");
-        else if (e.type === "butterfly-end") { Snd.sfx("secret"); msg("Bướm vàng đã đậu bên một món đồ.", 3600); }
-        else if (e.type === "wrong") { Snd.sfx("wrong"); if (e.typed) msg("Chưa đúng. Nhìn kỹ chữ rồi thử lại, không mất gì.", 3800); else { view.fx.push({kind: "text", text: e.picked, x: cx, y: world.p.y - 40, vx: 0, vy: -26, g: 0, rot: 0, vr: 0, life: 1.4, max: 1.4}); msg(`Đó là “${e.picked}”${e.ro ? " (" + e.ro + ")" : ""}. Xem lại yêu cầu nhé.`, 3800); Snd.say(e.picked); } setTimeout(() => { if (run && run.world === world && !paused) speakReq(); }, 1700); F.save(world); }
-        else if (e.type === "type-help") msg("Gõ cách đọc bằng chữ Latinh, ví dụ ka.", 3200);
-        else if (e.type === "stone") { Snd.sfx("stone"); burst(e.x, p.y, 22, ["#d9ccff", "#fff", "#ffe27a"]); msg(`Được viên đá ${e.ch}! (${e.count}/3)` + (e.count === 3 ? " Đến cây cầu cuối rừng." : "")); setTimeout(() => Snd.say(e.ch), 350); F.save(world); }
-        else if (e.type === "chest") { Snd.sfx("open"); Snd.sfx("chest"); view.chestT = .5; view.openT = .8; burst(e.x, p.y - 10, 30, ["#ffe27a", "#fff", "#ffb3c8"]); msg("Kho báu bí mật: 15 xu và bó hoa rừng!"); F.save(world); }
-        else if (e.type === "altar") { if (e.missing) msg(`Bàn đá cần đủ ba viên đá. Còn thiếu ${e.missing}. Quay lại phía trái để tìm.`, 4200); else if (e.recall) { const i = u.$("#frIn", root); keys.left = keys.right = keys.jump = keys.held = false; if (i) i.focus(); } else speakReq(); }
-        else if (e.type === "bridge") { Snd.sfx("bridge"); view.bridgeT = 1; const i = u.$("#frIn", root); if (i) { i.value = ""; i.blur(); } const b = D.bridge, len = (b.x1 - b.x0) / b.parts; burst(b.x0 + len * (e.part - .5), D.base, 34, ["#fff3b0", "#fff", "#ffc1d4", "#cdeeff"], "star", 220); if (e.part === 3) view.winT = 0; msg(e.part === 3 ? "Cây cầu đã nối liền! Đi qua cầu đến cổng bên kia." : `Một đoạn cầu hiện ra (${e.part}/3).`); F.save(world); }
-        else if (e.type === "win") { Snd.sfx("win"); ending = true; winAt = performance.now(); run.win = e; msg("Mochi đã khôi phục khu rừng!", 3000); F.save(world); for (let i = 0; i < 4; i++) burst(world.p.x + (Math.random() - .5) * 220, world.p.y - 120, 24, ["#ffb3c8", "#bda9f5", "#ffe27a", "#a9e0c0"], "confetti", 160); }
-      });
-    }
-    const interact = () => { if (paused || world.done) return; Snd.unlock(); handle(F.act(world, voice())); };
-    const submit = text => { if (paused || world.done) return; Snd.unlock(); handle(F.answer(world, text, voice())); };
-
-    /* ----- Điều khiển: mỗi nút giữ danh sách ngón đang chạm, nên bấm nhiều nút cùng lúc được ----- */
-    const press = (k, on) => { Snd.unlock(); if (k === "jump") { if (on) { keys.jump = true; keys.held = true; } else keys.held = false; } else keys[k] = on; };
-    u.$$("[data-k]", root).forEach(b => {
-      const k = b.dataset.k, fingers = new Set();
-      b.addEventListener("pointerdown", e => { e.preventDefault(); fingers.add(e.pointerId); try { b.setPointerCapture(e.pointerId); } catch (x) {} b.classList.add("on"); if (fingers.size === 1) press(k, true); });
-      ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => b.addEventListener(n, e => { if (fingers.delete(e.pointerId) && !fingers.size) { b.classList.remove("on"); press(k, false); } }));
-      b.addEventListener("contextmenu", e => e.preventDefault());
-    });
-    const MAPK = {ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", Space: "jump", ArrowUp: "jump", KeyW: "jump"};
-    const onKey = e => {
-      if (e.code === "Escape") { if (e.type === "keydown") { e.preventDefault(); if (paused) { Snd.unlock(); resume(); } else pauseMenu(); } return; }
-      if (paused || world.done) return;
-      if (e.target && e.target.tagName === "INPUT") return; /* đang gõ cách đọc */
-      if ((e.code === "KeyE" || e.code === "Enter") && !(e.target.closest && e.target.closest("button, a, input"))) { if (e.type === "keydown" && !e.repeat) interact(); return; }
-      const k = MAPK[e.code]; if (!k) return;
-      if (e.code === "Space" && e.target.closest && e.target.closest("a, input")) return;
-      e.preventDefault(); if (e.type === "keydown" && e.repeat) return; press(k, e.type === "keydown");
-    };
-    const onHide = () => { if (document.visibilityState === "hidden" && !paused && !world.done) pauseMenu(); };
-    document.addEventListener("keydown", onKey); document.addEventListener("keyup", onKey); document.addEventListener("visibilitychange", onHide); window.addEventListener("resize", fit);
-    u.$("#frPause", root).onclick = pauseMenu;
-    u.$("#frAct", root).onclick = interact;
-    u.$("#frType", root).onsubmit = e => { e.preventDefault(); const i = u.$("#frIn", root); submit(i.value); i.select(); };
-    u.$("#frSay", root).onclick = () => { Snd.unlock(); speakReq(); };
-
-    const frame = now => {
-      if (!run || !document.body.contains(cv)) return stop();
-      run.raf = requestAnimationFrame(frame);
-      const dt = last ? Math.min(.1, (now - last) / 1000) : 0;
-      if (dt > .034 && last) stats.long++;
-      last = now; const t0 = performance.now();
-      if (!paused) {
-        acc += dt;
-        while (acc >= STEP) {
-          if (!world.done) {
-            const auto = run.auto && run.auto();
-            const input = auto || keys;
-            handle(F.step(world, input, STEP)); if (!auto) keys.jump = false;
-            if (world.p.on && world.p.vx) { view.stride += Math.abs(world.p.vx) * STEP; if (view.stride - view.stepAt > 62 && Math.abs(world.p.vx) > 80) { view.stepAt = view.stride; Snd.sfx("step"); if (!view.calm) burst(world.p.x + PW / 2 - world.p.face * 8, world.p.y + PH, 1, ["#ead9c4"], "star", 25); } }
-          }
-          acc -= STEP; if (paused) { acc = 0; break; }
-        }
-        view.fx = view.fx.filter(q => (q.life -= dt) > 0); view.fx.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += q.g * dt; q.rot += q.vr * dt; });
-        view.bounce = Math.max(0, view.bounce - dt); view.bridgeT = Math.max(0, view.bridgeT - dt * 1.4); view.chestT = Math.max(0, view.chestT - dt); view.openT = Math.max(0, view.openT - dt); if (world.bridge.placed === 3) view.winT += dt;
-        ambAt += dt; if (ambAt > .5) { ambAt = 0; const cx = world.p.x + PW / 2, near = D.ground.slice(1).reduce((a, g, i) => g[1] > D.ground[i][2] ? Math.min(a, Math.max(0, D.ground[i][2] - cx, cx - g[1])) : a, 999); Snd.ambience(1 - Math.min(1, Math.min(near, Math.abs(cx - 3555)) / 420), world.weather === "rain"); }
-        if (!view.calm && Math.random() < dt * 5) { const it = world.items.find(i => !i.got && !i.fly && Math.abs(i.x - world.p.x) < 300); if (it) burst(it.x, it.y, 1, ["#fff", "#e8d6ff"], "star", 30); }
-        const [tx, ty] = aim(), k = Math.min(1, dt * 7); view.camX += (tx - view.camX) * k; view.camY += (ty - view.camY) * Math.min(1, dt * 5);
-      }
-      /* máy không vẽ kịp thì giảm dần độ phân giải khung vẽ (không bớt nội dung) */
-      if (!paused && dt && maxDpr > 1 && stats.frames > 600) { /* bỏ qua khoảng 10 giây đầu còn đang dựng hình; chỉ hạ khi chậm hai đợt liền */ rate.t += dt; rate.n++; if (rate.t > 2) { rate.slow = rate.n / rate.t < 48 ? (rate.slow || 0) + 1 : 0; if (rate.slow >= 2) { rate.slow = 0; maxDpr = Math.max(1, Math.min(maxDpr, window.devicePixelRatio || 1) - .35); fit(); stats.scaled = maxDpr; } rate.t = 0; rate.n = 0; } }
-      stats.frames++;
-      skip = view.calm && now - lastDraw < 31; if (!skip) { lastDraw = now; draw(world, view, now); stats.drawn++; const ms = performance.now() - t0; stats.total += ms; stats.worst = Math.max(stats.worst, ms); }
-      hud();
-      const n = F.near(world), act = u.$("#frAct", root); if (act) { const off = !n || paused; if (act.disabled !== off) act.disabled = off; const label = n ? n.label : "Tương tác"; if (act.getAttribute("aria-label") !== label) act.setAttribute("aria-label", label); }
-      if (ending && now - winAt > 3200) { ending = false; results(run.win); }
-    };
-
-    run = {world, view, stats, keys, art, raf: 0, auto: null, off: [() => document.removeEventListener("keydown", onKey), () => document.removeEventListener("keyup", onKey), () => document.removeEventListener("visibilitychange", onHide), () => window.removeEventListener("resize", fit), () => clearTimeout(msgTimer)]};
-    fit(); [view.camX, view.camY] = aim(); hud();
-    run.raf = requestAnimationFrame(frame);
-    if (fresh) card(`<p class="eyebrow">Rừng chữ cái · ${Fx.NAME[world.weather]}</p><p>Cây cầu cuối rừng đã mất ánh sáng. Mochi cần tìm <b>ba viên đá ngôn ngữ</b> để thắp lại.</p>${world.quest ? `<p class="small">Nhiệm vụ phụ (không bắt buộc): <b>${u.esc(F.questDef(world.quest.id).name)}</b></p>` : ""}<button class="btn primary" id="frGo">Bắt đầu</button>`, o => { o.querySelector("#frGo").onclick = () => { Snd.unlock(); resume(); }; });
-  }
-
+  /* ================= Phần riêng của khu rừng ================= */
   function start(root) {
     F.save(null);
     const ja = S.settings.forestJa || "auto", last = S.settings.forestLast || {};
     const w = F.create({play: P.play(), set: ja === "starter" ? D.starters.slice() : undefined, ja, lastSet: last.set, lastQuest: last.quest});
     S.setSetting("forestLast", {set: w.set, quest: w.quest.id});
-    play(root, w, true);
+    view.play(root, w, true);
   }
-  function collection(root) {
-    JP.timer.set(null);
-    const art = A.treasures(), TITLES = {shard: "Mảnh ký ức", scroll: "Cuộn giấy tiếng Nhật", special: "Vật phẩm của khu rừng"}, total = F.progress();
-    const cell = (kind, c) => { const has = Q.found(F.AREA, c[0]), v = kind === "scroll" ? C.vocab[c[1]] : null;
-      const text = !has ? `<b>Chưa tìm thấy</b><span class="small muted">${kind === "special" ? "Thử đi theo bướm vàng." : "Ẩn đâu đó trong rừng."}</span>`
-        : v ? `<b class="jp" lang="ja">${u.esc(v.reading)}</b><span class="small">${u.esc(v.ro)} · ${u.esc(v.vi)}</span>${JP.ui.spk(v.reading, "Nghe")}` : `<b>${u.esc(c[1])}</b><span class="small">${u.esc(c[2])}</span>`;
-      return `<li class="fr-item ${has ? "" : "off"}"><canvas width="96" height="96" data-kind="${kind}" data-id="${c[0]}" aria-hidden="true"></canvas>${text}</li>`; };
-    root.innerHTML = `<nav class="crumb"><a href="#forest">Hiragana Forest</a> › Bộ sưu tập</nav><header class="page-head">${JP.mascot.side("cheer")}<h1>Bộ sưu tập</h1></header><p class="muted small">Đã tìm ${total.have}/${total.total}. Mỗi lượt chỉ xuất hiện vài món chưa có; không giới hạn thời gian.</p>
-      ${Object.entries(TITLES).map(([kind, name]) => `<h2 class="sub-h">${name}</h2><ul class="fr-shelf">${D.collection[kind].map(c => cell(kind, c)).join("")}</ul>`).join("")}`;
-    u.$$("canvas[data-kind]", root).forEach(cv => {
-      const g = cv.getContext("2d"), img = cv.dataset.kind === "special" ? art.special[cv.dataset.id] : art[cv.dataset.kind], k = 72 / Math.max(img.width, img.height);
-      g.drawImage(img, 48 - img.width * k / 2, 48 - img.height * k / 2, img.width * k, img.height * k);
-      if (cv.parentNode.classList.contains("off")) { g.globalCompositeOperation = "source-in"; g.fillStyle = "rgba(140,130,170,.5)"; g.fillRect(0, 0, 96, 96); }
-    });
+  function handle(e, api) {
+    const {world, view: v, msg, burst} = api, p = world.p, cx = p.x + PW / 2;
+    if (e.type === "secret") { msg("Có lối bí mật sau thác nước!"); Snd.sfx("secret"); }
+    else if (e.type === "switch") { Snd.sfx("switch"); burst(e.x, p.y, 20, ["#c9ffdd", "#fff", "#ffe9a8"]); D.gated.filter(g => g[5] === e.id).forEach(g => burst(g[1] + g[3] / 2, g[2], 10, ["#c9ffdd", "#fff"])); msg(e.text, 4200); F.save(world); }
+    else if (e.type === "tablet") { F.save(world); api.kanaCard("Bia đá của khu rừng", "Vào rừng"); }
+    else if (e.type === "stone") { Snd.sfx("stone"); burst(e.x, p.y, 22, ["#d9ccff", "#fff", "#ffe27a"]); msg(`Được viên đá ${e.ch}! (${e.count}/3)` + (e.count === 3 ? " Đến cây cầu cuối rừng." : "")); setTimeout(() => Snd.say(e.ch), 350); F.save(world); }
+    else if (e.type === "altar") { if (e.missing) msg(`Bàn đá cần đủ ba viên đá. Còn thiếu ${e.missing}. Quay lại phía trái để tìm.`, 4200); else if (e.recall) api.focusInput(); else api.speakReq(); }
+    else if (e.type === "bridge") { Snd.sfx("bridge"); v.bridgeT = 1; api.clearInput(); const b = D.bridge, len = (b.x1 - b.x0) / b.parts; burst(b.x0 + len * (e.part - .5), D.base, 34, ["#fff3b0", "#fff", "#ffc1d4", "#cdeeff"], "star", 220); if (e.part === 3) v.winT = 0; msg(e.part === 3 ? "Cây cầu đã nối liền! Đi qua cầu đến cổng bên kia." : `Một đoạn cầu hiện ra (${e.part}/3).`); F.save(world); }
+    else if (e.type === "item") { if (e.kind === "scroll") { const c = D.collection.scroll.find(q => q[0] === e.id); e.say = C.vocab[c[1]].reading; } return false; }
+    else return false;
+    return true;
   }
-  JP.views.forest = (root, id) => {
-    stop();
-    if (id === "collection") return collection(root);
-    const saved = F.load();
-    if (id === "play") return saved ? play(root, saved, false) : start(root);
-    JP.timer.set(null);
-    const ja = S.settings.forestJa || "auto", pl = P.play(), n = F.best(), got = F.progress();
-    const seg = (key, opts, cur) => `<div class="row wrap" role="group">${Object.entries(opts).map(([k, l]) => `<button class="chip" data-set="${key}" data-v="${k}" aria-pressed="${k === cur}">${l}</button>`).join("")}</div>`;
-    root.innerHTML = `<nav class="crumb"><a href="#adventure">Piggy Adventure</a> › Hiragana Forest</nav>
-      <section class="fr-hero"><canvas id="frHero" width="224" height="224" aria-hidden="true"></canvas><div><h1>Rừng chữ cái</h1><p class="jp" lang="ja">ひらがなの もり</p><p class="small">Khám phá rừng, tìm ba viên đá, thắp lại cây cầu ánh sáng.</p><p>${P.starRow(n)}</p></div></section>
-      <div class="row wrap">${saved ? `<button class="btn primary" id="frResume">Chơi tiếp (đã có ${saved.zones.filter(z => z.got).length}/3 đá)</button><button class="btn" id="frNew">Chơi lượt mới</button>` : `<button class="btn primary" id="frNew">Vào rừng</button>`}<a class="btn" href="#forest/collection">Bộ sưu tập ${got.have}/${got.total}</a></div>
-      <p class="muted small">Sao: thắp lại cầu · tìm kho báu bí mật · làm xong nhiệm vụ phụ. Trả lời sai tiếng Nhật không bị trừ sao.</p>
-      <section class="card"><p class="eyebrow">Độ khó tiếng Nhật</p>${seg("forestJa", JA, ja)}<p class="eyebrow">Độ khó điều khiển</p>${seg("advPlay", P.PLAY, pl)}
-        <p class="muted small">Người mới bắt đầu với あ い う. Đọc từ vựng và lời nhờ tiếng Nhật chỉ xuất hiện khi bạn đã học đủ từ. Tiếng Nhật trong trò chưa được người bản ngữ rà soát. Ví xu Piggy dùng chung: ${P.wallet.balance()} xu.</p></section>`;
-    u.$$("[data-set]", root).forEach(b => b.onclick = () => { S.setSetting(b.dataset.set, b.dataset.v); u.$$(`[data-set="${b.dataset.set}"]`, root).forEach(x => x.setAttribute("aria-pressed", x === b)); });
-    u.$("#frNew", root).onclick = e => { const b = e.currentTarget; if (saved && b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "Xác nhận bỏ lượt đang dở"; return; } start(root); };
-    const r = u.$("#frResume", root); if (r) r.onclick = () => play(root, saved, false);
-    const hero = u.$("#frHero", root).getContext("2d"); hero.scale(224 / 240, 224 / 240); A.mochi(hero, {gear: true, arms: [[-26, -40], [30, -38]], eyes: "happy", mouth: "open"});
-  };
-  JP.forestView = {stop, running: () => !!run, get: () => run, start};
+  const view = JP.areaView({
+    route: "forest", name: "Hiragana Forest", F, painter, jaKey: "forestJa", ja: JA, start,
+    art: w => A.build(w.set), treasures: () => A.treasures(), icon: (art, kind, id) => kind === "special" ? art.special[id] : art[kind],
+    shelves: {shard: "Mảnh ký ức", scroll: "Cuộn giấy tiếng Nhật", special: "Vật phẩm của khu rừng"}, hidden: kind => kind === "special" ? "Thử đi theo bướm vàng." : "Ẩn đâu đó trong rừng.",
+    aria: "Rừng chữ cái. Điều khiển Mochi tìm ba viên đá ngôn ngữ và khôi phục cây cầu.", bagLabel: "Đá đã tìm được",
+    bag: w => w.zones.map(z => `<i class="${z.got ? "on" : ""} jp">${z.got ? u.esc(z.target) : ""}</i>`).join(""),
+    quest: w => w.quest ? (w.quest.st.done ? "Nhiệm vụ phụ: đã xong" : "Nhiệm vụ phụ: " + F.questLabel(w)) : "",
+    hints: {recall: "Đến bàn đá rồi gõ cách đọc của chữ.", word: "Tìm biển ghi đúng từ.", apply: "Nghe lời Momo nhờ rồi lấy đúng món."},
+    askMsg: (r, HINT) => (r.bridge && r.kind !== "recall" ? "Đặt viên đá đúng lên bệ. " : "") + HINT[r.kind],
+    view: w => ({bridgeT: 0, winT: w.bridge.placed === 3 ? 9 : 0}),
+    tick: (w, v, dt) => { v.bridgeT = Math.max(0, v.bridgeT - dt * 1.4); if (w.bridge.placed === 3) v.winT += dt; },
+    ambience: w => { Snd.theme("forest"); const cx = w.p.x + PW / 2, near = D.ground.slice(1).reduce((a, g, i) => g[1] > D.ground[i][2] ? Math.min(a, Math.max(0, D.ground[i][2] - cx, cx - g[1])) : a, 999); Snd.ambience(1 - Math.min(1, Math.min(near, Math.abs(cx - 3555)) / 420), w.weather === "rain"); },
+    handle, itemName, crystalMsg: "Pha lê: +3 xu khi hoàn thành.", guideMsg: "Bướm vàng đã đậu bên một món đồ.", chestMsg: "Kho báu bí mật: 15 xu và bó hoa rừng!", winMsg: "Mochi đã khôi phục khu rừng!",
+    intro: w => ({eyebrow: `Rừng chữ cái · ${Fx.NAME[w.weather]}`, html: `<p>Cây cầu cuối rừng đã mất ánh sáng. Mochi cần tìm <b>ba viên đá ngôn ngữ</b> để thắp lại.</p>${w.quest ? `<p class="small">Nhiệm vụ phụ (không bắt buộc): <b>${u.esc(F.questDef(w.quest.id).name)}</b></p>` : ""}`}),
+    results: (w, e) => ({title: "Cây cầu đã sáng!", again: "Chơi lại (rừng đổi khác)", explore: `Xu nhặt ${F.collected(w)}/${w.coins.length} · Pha lê ${e.crystals || 0} · Thưởng ${e.coins} xu (ví Piggy: ${P.wallet.balance()} xu)${e.first ? " · Thành tựu: Người khôi phục cầu" : ""}${w.chest ? " · Quà: Hoa rừng cho quán" : ""}`}),
+    resume: w => `đã có ${w.zones.filter(z => z.got).length}/3 đá`,
+    hero: {title: "Rừng chữ cái", ja: "ひらがなの もり", text: "Khám phá rừng, tìm ba viên đá, thắp lại cây cầu ánh sáng.", enter: "Vào rừng", stars: "Sao: thắp lại cầu · tìm kho báu bí mật · làm xong nhiệm vụ phụ. Trả lời sai tiếng Nhật không bị trừ sao.", note: "Người mới bắt đầu với あ い う. Đọc từ vựng và lời nhờ tiếng Nhật chỉ xuất hiện khi bạn đã học đủ từ. Tiếng Nhật trong trò chưa được người bản ngữ rà soát."}
+  });
+  JP.views.forest = view.view;
+  JP.forestView = {stop: view.stop, running: view.running, get: view.get, start};
 })();

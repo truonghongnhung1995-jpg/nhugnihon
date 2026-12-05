@@ -6,9 +6,7 @@ JP.forest = (() => {
   const SAVE = "jp-forest", AREA = "forest";
   const PLAY = {relax: {label: "Thư giãn", speed: 200, g: 1350, jump: 545, move: 0.75}, normal: {label: "Bình thường", speed: 215, g: 1500, jump: 565, move: 1}, hard: {label: "Thử thách", speed: 235, g: 1600, jump: 580, move: 1.15}};
   const kana = ch => C.kana[ch];
-  const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const shuffle = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-
+  const {seeded, shuffle, kanaView, heard} = JP.area, store = JP.area.store(SAVE);
   /* ----- Bề mặt tại một thời điểm ----- */
   const wide = w => (w.assist ? 26 : 0);
   function moverAt(w, m, t) {
@@ -139,13 +137,7 @@ JP.forest = (() => {
   }
 
   /* ----- Yêu cầu tiếng Nhật hiện tại. Mức hỏi lấy theo trình độ trước lần chọn đầu và giữ nguyên trong yêu cầu đó ----- */
-  const force = w => w.ja === "listen" || w.ja === "recall" ? w.ja : "";
-  function askFor(w, slot, id, wrong, voice, bridge) {
-    const stage = w.base[slot] !== undefined ? w.base[slot] : undefined;
-    return L.ask(id, {stage, voice: !!voice && !w.mute, force: force(w), wrong, relax: w.play === "relax", bridge});
-  }
-  const kanaView = (a, extra) => Object.assign(a, {glyph: a.show.glyph ? a.ch : "", ro: a.show.ro ? kana(a.ch).ro : "", audio: a.show.audio}, extra);
-  function questRequest(w, voice) {
+  const askFor = JP.area.askFor, force = JP.area.force;  function questRequest(w, voice) {
     const s = qStep(w); if (!s || s.type !== "pick") return null;
     const def = questDef(w.quest.id), n = w.quest.wrong;
     if (def.pick === "kana") { const a = askFor(w, "q", kana(w.quest.target).id, n, voice); return kanaView(a, {slot: "q", label: "Tấm ký hiệu"}); }
@@ -166,9 +158,6 @@ JP.forest = (() => {
     if (!z || !z.seen) return null;
     return kanaView(askFor(w, "z" + here, kana(z.target).id, z.wrong, voice), {slot: "z" + here, zone: here, label: "Đá ngôn ngữ " + (here + 1)});
   }
-  /* Giao diện báo âm thanh có phát được không; không phát được thì chuyển sang romaji, không đánh giá phần nghe */
-  const heard = (w, slot, ok) => { if (ok) w.heard[slot] = true; else w.mute = true; };
-
   /* ----- Tương tác: chỉ khi đứng gần và chủ động bấm ----- */
   function near(w) {
     const p = w.p; if (w.done || !p.on) return null;
@@ -189,15 +178,7 @@ JP.forest = (() => {
     if (w.bridge.placed < 3 && at(D.altar[0], D.altar[1])) return {type: "altar", label: "Nghe bàn đá", x: D.altar[0]};
     return null;
   }
-  /* Ghi một lần chọn của yêu cầu r */
-  function judge(w, r, picked, correct, ok, itemSkill) {
-    if (w.base[r.slot] === undefined && r.stage !== undefined) w.base[r.slot] = r.stage;
-    const kind = r.kind === "word" || r.kind === "apply" ? r.kind : null;
-    L.attempt(w, r.slot, r, {picked, correct, ok, game: AREA, heard: !!w.heard[r.slot], itemSkill: kind ? "vocab" : undefined, hint: r.support > 0,
-      mistake: {ask: kind === "apply" ? "Lời nhờ: " + r.say : kind === "word" ? "Tìm biển ghi: " + r.text : r.kind === "listen" && !r.ro ? "Nghe âm rồi tìm chữ" : "Tìm chữ đọc là " + (kana(r.ch) || {}).ro, show: r.text || r.ro || "", picked: String(picked), correct: String(correct), why: String(correct), kind: "mc"}});
-    if (!ok) w.stats.wrong++;
-  }
-  function expose(w) { w.set.forEach(ch => L.expose(w, AREA, kana(ch).id)); }
+  const judge = (w, r, picked, correct, ok) => JP.area.judge(w, AREA, r, picked, correct, ok);  function expose(w) { w.set.forEach(ch => L.expose(w, AREA, kana(ch).id)); }
   function placeBridge(w, pick) { const b = w.bridge; b.placed++; b.wrong = 0; w.p.cheer = 0.7; return [{type: "bridge", part: b.placed, ch: pick}]; }
   function act(w, voice) {
     const n = near(w); if (!n) return [];
@@ -242,25 +223,21 @@ JP.forest = (() => {
   }
 
   /* ----- Hoàn thành và phần thưởng. Sao là kết quả chơi: không trừ vì trả lời sai tiếng Nhật ----- */
-  const collected = w => w.coins.filter(c => c.got).length;
-  const questDone = w => !!(w.quest && w.quest.st.done);
+  const collected = JP.area.collected;  const questDone = w => !!(w.quest && w.quest.st.done);
   const goals = w => [["Thắp lại cây cầu", w.bridge.placed === 3], ["Tìm kho báu bí mật", w.chest], ["Làm xong nhiệm vụ phụ", questDone(w)]];
   const stars = w => goals(w).filter(g => g[1]).length;
   function reward(w) {
-    const eid = "forest-" + w.run + "-done", crystals = w.items.filter(i => i.kind === "crystal" && i.got).length;
-    const coins = collected(w) + 10 + (w.chest ? 15 : 0) + (questDone(w) ? 10 : 0) + crystals * 3, first = !S.events.some(e => e.act === "play" && e.item === "forest:run");
-    if (S.events.some(e => e.eid === eid)) return {coins, first: false, again: true, crystals};
-    S.log({act: "play", item: "forest:run", eid, score: stars(w), total: 3, coins, chest: w.chest, quest: questDone(w)});
-    W.add("forest-" + w.run + "-coins", coins, AREA);
-    if (w.chest) W.grant("bloom", AREA);
-    return {coins, first, crystals};
-  }
-  function finish(w) { if (w.done) return []; w.done = true; const r = reward(w); w.rewarded = true; return [Object.assign({type: "win", stars: stars(w)}, r)]; }
+    const crystals = w.items.filter(i => i.kind === "crystal" && i.got).length;
+    const coins = collected(w) + 10 + (w.chest ? 15 : 0) + (questDone(w) ? 10 : 0) + crystals * 3;
+    const r = JP.area.reward(w, AREA, coins, {score: stars(w), chest: w.chest, quest: questDone(w)});
+    if (!r.again && w.chest) W.grant("bloom", AREA);
+    return Object.assign(r, {crystals});
+  }  function finish(w) { if (w.done) return []; w.done = true; const r = reward(w); w.rewarded = true; return [Object.assign({type: "win", stars: stars(w)}, r)]; }
   const catalog = () => ["shard", "scroll", "special"].flatMap(kind => D.collection[kind].map(c => ({id: c[0], kind, c})));
   const progress = () => Q.progress(AREA, catalog());
 
   /* ----- Lưu: giữ điểm hồi sinh, đồ đã nhặt, rương, cầu, nhiệm vụ. Vào lại đứng ở điểm hồi sinh gần nhất ----- */
-  const save = w => { try { if (w && !w.done) localStorage.setItem(SAVE, JSON.stringify(w)); else localStorage.removeItem(SAVE); } catch (e) {} };
+  const save = store.save;
   /* Lượt lưu dở từ bản 1.23.0: giữ nguyên đá, xu, rương, cầu; lượt đó không thêm nhiệm vụ phụ */
   function upgrade(w) {
     Object.assign(w, {v: 2, ja: w.ja || "auto", variant: 0, weather: "sun", sw: {}, items: [], fly: {path: 0, i: 0, there: false}, quest: null, traces: {}, base: {}, heard: {}, mute: false});
@@ -269,7 +246,7 @@ JP.forest = (() => {
   }
   function load() {
     try {
-      let w = JSON.parse(localStorage.getItem(SAVE));
+      let w = store.read();
       if (!w || (w.v !== 1 && w.v !== 2) || !PLAY[w.play] || !Array.isArray(w.zones) || w.zones.length !== 3 || !w.set.every(kana) || !D.checkpoints[w.cp] || !Array.isArray(w.coins)) return null;
       if (w.v === 1) w = upgrade(w);
       if (w.quest && !questDef(w.quest.id)) w.quest = null;
@@ -278,7 +255,7 @@ JP.forest = (() => {
       return w;
     } catch (e) { return null; }
   }
-  const best = () => S.events.filter(e => e.act === "play" && e.item === "forest:run").reduce((a, e) => Math.max(a, e.score || 0), 0);
+  const best = () => JP.area.best(AREA);
 
   /* ----- Chơi tự động (kiểm thử, quay video): chỉ dùng đúng các nút như người chơi -----
      o: {wrongFirst, secret, quest, switches, items} (mặc định làm hết, trừ khi đặt false) */
