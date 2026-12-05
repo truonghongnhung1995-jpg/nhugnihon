@@ -4,7 +4,9 @@
 JP.memory = (() => {
   const u = JP.u, C = JP.C, S = JP.S;
   const DIMS = {recog: "Nhận diện chữ", meaning: "Nhớ nghĩa", reading: "Nhớ cách đọc", listen: "Nghe hiểu", recall: "Tự nhớ không gợi ý", write: "Viết", speak: "Phát âm (tự đánh giá)", apply: "Vận dụng trong câu", part: "Nhận diện thành phần", order: "Nhận biết thứ tự nét"};
-  const FOR = {kana: ["recog", "listen", "recall", "write", "speak"], word: ["meaning", "reading", "listen", "recall", "write", "speak", "apply"], kanji: ["recog", "meaning", "reading", "recall", "write", "apply", "part", "order"], grammar: ["recog", "recall", "apply"]};
+  const FOR = {kana: ["recog", "listen", "recall", "write", "speak"], word: ["meaning", "reading", "listen", "recall", "write", "speak", "apply"], kanji: ["recog", "meaning", "reading", "recall", "write", "apply"], grammar: ["recog", "recall", "apply"]};
+  /* năng lực chỉ có bằng chứng từ trò chơi (Núi Kanji): hiện khi đã có lượt, không tính vào mức, không đặt câu ôn riêng */
+  const EXTRA = {kanji: ["part", "order"]};
   const LEVELS = ["Chưa học", "Đã làm quen", "Nhận diện được", "Tự nhớ được", "Vận dụng được", "Ghi nhớ bền vững"];
 
   /* Tự nhớ thật: không chọn đáp án, không gợi ý, không phải tự chấm "tạm được" hay bài tự đánh giá giọng nói */
@@ -12,7 +14,7 @@ JP.memory = (() => {
   const typeOf = it => it.type === "hira" || it.type === "kata" ? "kana" : it.type;
   const isRecall = e => !e.hint && e.mode !== "recog" && e.skill !== "speak" && (e.how === "recall" || e.how === "apply" || (e.q !== undefined && e.q >= 2) || (e.src === "vocab:learn" && !e.how));
   function dimsOf(e, type) {
-    const out = new Set(), allow = FOR[type] || [];
+    const out = new Set(), allow = (FOR[type] || []).concat(EXTRA[type] || []);
     if (e.dim) out.add(e.dim);
     else if (e.skill === "listen") out.add("listen");
     else if (e.skill === "speak") out.add("speak");
@@ -50,9 +52,9 @@ JP.memory = (() => {
   function item(id) {
     const it = C.item(id); if (!it) return null;
     const type = typeOf(it), ev = eventsOf(id), card = JP.srs.card(id), by = {};
-    FOR[type].forEach(d => { by[d] = []; });
+    FOR[type].concat(EXTRA[type] || []).forEach(d => { by[d] = []; });
     ev.forEach(e => dimsOf(e, type).forEach(d => by[d].push(e)));
-    const dims = {}; FOR[type].forEach(d => { dims[d] = dimState(by[d], d); });
+    const dims = {}; FOR[type].forEach(d => { dims[d] = dimState(by[d], d); }); (EXTRA[type] || []).forEach(d => { if (by[d].length) dims[d] = dimState(by[d], d); });
     let level = ev.length || card ? 1 : 0;
     if (["recog", "meaning", "reading", "listen"].some(d => dims[d] === "ok")) level = 2;
     if (dims.recall === "ok") level = 3;
@@ -115,7 +117,7 @@ JP.memory = (() => {
       ${all.length ? `<section class="card"><p class="eyebrow">${all.length} mục đã gặp</p>${LEVELS.map((l, i) => i ? `<div class="lvl-row"><span>${l}</span><b class="num">${count[i]}</b></div>` : "").join("")}
         <p class="muted small">Mức cao cần bằng chứng lặp lại ở nhiều ngày; chọn đáp án đúng chỉ tính là nhận diện.</p></section>
       <h2 class="sub-h">Ôn theo</h2><div class="row wrap">${FILTERS.map(([k, l]) => { const n = select(k).length; return `<button class="btn" data-mem="${k}" ${n ? "" : "disabled"}>${l} (${n})</button>`; }).join("")}</div>
-      <div class="mem-pick"><label>Kỹ năng<select id="memSkill">${Object.entries(DIMS).map(([k, l]) => opt(k, l)).join("")}</select></label><button class="btn" data-mem="skill" data-from="memSkill">Ôn kỹ năng này</button></div>
+      <div class="mem-pick"><label>Kỹ năng<select id="memSkill">${Object.entries(DIMS).filter(([k]) => !EXTRA.kanji.includes(k)).map(([k, l]) => opt(k, l)).join("")}</select></label><button class="btn" data-mem="skill" data-from="memSkill">Ôn kỹ năng này</button></div>
       ${lessons.length ? `<div class="mem-pick"><label>Bài học<select id="memLesson">${lessons.map(L => opt(L.id, L.title)).join("")}</select></label><button class="btn" data-mem="lesson" data-from="memLesson">Ôn bài này</button></div>` : ""}
       ${topics.length ? `<div class="mem-pick"><label>Chủ đề<select id="memTopic">${topics.map(t => opt(t.id, t.title)).join("")}</select></label><button class="btn" data-mem="topic" data-from="memTopic">Ôn chủ đề này</button></div>` : ""}`
       : JP.mascot.empty("think", "Chưa có dữ liệu. Học một bài rồi quay lại đây.")}<div id="memQz"></div>`;

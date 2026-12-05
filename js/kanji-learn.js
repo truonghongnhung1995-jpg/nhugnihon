@@ -28,6 +28,8 @@ JP.kanjiPath = (() => {
     if (!have.length) return D.starters.slice();
     const out = [], add = k => { if (k && out.length < 4 && !out.includes(k.ch)) out.push(k.ch); };
     const ranked = L.priority(have, rnd, last), next = upcoming(), fresh = newCount(have);
+    /* một chỗ dành cho chữ đang hay sai, rồi tới chữ đến hạn và chưa chắc */
+    add(L.priority(have.filter(k => L.struggling(k.id)), rnd, last)[0]);
     add(ranked[0]); add(ranked[1]);
     next.slice(0, fresh).forEach(add);
     ranked.slice(2).forEach(add);
