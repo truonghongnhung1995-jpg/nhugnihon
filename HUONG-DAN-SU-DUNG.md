@@ -32,6 +32,12 @@
 - Khi đã vững chữ, ở cuối rừng bạn gõ cách đọc bằng chữ Latinh.
 - Màn dở được lưu, vào lại bấm **Chơi tiếp**.
 
+## Katakana Island – Hòn đảo Katakana
+**Luyện tập → Trò chơi → Katakana Island.** Điều khiển giống Rừng chữ cái. Tìm ba mảnh năng lượng rồi thắp hải đăng.
+- Cần gạt ở đảo đá đổi bến của bè; cần trong hang đổi mực nước (nước lên mới tới được rương).
+- Đọc **bích họa** trong di tích trước khi giải cơ quan chữ.
+- Hang và nhiệm vụ phụ không bắt buộc. Chọn sai không mất gì.
+
 ## Các trò Piggy World khác
 **Luyện tập → Trò chơi.** Café: chạm món để lấy lên khay, chạm trên khay để bỏ, rồi **Bưng ra**. Detective: làm theo lời nhắn, đọc sổ manh mối. Kana Bubble: chạm lên bàn bóng để ngắm và bắn. Khu phố nhỏ: chọn **Khám phá**, **Tìm đồ** hoặc **Trò chuyện**. Khi ghép câu, có thể kéo ô chữ vào đúng chỗ.
 

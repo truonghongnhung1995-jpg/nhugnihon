@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.25.0 (2026-12-05, chưa đẩy lên link)
+Piggy Adventure, khu thứ hai: **Katakana Island – Hòn đảo Katakana** (bản chơi thử). Chi tiết: `BAO-CAO-1.25.0.md`.
+
+### Thêm
+- Bản đồ liền năm đoạn: bè trôi, bè đổi bến, hang thủy triều tùy chọn, ba mảnh năng lượng, hải đăng.
+- Giải đố: nghe tìm chữ, ghép Hiragana với Katakana, chữ dễ nhầm, ghép từ, chữ còn thiếu, biển chỉ dẫn.
+- Rùa Kai, cua Kani, hải âu Sora; sáu mẫu nhiệm vụ; sưu tập 15 món; ví xu chung.
+- Mô-đun dùng chung: `js/area.js`, `js/area-view.js`, `js/water.js`.
+
+### Đổi
+- Rừng chữ cái chạy trên khung chung mới; bản đồ và luật không đổi.
+
+### Dữ liệu
+Lượt dở của đảo lưu ở `localStorage` (`jp-island`); cài đặt `islandJa`, `islandLast`. Không đổi dữ liệu cũ.
+
 ## 1.24.0 (2026-12-05, đã đẩy lên link)
 Nâng cấp chiều sâu Hiragana Forest. Chi tiết: `BAO-CAO-1.24.0.md`.
 
