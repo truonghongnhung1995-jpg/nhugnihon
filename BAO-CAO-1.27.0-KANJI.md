@@ -1,6 +1,6 @@
 # Báo cáo bản 1.27.0: Kanji Mountain – Núi Kanji (2026-12-06)
 
-**Trạng thái: bản chơi thử, CHƯA nghiệm thu.** Mọi lượt chơi, ảnh, video do chương trình tự điều khiển trên máy tính. Chưa có người chơi, chưa thử điện thoại thật, chưa ai nghe âm thanh. Chưa làm Vocabulary Valley hay khu nào khác. Rừng chữ cái không đổi bản đồ, luật, hình.
+**Trạng thái: đã đẩy lên link ngày 2026-12-06 (bản đang chạy 1.27.1), bản chơi thử, CHƯA nghiệm thu.** Trên link: Núi 15/15, Đảo 24/24, Rừng 17/17 (bản 1.27.1), phần còn lại 88/88 (bản 1.27.0); trong trình duyệt của app Claude nâng cấp 1.26.0 → 1.27.0 → 1.27.1 giữ nguyên dữ liệu mẫu, đủ 216 tệp offline. Mọi lượt chơi, ảnh, video do chương trình tự điều khiển trên máy tính. Chưa có người chơi, chưa thử điện thoại thật, chưa ai nghe âm thanh. Chưa làm Vocabulary Valley hay khu nào khác. Rừng chữ cái không đổi bản đồ, luật, hình.
 
 Vào chơi: **Luyện tập → Trò chơi → Piggy Adventure → Kanji Mountain**.
 

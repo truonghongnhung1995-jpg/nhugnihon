@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.27.1 (2026-12-06)
+## 1.27.1 (2026-12-06, đã đẩy lên link)
 ### Sửa
 - Ba khu Piggy Adventure: khi trình duyệt thu hồi bộ nhớ đồ họa, màn chơi có thể bị đen và mất hình; nay tự vẽ lại.
 
