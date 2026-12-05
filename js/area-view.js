@@ -33,7 +33,7 @@ JP.areaView = cfg => {
 
   function play(root, world, fresh) {
     stop(); JP.timer.set("practice"); document.body.classList.add("forest-playing");
-    root.innerHTML = `<div class="fr-wrap">
+    root.innerHTML = `<div class="fr-wrap ${cfg.wrapClass || ""}">
       <div class="fr-hud"><button class="fr-icon" id="frPause" aria-label="Tạm dừng">${ICON.pause}</button>
         <div class="fr-ask" id="frAsk" hidden><span class="fr-label" id="frLabel"></span><span class="fr-q"><b class="jp" lang="ja" id="frGlyph"></b><b id="frRo"></b></span><button class="fr-icon" id="frSay" aria-label="Nghe lại">${JP.ICON_SPK}</button></div>
         <div class="fr-bag"><span class="fr-stones" id="frStones" aria-label="${cfg.bagLabel}"></span><span class="fr-coins num" id="frCoins"></span></div></div>
@@ -51,12 +51,14 @@ JP.areaView = cfg => {
     let paused = false, last = 0, acc = 0, msgTimer = 0, shown = "", askKey = "", skip = false, winAt = 0, ending = false, lastDraw = 0, maxDpr = 2, tickAt = 0, rate = {t: 0, n: 0};
     const quest = !!cfg.quest(world);
     const fit = () => {
-      const wrap = cv.parentNode, wide = window.innerWidth >= 900, w = Math.min(960, wrap.clientWidth || 360), h = Math.max(300, Math.min(wide ? 560 : 700, window.innerHeight - (wide ? 190 : 170) - (quest ? 36 : 0)));
-      let k = h / 480, vw = w / k; if (vw < 350) { k = w / 350; vw = 350; } if (vw > 920) { k = w / 920; vw = 920; }
+      const wrap = cv.parentNode, wide = window.innerWidth >= 900, w = Math.min(960, wrap.clientWidth || 360), room = Math.max(300, Math.min(wide ? 560 : 700, window.innerHeight - (wide ? 190 : 170) - (quest ? 36 : 0)));
+      /* khu có thể tự chọn chiều cao khung và độ phóng; mặc định giữ như Rừng chữ cái */
+      const own = cfg.frame && cfg.frame(w, room, wide), h = own ? own.h : room;
+      let k = h / 480, vw = w / k; if (own) { k = own.k; vw = w / k; } else { if (vw < 350) { k = w / 350; vw = 350; } if (vw > 920) { k = w / 920; vw = 920; } }
       view.vw = vw; view.vh = h / k; const dpr = Math.min(maxDpr, window.devicePixelRatio || 1) * (view.calm ? .75 : 1);
       cv.style.width = w + "px"; cv.style.height = h + "px"; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
     };
-    const aim = () => { const p = world.p; return [Math.max(0, Math.min(D.width - view.vw, p.x - view.vw * .42 + p.face * 46)), Math.min(480 - view.vh, p.y - view.vh * .5)]; };
+    const aim = () => { if (cfg.aim) return cfg.aim(world, view); const p = world.p; return [Math.max(0, Math.min(D.width - view.vw, p.x - view.vw * .42 + p.face * 46)), Math.min(480 - view.vh, p.y - view.vh * .5)]; };
     const msg = (t, ms = 3200) => { const el = u.$("#frMsg", root); if (!el) return; el.textContent = t; el.classList.toggle("on", !!t); clearTimeout(msgTimer); if (t) msgTimer = setTimeout(() => { el.textContent = ""; el.classList.remove("on"); }, ms); };
     const burst = (x, y, n, colors, kind = "star", up = 120) => { if (view.calm) n = Math.ceil(n / 4); for (let i = 0; i < n && view.fx.length < 120; i++) view.fx.push({kind, x, y, vx: (Math.random() - .5) * 190, vy: -Math.random() * up - 20, g: kind === "confetti" ? 180 : 260, rot: Math.random() * 6, vr: (Math.random() - .5) * 9, r: 3 + Math.random() * 5, color: colors[i % colors.length], life: .7 + Math.random() * .6, max: 1.3}); };
     const voice = () => Snd.voiceOk() || !!JP.speech.recorded(world.set[0]);
@@ -72,7 +74,7 @@ JP.areaView = cfg => {
       const key = JSON.stringify([r && [r.slot, r.glyph, r.ro, r.text, r.vi, r.label, r.kind], bag, F.collected(world), label, world.mute]);
       if (key === shown) return; shown = key;
       const box = u.$("#frAsk", root); box.hidden = !r;
-      if (r) { u.$("#frLabel", root).textContent = r.label; u.$("#frGlyph", root).textContent = r.glyph || r.text || ""; u.$("#frRo", root).textContent = [r.ro, r.vi].filter(Boolean).join(" · ") || (r.glyph || r.text ? "" : "nghe âm"); u.$("#frSay", root).hidden = !r.audio; const main = r.glyph || r.text || "", side = [r.ro, r.vi].filter(Boolean).join(" · "); box.classList.toggle("long", (r.text || "").length > 5 || (main.length > 2 && side.length > 2)); }
+      if (r) { u.$("#frLabel", root).textContent = r.label; u.$("#frGlyph", root).textContent = r.glyph || r.text || ""; u.$("#frRo", root).textContent = [r.ro, r.vi].filter(Boolean).join(" · ") || (r.glyph || r.text ? "" : "nghe âm"); u.$("#frSay", root).hidden = !r.audio; const main = r.glyph || r.text || "", side = [r.ro, r.vi].filter(Boolean).join(" · "); box.classList.toggle("long", (r.text || "").length > 5 || main.length > 4 || (main.length > 2 && side.length > 2)); }
       u.$("#frStones", root).innerHTML = bag;
       u.$("#frCoins", root).textContent = F.collected(world) + " xu";
       if (label) { const q = u.$("#frQuest", root); q.textContent = label; q.title = label; }

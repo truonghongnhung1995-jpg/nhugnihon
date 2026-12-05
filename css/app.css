@@ -870,3 +870,15 @@ body.forest-playing .view > * { max-width: 960px; }
 /* Katakana Island 1.25.0 */
 .fr-hero.island { background: linear-gradient(180deg, #bfe3f7, #fde7d9 55%, #bfe8e2); }
 .fr-entries { display: grid; gap: .5rem; }
+
+/* Katakana Island 1.26.0: lời nhắn ở trên để không che Mochi và điểm đáp; nút bấm sát tầm ngón cái */
+.fr-sea .fr-msg { top: .5rem; bottom: auto; }
+.fr-sea .fr-type { top: 3.3rem; }
+.fr-sea .fr-stage { box-shadow: 0 8px 22px rgba(20, 110, 130, .22); border-radius: 20px; overflow: hidden; }
+.fr-sea .fr-icon { color: #0f5e6e; background: linear-gradient(180deg, #fff, #dff4f2); }
+.fr-sea .fr-key { color: #0f6b7a; background: linear-gradient(180deg, #fff, #d4f0ee); box-shadow: 0 5px 11px rgba(20, 100, 120, .28); }
+.fr-sea .fr-key.jump { color: #7a2f1c; background: linear-gradient(180deg, #ffe3d6, #f7a184); }
+.fr-sea .fr-key.act { color: #6a4a08; background: linear-gradient(180deg, #fff6d8, #f6cf6a); }
+.fr-sea .fr-quest { background: rgba(255, 190, 120, .26); }
+@media (max-width: 899px) { .fr-sea .fr-pad { margin-top: .6rem; } .fr-sea .fr-key { width: 70px; height: 70px; } .fr-sea .fr-key.jump { width: 84px; height: 84px; } }
+@media (max-width: 899px) { body.forest-playing .fr-sea { min-height: calc(100dvh - 22px); } .fr-sea .fr-pad { margin-top: auto; margin-bottom: 10px; } }

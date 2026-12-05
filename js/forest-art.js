@@ -28,6 +28,18 @@ JP.forestArt = (() => {
     ell(g, 152, 190, 8, 8, "#ffe08a"); g.lineWidth = 2.4; g.strokeStyle = "#a87b1f"; g.stroke();
     path(g, "M68 176Q100 190 128 189", null, 2.6, "rgba(255,255,255,.65)");
   }
+  /* Trang phục đi biển (chỉ khu đảo dùng): mũ thủy thủ lệch sang bên không có hoa, cổ áo xanh viền trắng */
+  function sailorCap(g) {
+    g.save(); g.translate(92, 62); g.rotate(-.2);
+    path(g, "M-34 8Q-40 -22 0 -24Q40 -22 34 8Q0 -2 -34 8Z", lg(g, -24, 8, "#ffffff", "#e2eff6"), 3.2, "#1f5a73");
+    path(g, "M-35 6Q0 -6 35 6L33 17Q0 6 -33 17Z", "#1f7f99", 3, "#1f5a73"); ell(g, 0, -24, 7, 6, "#ff8a70"); g.lineWidth = 2.4; g.strokeStyle = "#a8432f"; g.stroke();
+    ell(g, 0, 8, 5.4, 5.4, "#ffd45e"); g.restore();
+  }
+  function sailorCollar(g) {
+    path(g, "M60 170Q120 192 180 170L172 196Q146 190 128 202L120 192L112 202Q94 190 68 196Z", lg(g, 170, 204, "#2f9db2", "#1f6f88"), 3, "#17505e");
+    path(g, "M68 177Q96 186 117 199M172 177Q144 186 123 199", null, 2.6, "#ffffff");
+    path(g, "M120 190L106 214L119 211L120 218L121 211L134 214Z", "#ff8a70", 2.6, "#a8432f"); ell(g, 120, 191, 7, 6, "#ffd45e"); g.lineWidth = 2; g.strokeStyle = "#a87b1f"; g.stroke();
+  }
   function mochi(g, o) {
     const [sx, sy] = o.squash || [1, 1];
     g.save(); g.translate(120, 214); g.rotate(o.tilt || 0); g.scale(sx, sy); g.translate(-120, -214);
@@ -50,6 +62,7 @@ JP.forestArt = (() => {
     else path(g, "M110 155Q120 163 130 155", null, 3.4, EYE);
     g.save(); g.translate(172, 80); for (let i = 0; i < 5; i++) { g.save(); g.rotate(i * 1.2566); path(g, "M0 0C-11 -6 -10 -19 -3 -18L0 -14L3 -18C10 -19 11 -6 0 0Z", "#9B89DC", 2, "#6C58B8"); g.restore(); } ell(g, 0, 0, 4.4, 4.4, "#F8E8B6"); g.restore();
     if (o.gear) { path(g, "M52 128Q62 160 58 184", null, 8, "#356d60"); scarf(g); }
+    if (o.sea) { sailorCollar(g); sailorCap(g); }
     (o.arms || [[-9, 25], [9, 25]]).forEach(([dx, dy], i) => { const x = i ? 190 : 50, hx = x + dx, hy = 148 + dy, d = `M${x} 148Q${(x + hx) / 2 + (hx < x ? -5 : 5)} ${(148 + hy) / 2 + 4} ${hx} ${hy}`; path(g, d, null, 24, LINE); path(g, d, null, 18.5, "#F5C5D2"); ell(g, hx, hy, 7.6, 7.2, "#EFA9BD"); });
     g.restore();
   }
@@ -65,10 +78,12 @@ JP.forestArt = (() => {
     win: range(4).map(i => ({bob: [0, -20, -30, -14][i], squash: i === 0 ? [1.08, .92] : [1, 1], feet: i === 2 ? [[10, -22], [-10, -22]] : [[0, 0], [0, 0]], arms: i % 2 ? [[-30, -40], [16, 8]] : [[-16, 8], [30, -40]], eyes: "happy", mouth: "open"}))
   };
   const CELL = 112, DRAW = 76; /* ô trong tấm sprite; cỡ chú heo trong màn chơi */
-  function sheet(res = 2) {
-    const names = Object.keys(ANIM), total = names.reduce((n, k) => n + ANIM[k].length, 0), cols = 8, rows = Math.ceil(total / cols);
+  function sheet(res = 2, opt) {
+    /* opt: {base: trang phục, anims: hoạt ảnh thêm}; không truyền thì đúng tấm của Rừng chữ cái */
+    const all = Object.assign({}, ANIM, opt && opt.anims), base = (opt && opt.base) || {gear: true};
+    const names = Object.keys(all), total = names.reduce((n, k) => n + all[k].length, 0), cols = 8, rows = Math.ceil(total / cols);
     const [img, g] = make(cols * CELL, rows * CELL, res), map = {}; let i = 0;
-    names.forEach(k => { map[k] = ANIM[k].map(f => { const x = (i % cols) * CELL, y = Math.floor(i / cols) * CELL; g.save(); g.translate(x + (CELL - DRAW) / 2, y + CELL - DRAW - 6); g.scale(DRAW / 240, DRAW / 240); mochi(g, Object.assign({gear: true}, f)); g.restore(); i++; return [x * res, y * res, CELL * res]; }); });
+    names.forEach(k => { map[k] = all[k].map(f => { const x = (i % cols) * CELL, y = Math.floor(i / cols) * CELL; g.save(); g.translate(x + (CELL - DRAW) / 2, y + CELL - DRAW - 6); g.scale(DRAW / 240, DRAW / 240); mochi(g, Object.assign({}, base, f)); g.restore(); i++; return [x * res, y * res, CELL * res]; }); });
     /* chân chạm đất nằm ở y = 217 trong toạ độ linh vật */
     return {img, map, size: CELL, footX: CELL / 2, footY: CELL - DRAW - 6 + 217 * DRAW / 240};
   }
