@@ -17,7 +17,7 @@
   /* ----- Trò chơi lớn: chỉ tải mã khi mở, để không làm chậm lúc khởi động ----- */
   const LAZY = {adventure: ["js/adventure.js", "js/adventure-view.js"], cafe: ["js/piggy.js", "js/cafe.js"], detective: ["js/piggy.js", "js/detective.js"], bubble: ["js/piggy.js", "js/bubble.js"], town: ["js/piggy.js", "js/town.js"],
     forest: ["js/piggy.js", "data/forest.js", "js/platformer.js", "js/quest.js", "js/learn.js", "js/area.js", "js/forest.js", "js/forest-art.js", "js/forest-fx.js", "js/forest-audio.js", "js/area-view.js", "js/forest-view.js"],
-    island: ["js/piggy.js", "data/island.js", "js/platformer.js", "js/quest.js", "js/learn.js", "js/area.js", "js/water.js", "js/island.js", "js/forest-art.js", "js/island-art.js", "js/forest-fx.js", "js/forest-audio.js", "js/area-view.js", "js/island-view.js"]};
+    island: ["js/piggy.js", "data/island.js", "js/platformer.js", "js/quest.js", "js/learn.js", "js/area.js", "js/water.js", "js/kana-path.js", "js/island.js", "js/forest-art.js", "js/island-art.js", "js/forest-fx.js", "js/forest-audio.js", "js/area-view.js", "js/island-view.js"]};
   const script = src => new Promise((resolve, reject) => { const s = document.createElement("script"); s.src = src; s.onload = resolve; s.onerror = () => { s.remove(); reject(new Error(src)); }; document.body.appendChild(s); });
   Object.entries(LAZY).forEach(([name, files]) => {
     const loader = async (root, id) => {

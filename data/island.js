@@ -44,7 +44,7 @@ window.JP.data.island = {
   starters: ["カ", "メ", "ラ"], starterWord: "w-kamera",
   confusables: [["シ", "ツ"], ["ソ", "ン"], ["ク", "ケ"], ["ワ", "ウ", "フ"], ["ア", "マ"], ["ス", "ヌ"]],
   /* từ ứng dụng: mã trong kho từ vựng sẵn có */
-  words: ["w-kamera", "w-doa", "w-basu", "w-rajio", "w-terebi", "w-hoteru", "w-takushii", "w-koohii"],
+  words: ["w-kamera", "w-hoteru", "w-toire", "w-naifu", "w-miruku", "w-masuku", "w-kurasu", "w-taiya", "w-doa", "w-basu", "w-rajio", "w-terebi", "w-takushii", "w-koohii"],
 
   weather: ["sun", "petals", "rain", "fireflies"],
   weatherName: {sun: "Nắng chiều", petals: "Gió biển", rain: "Mưa bụi và cầu vồng", fireflies: "Chạng vạng đom đóm"},

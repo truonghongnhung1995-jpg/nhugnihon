@@ -148,8 +148,8 @@
   function start(root) {
     F.save(null);
     const ja = S.settings.islandJa || "auto", last = S.settings.islandLast || {};
-    const w = F.create({play: P.play(), set: ja === "starter" ? D.starters.slice() : undefined, word: ja === "starter" ? D.starterWord : undefined, ja, lastSet: last.set, lastWord: last.word, lastQuests: last.quests});
-    S.setSetting("islandLast", {set: w.set, word: w.word, quests: w.quests.map(q => q.id)});
+    const w = F.create({play: P.play(), set: ja === "starter" ? D.starters.slice() : undefined, word: ja === "starter" ? D.starterWord : undefined, ja, lastSet: last.set, lastWord: last.words, lastQuests: last.quests});
+    S.setSetting("islandLast", {set: w.set, words: [w.word].concat(last.words || []).slice(0, 3), quests: w.quests.map(q => q.id)});
     view.play(root, w, true);
   }
   function muralCard(api, ids) {
@@ -161,7 +161,7 @@
     const {world: w, view: v, msg, burst} = api, p = w.p, cx = p.x + PW / 2;
     if (e.type === "secret") { msg("Một hang động! Công tắc đổi được mực nước."); Snd.sfx("secret"); }
     else if (e.type === "switch") { Snd.sfx(e.id === "tide" ? "tide" : "switch"); burst(e.x, p.y, 16, ["#cdf6ff", "#fff", "#ffe9a8"]); msg(e.text, 3400); F.save(w); }
-    else if (e.type === "cavesign") { const v2 = C.vocab[e.id]; Snd.sfx("talk"); setTimeout(() => Snd.say(v2.reading), 300); msg(`Biển ghi ${v2.reading} (${v2.ro}) – ${v2.vi}, mũi tên chỉ lên: lối lên kho báu.`, 5200); F.save(w); }
+    else if (e.type === "cavesign") { const v2 = e.id && C.vocab[e.id]; Snd.sfx("talk"); if (v2) setTimeout(() => Snd.say(v2.reading), 300); msg(v2 ? `Biển ghi ${v2.reading} (${v2.ro}) – ${v2.vi}, mũi tên chỉ lên: lối lên kho báu.` : "Mũi tên chỉ lên: lối lên kho báu khi nước dâng.", 5200); F.save(w); }
     else if (e.type === "guide") { F.save(w); api.kanaCard("Bảng chữ của chuyến đi", "Lên đường"); }
     else if (e.type === "mural") { F.save(w); muralCard(api, e.words); }
     else if (e.type === "puzzle") { Snd.sfx("lantern"); msg(["Mảnh năng lượng đầu tiên ở vịnh bè.", "Cổng di tích khép kín: chọn đúng ký hiệu để mở.", "Đọc bích họa rồi giải cơ quan chữ."][e.i], 4200); }

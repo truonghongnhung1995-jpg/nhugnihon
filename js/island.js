@@ -23,30 +23,37 @@ JP.island = (() => {
   const ctl = JP.platformer({D, PLAY, surfaces});
   const {PW, PH, STEP} = ctl;
 
-  /* ----- Chọn nội dung: người mới dùng カ メ ラ; người đã học ưu tiên chữ đến hạn, hay nhầm, kèm thỉnh thoảng một chữ mới ----- */
-  const basicKata = () => C.kanaList.filter(k => k.script === "kata" && k.group !== "ext" && k.group !== "yoon" && k.ch.length === 1);
-  const known = () => basicKata().filter(k => JP.srs.card(k.id) || L.stage(k.id) > 0);
+  /* ----- Chọn nội dung theo lộ trình giáo trình -----
+     Chuyến đầu tiên: カ メ ラ. Từ chuyến sau: ưu tiên chữ đến hạn, hay sai, dễ nhầm; còn nhiều chữ chưa vững thì
+     chưa thêm chữ mới, vững dần thì mở thêm một, hai chữ tiếp theo trong giáo trình. Lượt trước được lùi xuống. */
+  const Path = JP.kanaPath;
   const pals = ch => D.confusables.filter(g => g.includes(ch)).flat().filter(c => c !== ch);
+  const newCount = known => { if (known.length < 3) return 3 - known.length; const shaky = known.filter(k => L.stage(k.id) < 2).length; return shaky >= 6 ? 0 : shaky >= 1 ? 1 : 2; };
   function chooseSet(rnd = Math.random, last = []) {
-    const have = known();
-    if (have.length < 3) return D.starters.slice();
-    const ranked = L.priority(have, rnd, last), out = [];
+    const have = Path.introduced();
+    if (!have.length) return D.starters.slice();
+    const out = [];
     const add = k => { if (k && out.length < 3 && !out.some(c => c === k.ch || kana(c).ro === k.ro)) out.push(k.ch); };
+    const ranked = L.priority(have, rnd, last), next = Path.upcoming(), fresh = newCount(have);
     add(ranked[0]);
-    add(pals(ranked[0].ch).map(kana).find(k => have.includes(k)));
-    add(ranked[1]);
-    if (rnd() < 0.3) { const fresh = pals(out[0]).concat(basicKata().map(k => k.ch)).map(kana).find(k => k && !have.includes(k)); add(fresh); }
-    ranked.slice(2).forEach(add);
+    add(pals((ranked[0] || {}).ch).map(kana).find(k => have.includes(k)));
+    next.slice(0, fresh).forEach(add);
+    ranked.slice(1).forEach(add);
+    next.slice(fresh).forEach(add);
     return out.length === 3 ? out : D.starters.slice();
   }
+  const openWords = () => D.words.filter(Path.wordOpen);
   const learnedWords = () => D.words.filter(id => word(id) && JP.srs.card(id));
+  const seenWords = () => new Set(S.events.filter(e => e.act === "expose" || e.act === "match").map(e => e.item));
+  /* Từ của chuyến đi: từ đã học đến hạn trước; chưa có thì lấy từ đã mở, ưu tiên từ chưa gặp và gần với chữ của chuyến */
   function chooseWord(rnd, o) {
     if (o.word) return o.word;
-    const have = learnedWords(); if (!have.length) return o.set.join() === D.starters.join() ? D.starterWord : D.words[Math.floor(rnd() * 6)];
-    const idx = JP.GC.skillIndex(), ranked = shuffle(have, rnd).sort((a, b) => JP.GC.tier(a, idx) - JP.GC.tier(b, idx));
-    return ranked.find(id => id !== o.lastWord) || ranked[0];
+    const recent = [].concat(o.lastWord || []), pool = openWords(), seen = seenWords(), reach = new Set(Path.introduced().map(k => k.ch).concat(o.set));
+    if (!seen.size && !learnedWords().length && o.set.join() === D.starters.join()) return D.starterWord;
+    const idx = JP.GC.skillIndex();
+    const score = id => (recent.includes(id) ? 20 : 0) + (JP.srs.card(id) ? JP.GC.tier(id, idx) * 2 : seen.has(id) ? 5 : 3) + [...word(id).reading].filter(c => !reach.has(c)).length * 1.5 + rnd() * 2;
+    return pool.map(id => [score(id), id]).sort((a, b) => a[0] - b[0]).map(x => x[1])[0] || D.starterWord;
   }
-
   /* ----- Ba câu đố lấy mảnh năng lượng ----- */
   const hira = ch => { const k = kana(ch); return C.kanaList.find(q => q.script === "hira" && q.ro === k.ro && q.ch.length === 1); };
   function makePuzzle(def, type, rnd, set, target) {
@@ -58,12 +65,12 @@ JP.island = (() => {
       if (!groups.length) return makePuzzle(def, "sound", rnd, set, target);
       const g = groups[0], seen = g.filter(c => L.stage(kana(c).id) > 0 || JP.srs.card(kana(c).id));
       p.target = seen[Math.floor(rnd() * seen.length)];
-      const opts = g.slice(0, 3); set.forEach(c => { if (opts.length < 3 && !opts.includes(c)) opts.push(c); }); basicKata().forEach(k => { if (opts.length < 3 && !opts.includes(k.ch)) opts.push(k.ch); });
+      const opts = g.slice(0, 3); set.forEach(c => { if (opts.length < 3 && !opts.includes(c)) opts.push(c); }); Path.usable().forEach(k => { if (opts.length < 3 && !opts.includes(k.ch)) opts.push(k.ch); });
       p.spots = place(shuffle(opts, rnd));
     } else {
       p.word = target; const letters = [...word(target).reading];
-      const extra = shuffle(D.confusables.flat().concat(set).filter((c, i, a) => a.indexOf(c) === i && !letters.includes(c)), rnd);
-      if (type === "sign") p.spots = place(shuffle([target].concat(shuffle(D.words.filter(id => id !== target && word(id)), rnd).slice(0, 2)), rnd));
+      const extra = shuffle(D.confusables.flat().concat(set).filter((c, i, a) => a.indexOf(c) === i && !letters.includes(c)), rnd), others = openWords().filter(id => id !== target);
+      if (type === "sign") { if (others.length < 2) return makePuzzle(def, "missing", rnd, set, target); p.spots = place(shuffle([target].concat(shuffle(others, rnd).slice(0, 2)), rnd)); }
       else if (type === "missing") { p.hole = Math.floor(rnd() * letters.length); const gap = letters[p.hole], near = pals(gap).filter(c => !letters.includes(c)); p.spots = place(shuffle([gap].concat(near.concat(extra).filter((c, i, a) => a.indexOf(c) === i).slice(0, 2)), rnd)); }
       else p.spots = place(shuffle(letters.slice(0, 3).concat(extra).slice(0, 3), rnd));
       if (type === "word" && letters.length > 3) return makePuzzle(def, "missing", rnd, set, target);
@@ -74,6 +81,7 @@ JP.island = (() => {
   /* ----- Nhiệm vụ phụ: một hoặc hai, không trùng chỗ đứng của nhân vật ----- */
   const questDef = id => D.quests.find(q => q.id === id);
   const questOk = q => q.pick !== "word" || learnedWords().length >= 3;
+  const known = () => Path.introduced();
   const clash = (a, b) => a.giver === b.giver || (a.pick && b.pick) || Object.entries(a.npcs).some(([n, at]) => b.npcs[n] && String(b.npcs[n]) !== String(at));
   function makeQuests(rnd, set, o) {
     let defs;
@@ -250,7 +258,7 @@ JP.island = (() => {
     const n = near(w); if (!n) return [];
     if (n.type === "guide") { w.guide = true; expose(w); return [{type: "guide"}]; }
     if (n.type === "mural") { w.mural = true; muralWords(w).forEach(id => L.expose(w, AREA, id)); return [{type: "mural", words: muralWords(w)}]; }
-    if (n.type === "cavesign") { L.expose(w, AREA, D.caveSign[2]); return [{type: "cavesign", id: D.caveSign[2]}]; }
+    if (n.type === "cavesign") { const id = Path.wordOpen(D.caveSign[2]) ? D.caveSign[2] : null; if (id) L.expose(w, AREA, id); return [{type: "cavesign", id}]; }
     if (n.type === "switch") { const on = Water.toggle(w, n.id), s = D.switches.find(q => q.id === n.id); w.p.cheer = 0.4; return [{type: "switch", id: n.id, on, text: on ? s.on : s.off, x: n.x}]; }
     if (n.type === "npc") {
       const q = w.quests.find(q => { const s = qStep(q); return s && (s.type === "talk" || s.type === "give") && s.npc === n.npc; });
@@ -370,6 +378,6 @@ JP.island = (() => {
     return {next, at: () => i, length: steps.length, steps};
   }
 
-  return {PW, PH, STEP, PLAY, D, AREA, create, chooseSet, chooseWord, makePuzzle, surfaces, move: ctl.move, travel: ctl.travel, step, request, puzzleRequest, heard, near, act, answer, collected, stars, goals, reward, save, load, best, plan, pilot, groundY,
+  return {PW, PH, STEP, PLAY, D, AREA, create, chooseSet, chooseWord, openWords, newCount, makePuzzle, surfaces, move: ctl.move, travel: ctl.travel, step, request, puzzleRequest, heard, near, act, answer, collected, stars, goals, reward, save, load, best, plan, pilot, groundY,
     npcAt, qStep, questDef, questLabel, questRequest, learnedWords, fragments, section, catalog, progress, muralWords, hira};
 })();
