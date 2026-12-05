@@ -4,7 +4,7 @@ JP.islandArt = (() => {
   const A = JP.forestArt, {make, lg, rg, ell, rr, path, seeded, parts} = A;
   const EYE = "#302A43";
   function palm(h, v) {
-    const [c, g] = make(170, h, 1.5), cx = 80, top = h * .26, lean = v ? 16 : -4;
+    const [c, g] = make(170, h, 1.5), cx = 80, top = h * .44, lean = v ? 16 : -4;
     g.strokeStyle = "#b98d6e"; g.lineCap = "round"; g.lineWidth = 15; g.beginPath(); g.moveTo(cx - lean, h - 4); g.quadraticCurveTo(cx - lean * .2, h * .6, cx + lean, top); g.stroke();
     g.strokeStyle = "rgba(120,80,60,.5)"; g.lineWidth = 2; for (let i = 1; i < 9; i++) { const k = i / 9, x = cx - lean + lean * 2 * k * k, y = h - 4 - (h - 4 - top) * k; g.beginPath(); g.moveTo(x - 7, y); g.lineTo(x + 7, y - 3); g.stroke(); }
     [[-1.15, 66, "#7cc7a8"], [-.45, 70, "#9ad9bd"], [.35, 68, "#74bfa1"], [1.1, 62, "#9ad9bd"], [-1.75, 48, "#b2e5cd"], [1.75, 50, "#86cdb0"]].forEach(([a, len, col]) => { g.save(); g.translate(cx + lean, top); g.rotate(a * .9); path(g, `M0 0C${-14} ${-len * .35} ${-8} ${-len * .75} 0 ${-len}C12 ${-len * .72} 16 ${-len * .34} 0 0Z`, col, 1.2, "#4f9a82"); path(g, `M0 -6L0 ${-len + 8}`, null, 1.2, "rgba(255,255,255,.55)"); g.restore(); });
@@ -71,7 +71,7 @@ JP.islandArt = (() => {
   function layer(kind) {
     const W = 960, H = 340, [c, g] = make(W, H, 1), r = seeded(kind.length * 131 + 7);
     const wrap = f => [-W, 0, W].forEach(o => { g.save(); g.translate(o, 0); f(); g.restore(); });
-    if (kind === "far") wrap(() => { path(g, "M60 250Q150 150 230 205Q270 170 330 250Z", lg(g, 150, 250, "#c9bff0", "#e2e6f6")); path(g, "M560 250Q640 120 700 130Q760 150 820 250Z", lg(g, 120, 250, "#bcd2ec", "#dcedf2")); path(g, "M680 140l14-34 14 34Z", "#f4a8b4"); g.fillStyle = lg(g, 246, H, "#a9dcea", "#cdeef0"); g.fillRect(0, 246, W, H - 246); for (let i = 0; i < 46; i++) { const x = i * 21 + r() * 12, y = 256 + r() * 70; g.fillStyle = "rgba(255,255,255,.75)"; rr(g, x, y, 10 + r() * 16, 2, 1); g.fill(); } });
+    if (kind === "far") wrap(() => { path(g, "M60 250Q150 150 230 205Q270 170 330 250Z", lg(g, 150, 250, "#c9bff0", "#e2e6f6")); path(g, "M560 250Q640 120 700 130Q760 150 820 250Z", lg(g, 120, 250, "#bcd2ec", "#dcedf2")); g.fillStyle = lg(g, 246, H, "#a9dcea", "#cdeef0"); g.fillRect(0, 246, W, H - 246); for (let i = 0; i < 46; i++) { const x = i * 21 + r() * 12, y = 256 + r() * 70; g.fillStyle = "rgba(255,255,255,.75)"; rr(g, x, y, 10 + r() * 16, 2, 1); g.fill(); } });
     else if (kind === "mid") wrap(() => { [[90, 70, 150], [410, 110, 120], [700, 60, 180]].forEach(([x, h, wd]) => { path(g, `M${x} 340Q${x + wd * .1} ${300 - h} ${x + wd * .45} ${296 - h}Q${x + wd * .82} ${292 - h} ${x + wd} 340Z`, lg(g, 300 - h, 340, "#d6cbea", "#b7c6dc")); ell(g, x + wd * .45, 300 - h, wd * .28, 13, "#b6dfca"); ell(g, x + wd * .62, 308 - h, wd * .18, 9, "#a0d3bb"); }); });
     else wrap(() => { for (let i = 0; i < 9; i++) { const x = i * 108 + r() * 40, y = 322 + r() * 14; ell(g, x, y, 42 + r() * 22, 18 + r() * 12, i % 2 ? "#e9c9c4" : "#c9d8d2"); ell(g, x - 10, y - 10, 18, 7, "rgba(255,255,255,.45)"); } });
     return c;

@@ -48,14 +48,13 @@
     /* mũi chỉ hướng dòng nước */
     function current(x, y, dir, now) { ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; for (let i = 0; i < 3; i++) { const k = (now / 900 + i / 3) % 1, px = x + dir * (k * 54 - 27); ctx.globalAlpha = Math.sin(k * Math.PI); ctx.beginPath(); ctx.moveTo(px - dir * 5, y - 5); ctx.lineTo(px + dir * 3, y); ctx.lineTo(px - dir * 5, y + 5); ctx.stroke(); } ctx.globalAlpha = 1; }
     function cave(w, now, calm) {
-      stamp(cached("cave", 900, 460, () => {
-        ctx.translate(100, 340);
+      stamp(cached("cave", 840, 760, () => {
+        ctx.translate(80, 340);
         const rock = (x, y, r, k) => { const pt = i => { const an = (i % 7) / 7 * Math.PI * 2, q = r * (1 + .12 * Math.sin((i % 7) * 2.3 + k)); return [x + Math.cos(an) * q, y + Math.sin(an) * q * .85]; }, mid = i => { const a = pt(i), b = pt(i + 1); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }; ctx.beginPath(); ctx.moveTo(...mid(0)); for (let i = 1; i <= 7; i++) ctx.quadraticCurveTo(...pt(i), ...mid(i)); ctx.closePath(); ctx.fillStyle = rg(ctx, x, y, r * 1.2, "#cabfe6", "#6f6599"); ctx.fill(); };
         ctx.fillStyle = lg(ctx, -120, 400, "rgba(96,84,150,.5)", "rgba(120,150,196,.45)"); ctx.beginPath(); ctx.moveTo(0, 400); ctx.quadraticCurveTo(-10, -60, 180, -110); ctx.quadraticCurveTo(360, -180, 520, -90); ctx.quadraticCurveTo(700, -30, 690, 400); ctx.fill();
         [[0, 330, 46], [6, 250, 38], [20, 170, 42], [40, 88, 36], [72, 20, 44], [120, -40, 40], [188, -84, 46], [264, -112, 40], [346, -128, 48], [430, -108, 40], [504, -80, 46], [574, -38, 38], [630, 22, 44], [662, 100, 36], [682, 180, 42], [688, 262, 36], [696, 340, 46]].forEach(([x, y, r], i) => rock(x, y, r, i));
         [[110, 20, "#bfeeff"], [250, -40, "#d9c9ff"], [420, -52, "#c9fff0"], [560, 30, "#ffd6ee"]].forEach(([x, y, c]) => { ctx.fillStyle = c; [[0, 0, 1], [14, 8, .7], [-13, 10, .6]].forEach(([dx, dy, k]) => { ctx.beginPath(); ctx.moveTo(x + dx, y + dy - 20 * k); ctx.lineTo(x + dx + 7 * k, y + dy); ctx.lineTo(x + dx, y + dy + 9 * k); ctx.lineTo(x + dx - 7 * k, y + dy); ctx.fill(); }); });
-        text("ほら あな", 345, -62, 15, "#fff8e8"); text("ボート ←→ ドア", 345, -40, 13, "#fff0d8");
-      }), 3880 - 100 + 20, -340);
+      }), 3880 - 80 + 20, -340);
       if (!calm) [[3990, 40], [4130, -20], [4300, -32], [4440, 50]].forEach(([x, y], i) => glow(x, y, 26, "rgba(220,240,255,.9)", .35 + .3 * Math.sin(now / 500 + i * 2)));
       const py = Water.poolY(w, D.tide, w.t), [x0, x1] = D.tide.pool;
       ctx.globalAlpha = .75; sea(x0, x1, py, 396, now, false); ctx.globalAlpha = 1;
@@ -104,6 +103,7 @@
       if (Water.level(w, "tide") >= .5 && seen(4000, 4560)) { ctx.globalAlpha = .3; D.tide.low.forEach(([n, x, y, wd]) => ledge({n, x0: x, x1: x + wd, y, kind: "stone"})); ctx.globalAlpha = 1; }
       D.switches.forEach(sw => { const [s, x] = sw.at, q = surf.find(z => z.n === s); if (!q || !seen(x - 40, x + 40)) return; img(art.lever[w.sw[sw.id] ? 1 : 0], x - 20, q.y - 40, 40, 43); });
       if (seen(D.door[0] - 40, D.door[0] + 70)) { const drop = w.door ? Math.min(1, v.doorT) : 0; ctx.save(); ctx.beginPath(); ctx.rect(D.door[0] - 20, -200, 70, 600); ctx.clip(); img(art.door, D.door[0] - 11, 90 + drop * 300, 52, 312); ctx.restore(); }
+      if (seen(D.caveSign[0] - 40, D.caveSign[0] + 40)) { const [x] = D.caveSign; img(art.board, x - 34, 400 - 70, 68, 70); text(D.caveSign[3], x, 356, 15); }
       if (seen(D.guide[0] - 50, D.guide[0] + 50)) { if (!w.guide) glow(D.guide[0], 360, 55, "rgba(255,235,150,.85)", .6 + Math.sin(now / 260) * .25); img(art.board, D.guide[0] - 40, 400 - 80, 80, 82); w.set.forEach((c, i) => text(c, D.guide[0] - 20 + i * 20, 352, 16)); }
       if (seen(D.mural[0] - 60, D.mural[0] + 60)) { if (!w.mural) glow(D.mural[0], 350, 66, "rgba(255,235,150,.85)", .6 + Math.sin(now / 260) * .25); img(art.mural, D.mural[0] - 54, 400 - 84, 108, 86); }
       D.checkpoints.forEach(([x, s], i) => { if (!i || !seen(x - 30, x + 30)) return; const on = w.lit.includes(i); ctx.fillStyle = "#a8744f"; rr(ctx, x - 2, F.groundY(s) - 38, 4, 38, 2); ctx.fill(); ctx.fillStyle = on ? "#ff9fb8" : "#d8d2ea"; ctx.beginPath(); const fl = calm ? 0 : Math.sin(now / 210 + x) * 3; ctx.moveTo(x + 2, F.groundY(s) - 38); ctx.lineTo(x + 24, F.groundY(s) - 32 + fl); ctx.lineTo(x + 2, F.groundY(s) - 24); ctx.fill(); if (on) glow(x, F.groundY(s) - 30, 24, "rgba(255,230,160,.8)"); });
@@ -161,6 +161,7 @@
     const {world: w, view: v, msg, burst} = api, p = w.p, cx = p.x + PW / 2;
     if (e.type === "secret") { msg("Một hang động! Công tắc đổi được mực nước."); Snd.sfx("secret"); }
     else if (e.type === "switch") { Snd.sfx(e.id === "tide" ? "tide" : "switch"); burst(e.x, p.y, 16, ["#cdf6ff", "#fff", "#ffe9a8"]); msg(e.text, 3400); F.save(w); }
+    else if (e.type === "cavesign") { const v2 = C.vocab[e.id]; Snd.sfx("talk"); setTimeout(() => Snd.say(v2.reading), 300); msg(`Biển ghi ${v2.reading} (${v2.ro}) – ${v2.vi}, mũi tên chỉ lên: lối lên kho báu.`, 5200); F.save(w); }
     else if (e.type === "guide") { F.save(w); api.kanaCard("Bảng chữ của chuyến đi", "Lên đường"); }
     else if (e.type === "mural") { F.save(w); muralCard(api, e.words); }
     else if (e.type === "puzzle") { Snd.sfx("lantern"); msg(["Mảnh năng lượng đầu tiên ở vịnh bè.", "Cổng di tích khép kín: chọn đúng ký hiệu để mở.", "Đọc bích họa rồi giải cơ quan chữ."][e.i], 4200); }

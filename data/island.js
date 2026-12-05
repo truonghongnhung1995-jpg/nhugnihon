@@ -22,10 +22,14 @@ window.JP.data.island = {
   /* hang thủy triều: công tắc "tide" bật là nước lên. Bệ phao nổi theo mực nước; bệ thấp chỉ có khi nước rút */
   tide: {floats: [["fa", 4156, 92, 345, 250]], low: [["w1", 4030, 350, 90, "stone"], ["w2", 4288, 350, 112, "stone"], ["w3", 4448, 352, 96, "stone"]], pool: [3990, 4600, 372, 262]},
   switches: [{id: "cur", at: ["i1", 1594], label: "Đổi dòng nước", on: "Dòng nước đổi: bè được đẩy lên đường cao.", off: "Dòng nước trở lại như cũ."},
+    /* thêm một cần ở bờ bên kia để luôn quay lại vịnh được */
+    {id: "cur", at: ["r0", 2498], label: "Đổi dòng nước", on: "Dòng nước đổi: bè được đẩy lên đường cao.", off: "Dòng nước trở lại như cũ."},
     {id: "tide", at: ["e1", 3945], label: "Chỉnh mực nước", on: "Nước dâng lên.", off: "Nước rút xuống."},
     {id: "tide", at: ["u2", 4356], label: "Chỉnh mực nước", on: "Nước dâng lên.", off: "Nước rút xuống."},
     {id: "tide", at: ["w3", 4502], label: "Chỉnh mực nước", on: "Nước dâng lên.", off: "Nước rút xuống."}],
   door: [3150, 30, 90],
+  /* biển chỉ đường trong hang: đọc để biết lối lên kho báu */
+  caveSign: [4642, "c0", "w-doa", "ドア ↑"],
   links: {b0: ["d1"], d1: ["b0", "d2"], d2: ["d1", "i1"], i1: ["d2", "n2", "b1"], n2: ["i1"], b1: ["i1", "b2"], b2: ["b1", "rs"], rs: ["b2", "d3", "p3"], d3: ["rs", "r0"], p3: ["p4", "rs"], p4: ["r0", "p3"],
     r0: ["d3", "a1", "a3", "c0"], a1: ["r0", "a2"], a2: ["a1", "r0"], a3: ["r0", "a4"], a4: ["a3", "r0"], c0: ["r0", "e1", "l0"], e1: ["c0", "u1", "w1"], u1: ["e1", "fa"], fa: ["c0", "u1", "u2", "w1", "w2"], u2: ["fa", "u3", "c0"], u3: ["u2"],
     w1: ["e1", "fa", "c0"], w2: ["fa", "w3", "c0"], w3: ["w2", "c0"], l0: ["c0", "h1"], h1: ["l0", "h2"], h2: ["h1", "h3"], h3: ["h2", "l0"]},
@@ -35,8 +39,8 @@ window.JP.data.island = {
   puzzles: [{id: "bay", from: 760, to: 2000, types: ["sound"], spots: [["b0", 862], ["n2", 1530], ["b2", 1868]]},
     {id: "gate", from: 2430, to: 3150, types: ["sound", "pair", "confuse"], spots: [["a1", 2652], ["a2", 2830], ["r0", 2984]]},
     {id: "words", from: 3190, to: 3790, types: ["word", "missing", "sign"], spots: [["r0", 3340], ["a3", 3446], ["a4", 3598]]}],
-  coins: [[[320, 368], [380, 330], [440, 368]], [[1030, 360], [1110, 330], [1330, 356], [1400, 330]], [[1860, 300], [1990, 340], [2200, 352]], [[2150, 140], [2290, 240]], [[2652, 280], [2830, 210], [3080, 368]], [[3420, 280], [3600, 210], [3720, 368]], [[4072, 210], [4200, 205], [4360, 190]], [[4070, 330], [4340, 330]], [[5050, 280], [5190, 210], [5800, 368], [5950, 368]]],
-  coinsAlt: [[[[600, 368], [660, 368]], [[600, 300], [660, 300]]], [[[2500, 368], [2540, 368]], [[3220, 330], [3280, 330]]], [[[5760, 330], [5820, 300]], [[6050, 368], [6110, 368]]]],
+  coins: [[[320, 368], [380, 330], [440, 368]], [[1030, 360], [1110, 330], [1330, 356], [1400, 330]], [[1790, 258], [1990, 340], [2200, 352]], [[2150, 140], [2290, 240]], [[2702, 228], [2896, 180], [3112, 368]], [[3496, 232], [3668, 188], [3720, 368]], [[4072, 210], [4200, 205], [4360, 190]], [[4070, 330], [4340, 330]], [[5050, 280], [5190, 210], [5800, 368], [5950, 368]]],
+  coinsAlt: [[[[600, 368], [660, 368]], [[600, 300], [660, 300]]], [[[2430, 330], [2470, 300]], [[3200, 252], [3300, 252]]], [[[5760, 330], [5820, 300]], [[6050, 368], [6110, 368]]]],
   starters: ["カ", "メ", "ラ"], starterWord: "w-kamera",
   confusables: [["シ", "ツ"], ["ソ", "ン"], ["ク", "ケ"], ["ワ", "ウ", "フ"], ["ア", "マ"], ["ス", "ヌ"]],
   /* từ ứng dụng: mã trong kho từ vựng sẵn có */
@@ -45,10 +49,10 @@ window.JP.data.island = {
   weather: ["sun", "petals", "rain", "fireflies"],
   weatherName: {sun: "Nắng chiều", petals: "Gió biển", rain: "Mưa bụi và cầu vồng", fireflies: "Chạng vạng đom đóm"},
   /* hải âu vàng bay trước, đậu đợi bên một món đồ */
-  butterfly: [{pts: [[620, 280], [900, 300], [1200, 260], [1430, 220]], end: ["n2", 1556]}, {pts: [[2500, 280], [2640, 240], [2770, 200]], end: ["a2", 2860]}, {pts: [[4920, 300], [5080, 230], [5070, 150]], end: ["h3", 5062]}],
-  shardSpots: [["p3", 2150], ["w2", 4330], ["u1", 4070], ["i1", 1630], ["a4", 3560], ["h3", 5010]],
-  scrollSpots: [["w3", 4535], ["h2", 5180], ["a2", 2795], ["p4", 2295], ["b0", 150]],
-  crystalSpots: [["p3", 2125], ["u2", 4320], ["w1", 4060], ["n2", 1505], ["a4", 3625], ["h1", 5030], ["u3", 4560]],
+  butterfly: [{pts: [[620, 280], [900, 300], [1200, 260], [1430, 220]], end: ["i1", 1556]}, {pts: [[2500, 280], [2640, 240], [2790, 292]], end: ["r0", 2792]}, {pts: [[4920, 300], [5080, 230], [5070, 150]], end: ["h3", 5062]}],
+  shardSpots: [["p3", 2150], ["w2", 4330], ["u1", 4070], ["i1", 1632], ["c0", 4660], ["h3", 5010]],
+  scrollSpots: [["w3", 4535], ["h2", 5180], ["c0", 4752], ["p4", 2295], ["b0", 150]],
+  crystalSpots: [["p3", 2125], ["u2", 4320], ["w1", 4060], ["i1", 1516], ["r0", 3762], ["h1", 5030], ["u3", 4560]],
 
   /* Bộ sưu tập 15 món. Tên và lời kể là nội dung trò chơi */
   collection: {
@@ -63,7 +67,7 @@ window.JP.data.island = {
   npcNames: {kai: "Rùa Kai", kani: "Cua Kani", sora: "Hải âu Sora"},
   npcHome: {kai: ["b0", 520], sora: ["r0", 3080], kani: ["c0", 3852]},
   quests: [
-    {id: "find", name: "Dây neo thất lạc", giver: "kai", npcs: {kai: ["b0", 520], sora: ["r0", 3080]}, item: "anchor", items: [["b0", 780], ["r0", 2560], ["r0", 2760], ["r0", 2910]],
+    {id: "find", name: "Dây neo thất lạc", giver: "kai", npcs: {kai: ["b0", 520], sora: ["r0", 3080]}, item: "anchor", items: [["b0", 582], ["r0", 2602], ["r0", 2780], ["r0", 2864]],
       steps: [{type: "talk", npc: "kai", text: "Gặp rùa Kai", say: "Bão cuốn mất mấy chiếc neo nhỏ. Tìm giúp ta 3 chiếc nhé."}, {type: "collect", item: "anchor", n: 3, text: "Tìm neo nhỏ"}, {type: "give", npc: "sora", text: "Giao neo cho hải âu Sora", say: "Đủ neo rồi, thuyền lại đậu được."}]},
     {id: "deliver", name: "Chai thư", giver: "sora", npcs: {sora: ["b0", 640], kani: ["c0", 3852]},
       steps: [{type: "talk", npc: "sora", text: "Gặp hải âu Sora", say: "Mang chai thư này cho cua Kani trước cửa hang giúp mình."}, {type: "give", npc: "kani", text: "Giao chai thư cho cua Kani", say: "Thư của Sora! Cảm ơn nhé."}]},
