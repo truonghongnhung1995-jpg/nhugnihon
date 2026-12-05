@@ -15,11 +15,12 @@ JP.island = (() => {
       .concat(D.drift.map(d => Water.drift(d, t + (w.raft || 0), speed, wide)))
       .concat(D.bob.map(b => Water.bob(b, t, speed, wide)))
       .concat(D.shift.map(s => Water.shift(w, s, t, wide)))
-      .concat(Water.tide(w, D.tide, t, wide));
+      .concat(Water.tide(w, D.tide, t, wide))
+      .concat((w.sw || {}).vine ? D.vine.map(([n, x, y, width, kind]) => ({n, x0: x - wide / 2, x1: x + width + wide / 2, y, kind})) : []);
     if (!w.door) list.push({n: "door", x0: D.door[0], x1: D.door[0] + D.door[1], y: D.door[2], solid: true, kind: "door"});
     return list;
   }
-  const groundY = name => { const g = D.ground.find(q => q[0] === name); if (g) return g[3]; const p = D.plats.find(q => q[0] === name) || D.drift.find(q => q[0] === name) || D.bob.find(q => q[0] === name); if (p) return p[2]; const low = D.tide.low.find(q => q[0] === name); return low ? low[2] : D.base; };
+  const groundY = name => { const g = D.ground.find(q => q[0] === name); if (g) return g[3]; const p = D.plats.concat(D.vine).find(q => q[0] === name) || D.drift.find(q => q[0] === name) || D.bob.find(q => q[0] === name); if (p) return p[2]; const low = D.tide.low.find(q => q[0] === name); return low ? low[2] : D.base; };
   const ctl = JP.platformer({D, PLAY, surfaces});
   const {PW, PH, STEP} = ctl;
 
@@ -105,9 +106,11 @@ JP.island = (() => {
     const missing = kind => shuffle(D.collection[kind].filter(c => !Q.found(AREA, c[0])), rnd);
     const used = [], take = spots => { const free = shuffle(spots, rnd).find(p => !used.some(q => q[0] === p[0] && Math.abs(q[1] - p[1]) < 34)) || spots[0]; used.push(free); return free; };
     const place = (id, kind, [s, x], extra) => Object.assign({id, kind, s, x, y: groundY(s) - 30, got: false}, extra);
-    const gifts = missing("treasure"), end = D.butterfly[fly].end;
+    const gifts = missing("treasure").filter(c => c[0] !== "map3"), end = D.butterfly[fly].end;
     const out = gifts.slice(0, 2).map(c => place(c[0], "treasure", take(D.shardSpots)));
     missing("scroll").slice(0, 1).forEach(c => out.push(place(c[0], "scroll", take(D.scrollSpots))));
+    /* mảnh bản đồ phía nam luôn nằm ở lối bí mật cho tới khi được tìm thấy */
+    if (!Q.found(AREA, "map3")) out.push(place("map3", "treasure", ["s2", 3842]));
     for (let i = 0; i < 3; i++) out.push(place("x" + i, "crystal", take(D.crystalSpots)));
     out.push(place(gifts[2] ? gifts[2][0] : "x9", gifts[2] ? "treasure" : "crystal", end, {fly: true}));
     return out;
@@ -121,7 +124,7 @@ JP.island = (() => {
     const fly = o.butterfly !== undefined ? o.butterfly : Math.floor(rnd() * D.butterfly.length), cp = D.checkpoints[0];
     return {v: 1, run: "i" + seed.toString(36) + "-" + (o.stamp || Date.now().toString(36)), seed, set, word: target, play, ja: o.ja || "auto", assist: play === "relax",
       weather: o.weather || D.weather[Math.floor(rnd() * D.weather.length)], raft: o.raft !== undefined ? o.raft : Math.floor(rnd() * 60) / 10, sw: {tide: o.tide !== undefined ? !!o.tide : rnd() < 0.5}, swT: {},
-      puzzles, coins, chest: false, secret: false, door: false, machine: false, mural: false, guide: false, cp: 0, lit: [0],
+      puzzles, coins, chest: false, secret: false, door: false, machine: false, clam: false, dug: false, mural: false, guide: false, cp: 0, lit: [0],
       items: makeItems(rnd, fly), fly: {path: fly, i: 0, there: false}, quests: makeQuests(rnd, set, o),
       lamp: {order: shuffle(set, rnd), pedestals: shuffle([0, 1, 2], rnd), placed: 0, wrong: 0},
       traces: {}, base: {}, heard: {}, mute: false, stats: {falls: 0, fallsHere: 0, wrong: 0, time: 0}, t: 0, done: false,
@@ -213,6 +216,8 @@ JP.island = (() => {
     const cx = p.x + PW / 2, at = (x, s, r = 36) => p.on === s && Math.abs(cx - x) < r;
     if (at(D.guide[0], D.guide[1])) return {type: "guide", label: "Xem bảng chữ của chuyến đi", x: D.guide[0]};
     if (at(D.mural[0], D.mural[1])) return {type: "mural", label: "Đọc bích họa", x: D.mural[0]};
+    if (!w.clam && at(D.clam[0], D.clam[1], 28)) return {type: "clam", label: "Xem con trai ngọc", x: D.clam[0]};
+    if (buriedReady(w) && at(D.buried[0], D.buried[1], 30)) return {type: "dig", label: "Đào kho báu", x: D.buried[0]};
     if (at(D.caveSign[0], D.caveSign[1], 30)) return {type: "cavesign", label: "Đọc biển chỉ đường", x: D.caveSign[0]};
     for (const s of D.switches) if (at(s.at[1], s.at[0], 28)) return {type: "switch", label: s.label, id: s.id, x: s.at[1], s: s.at[0]};
     for (const n of npcAt(w)) if (at(n.x, n.s, 34)) return {type: "npc", label: "Nói chuyện với " + D.npcNames[n.id], npc: n.id, x: n.x};
@@ -227,6 +232,8 @@ JP.island = (() => {
     if (!w.machine && at(D.machine[0], D.machine[1])) return {type: "machine", label: "Đặt năng lượng", x: D.machine[0]};
     return null;
   }
+  const buriedReady = w => !w.dug && !Q.found(AREA, "buried") && D.maps.every(id => Q.found(AREA, id));
+  const clamOpen = w => Water.level(w, "tide") < 0.5 && !!w.sw.cur;
   const judge = (w, r, picked, correct, ok) => K.judge(w, AREA, r, picked, correct, ok);
   function expose(w) { w.set.forEach(ch => L.expose(w, AREA, kana(ch).id)); }
   /* Bích họa giới thiệu đầy đủ các từ của câu đố trước khi yêu cầu dùng */
@@ -258,6 +265,8 @@ JP.island = (() => {
     const n = near(w); if (!n) return [];
     if (n.type === "guide") { w.guide = true; expose(w); return [{type: "guide"}]; }
     if (n.type === "mural") { w.mural = true; muralWords(w).forEach(id => L.expose(w, AREA, id)); return [{type: "mural", words: muralWords(w)}]; }
+    if (n.type === "clam") { if (!clamOpen(w)) return [{type: "clam", open: false, tide: Water.level(w, "tide") >= 0.5, cur: !w.sw.cur}]; w.clam = true; w.p.cheer = 0.9; return [{type: "clam", open: true, x: n.x}]; }
+    if (n.type === "dig") { w.dug = true; w.p.cheer = 1; Q.find(AREA, "buried"); W.add("island-buried", 30, AREA); return [{type: "dig", x: n.x}]; }
     if (n.type === "cavesign") { const id = Path.wordOpen(D.caveSign[2]) ? D.caveSign[2] : null; if (id) L.expose(w, AREA, id); return [{type: "cavesign", id}]; }
     if (n.type === "switch") { const on = Water.toggle(w, n.id), s = D.switches.find(q => q.id === n.id); w.p.cheer = 0.4; return [{type: "switch", id: n.id, on, text: on ? s.on : s.off, x: n.x}]; }
     if (n.type === "npc") {
@@ -300,7 +309,7 @@ JP.island = (() => {
   const stars = w => goals(w).filter(g => g[1]).length;
   function reward(w) {
     const crystals = w.items.filter(i => i.kind === "crystal" && i.got).length, done = w.quests.filter(q => q.st.done).length;
-    const coins = collected(w) + 10 + (w.chest ? 15 : 0) + done * 10 + crystals * 3;
+    const coins = collected(w) + 10 + (w.chest ? 15 : 0) + done * 10 + crystals * 3 + (w.clam ? 8 : 0);
     const r = K.reward(w, AREA, coins, {score: stars(w), chest: w.chest, quest: done});
     if (!r.again) { Q.find(AREA, "lamp"); if (w.chest) W.grant("shell", AREA); }
     return Object.assign(r, {crystals});
@@ -327,6 +336,7 @@ JP.island = (() => {
     const steps = [], add = (x, list) => steps.push([x, list]);
     add(D.guide[0], [["b0", D.guide[0], "act"]]);
     if (o.switches !== false && !w.sw.cur) add(1594, [["i1", 1594, "act"]]);
+    if (o.switches !== false && !w.sw.vine) add(3668, [["r0", 3668, "act"]]);
     w.puzzles.forEach((z, i) => {
       if (z.got) return; const list = [];
       if (i === 2) list.push(["r0", D.mural[0], "act"]);
@@ -334,13 +344,13 @@ JP.island = (() => {
       else { const target = z.type === "missing" ? [...word(z.word).reading][z.hole] : z.type === "sign" ? z.word : z.target, good = z.spots.find(s => s.v === target); if (o.wrongFirst) { const bad = z.spots.find(s => s.v !== target); list.push([bad.s, bad.x, "act"]); } list.push([good.s, good.x, "act"]); }
       add([1700, 2900, 3500][i], list);
     });
-    const cave = [], isLow = s => D.tide.low.some(q => q[0] === s), isHigh = s => /^u[23]$/.test(s);
+    const cave = [], isLow = s => D.tide.low.some(q => q[0] === s), isHigh = s => /^u[23]$/.test(s), pearl = o.switches !== false && !w.clam;
     const wantItems = o.items === false ? [] : w.items.filter(it => !it.got);
     const low = wantItems.filter(it => isLow(it.s)), high = wantItems.filter(it => isHigh(it.s) || it.s === "u1");
-    if (low.length) { if (w.sw.tide) cave.push(["e1", 3945, "act"]); low.sort((a, b) => a.x - b.x).forEach(it => cave.push([it.s, it.x, ""])); cave.push(["w3", 4545, ""], ["c0", 4700, ""]); }
-    if (o.secret !== false || high.length) { const raised = low.length ? false : w.sw.tide; if (!raised) cave.push(["e1", 3945, "act"]); cave.push(["u2", 4330, ""]); high.sort((a, b) => a.x - b.x).forEach(it => cave.push([it.s, it.x, ""])); if (o.secret !== false) cave.push(["u3", D.chest[0], "act"]); cave.push(["c0", 4720, ""]); }
+    if (low.length || pearl) { if (w.sw.tide) cave.push(["e1", 3945, "act"]); if (low.length) { low.sort((a, b) => a.x - b.x).forEach(it => cave.push([it.s, it.x, ""])); cave.push(["w3", 4545, ""]); } if (pearl) cave.push(["c0", D.clam[0], "act"]); cave.push(["c0", 4700, ""]); }
+    if (o.secret !== false || high.length) { const raised = low.length || pearl ? false : w.sw.tide; if (!raised) cave.push(["e1", 3945, "act"]); cave.push(["u2", 4330, ""]); high.sort((a, b) => a.x - b.x).forEach(it => cave.push([it.s, it.x, ""])); if (o.secret !== false) cave.push(["u3", D.chest[0], "act"]); cave.push(["c0", 4720, ""]); }
     if (cave.length) add(4000, cave);
-    wantItems.filter(it => !isLow(it.s) && !isHigh(it.s) && it.s !== "u1" && (o.switches !== false || it.s !== "p3")).forEach(it => add(it.fly ? D.butterfly[w.fly.path].end[1] + 1 : it.x, [[it.s, it.x, ""]]));
+    wantItems.filter(it => !isLow(it.s) && !isHigh(it.s) && it.s !== "u1" && (o.switches !== false || (it.s !== "p3" && it.s !== "s2"))).forEach(it => add(it.fly ? D.butterfly[w.fly.path].end[1] + 1 : it.x, [[it.s, it.x, ""]]));
     if (o.quests !== false) w.quests.forEach(q => {
       const def = questDef(q.id), npc = id => def.npcs[id];
       def.steps.forEach((s, i) => {
@@ -379,5 +389,5 @@ JP.island = (() => {
   }
 
   return {PW, PH, STEP, PLAY, D, AREA, create, chooseSet, chooseWord, openWords, newCount, makePuzzle, surfaces, move: ctl.move, travel: ctl.travel, step, request, puzzleRequest, heard, near, act, answer, collected, stars, goals, reward, save, load, best, plan, pilot, groundY,
-    npcAt, qStep, questDef, questLabel, questRequest, learnedWords, fragments, section, catalog, progress, muralWords, hira};
+    npcAt, qStep, questDef, questLabel, questRequest, learnedWords, fragments, section, catalog, progress, muralWords, hira, buriedReady, clamOpen};
 })();

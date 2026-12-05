@@ -112,12 +112,15 @@
         if (!calm) { ctx.strokeStyle = "rgba(220,255,246,.55)"; ctx.lineWidth = 2; for (let i = 0; i < 16; i++) { const x = x0 + 16 + (i * 71) % (x1 - x0 - 50), y = (i % 2 ? py + 14 + (i * 13) % Math.max(8, 380 - py) : py - 28 - (i * 29) % 150), q = Math.sin(now / 430 + i * 2.1); ctx.globalAlpha = Math.max(0, q) * .85; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 9, y - 6, x + 18, y); ctx.quadraticCurveTo(x + 27, y + 6, x + 36, y); ctx.stroke(); } ctx.globalAlpha = 1;
           for (let i = 0; i < 9; i++) { const k = (now / 2300 + i * .31) % 1, x = x0 + 30 + (i * 67) % (x1 - x0 - 60); if (392 - k * (392 - py) > py) { ctx.strokeStyle = "rgba(235,255,252,.9)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x + Math.sin(now / 300 + i) * 4, 392 - k * (392 - py), 2 + i % 3, 0, 7); ctx.stroke(); } } }
         if (v.tideT > 0) { const k = 1 - v.tideT / 1.6; ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 3; [0, 160, 330].forEach(dx => { ctx.beginPath(); ctx.ellipse(x0 + 120 + dx, py, 20 + k * 120, 4 + k * 13, 0, 0, 7); ctx.stroke(); }); }
-        [[4082, 0], [4590, 1]].forEach(([x, i]) => { const open = w.chest || i === 1; img(art.clam[open ? 1 : 0], x - 22, 368, 44, 36); if (open && !calm) glow(x, 390, 18, "rgba(220,250,255,.95)", .5 + .4 * Math.sin(now / 380 + x)); });
+        img(art.clam[1], 4060, 368, 44, 36);
+        { const x = D.clam[0], ready = !w.clam && F.clamOpen(w); if (ready) glow(x, 384, 34, "rgba(255,255,220,.95)", .6 + (calm ? 0 : .35 * Math.sin(now / 230))); img(art.clam[w.clam ? 1 : 0], x - 30, 356, 60, 49); if (w.clam && !calm) glow(x, 384, 22, "rgba(220,250,255,.95)", .5 + .4 * Math.sin(now / 380)); }
       }
       scenery(w, t || 0, calm, seen);
       if (seen(6150, 6600)) { img(art.lighthouse[lit ? 1 : 0], 6220, 404 - 360, 230, 360); if (lit) { const cx = 6335, cy = 404 - 360 + 66; glow(cx, cy, 150, "rgba(255,240,160,.98)", shine); if (!calm) { ctx.save(); ctx.translate(cx, cy); const a = now / 950; for (const d of [0, Math.PI]) { ctx.save(); ctx.rotate(a + d); const g = ctx.createLinearGradient(0, 0, 620, 0); g.addColorStop(0, `rgba(255,248,190,${.72 * shine})`); g.addColorStop(1, "rgba(255,248,190,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(620, -76); ctx.lineTo(620, 76); ctx.lineTo(0, 6); ctx.fill(); ctx.restore(); } ctx.restore();
             if (v.winT < 5) for (let f = 0; f < 3; f++) { const k = (v.winT * .75 + f / 3) % 1, fx0 = 6050 + f * 190, fy = 70 + f * 44, col = ["255,214,90", "255,138,112", "150,245,230"][f]; for (let i = 0; i < 12; i++) { const a2 = i * Math.PI / 6; ell(ctx, fx0 + Math.cos(a2) * k * 66, fy + Math.sin(a2) * k * 66 + k * k * 18, 3.4 * (1 - k) + .6, 3.4 * (1 - k) + .6, `rgba(${col},${1 - k})`); } } } } }
       D.ground.forEach(([n, x0, x1, top]) => { if (seen(x0, x1)) ground(n, x0, x1, top); });
+      if (F.buriedReady(w) && seen(D.buried[0] - 30, D.buried[0] + 30)) { const x = D.buried[0]; glow(x, 396, 34, "rgba(255,226,120,.95)", .7 + (calm ? 0 : .3 * Math.sin(now / 240))); line(x - 11, 392, x + 11, 408, "#e4604c", 5); line(x + 11, 392, x - 11, 408, "#e4604c", 5); }
+      if (!w.sw.vine && seen(3640, 3900)) { ctx.globalAlpha = .34; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.setLineDash([4, 7]); D.vine.forEach(([, x, y, wd]) => { rr(ctx, x, y, wd, 12, 6); ctx.stroke(); }); ctx.setLineDash([]); ctx.globalAlpha = 1; for (let i = 0; i < 4; i++) { const k = calm ? (i + 1) / 5 : (now / 2200 + i / 4) % 1; glow(3668 + k * 70, 362 - k * 180 - Math.sin(k * Math.PI) * 24, 7, "rgba(190,255,220,.95)", Math.sin(k * Math.PI)); } }
       /* cầu tàu cuối bãi: mặt gỗ phủ trên cát */
       if (seen(650, 900)) { for (let x = 652; x < 898; x += 17) { ctx.fillStyle = lg(ctx, 400, 413, "#dda168", "#9a6238"); rr(ctx, x, 399, 16, 14, 3); ctx.fill(); } ctx.fillStyle = "#fff6dd"; rr(ctx, 654, 399, 242, 3.6, 2); ctx.fill(); [700, 790, 886].forEach(x => line(x, 412, x, 470, "#7c4a2c", 8)); }
       const surf = F.surfaces(w);
@@ -204,6 +207,8 @@
     if (e.type === "secret") { msg("Một hang động! Công tắc đổi được mực nước."); Snd.sfx("secret"); }
     else if (e.type === "quest") { if (e.done) v.saluteT = 1.6; return false; }
     else if (e.type === "switch") { if (e.id === "tide") v.tideT = 1.6; Snd.sfx(e.id === "tide" ? "tide" : "switch"); burst(e.x, p.y, 16, ["#cdf6ff", "#fff", "#ffe9a8"]); msg(e.text, 3400); F.save(w); }
+    else if (e.type === "clam") { if (!e.open) { Snd.sfx("talk"); msg(`Con trai ngọc khép chặt. Nó chỉ mở khi ${[e.tide && "nước rút", e.cur && "dòng nước chảy về bến cao"].filter(Boolean).join(" và ")}.`, 5200); } else { Snd.sfx("chest"); burst(e.x, p.y, 26, ["#ffffff", "#bff4ec", "#ffd0c4"]); msg("Con trai ngọc mở ra: +8 xu khi hoàn thành.", 3600); F.save(w); } }
+    else if (e.type === "dig") { Snd.sfx("open"); Snd.sfx("chest"); v.openT = .8; burst(e.x, p.y, 34, ["#ffe27a", "#fff", "#ffb59a"], "confetti", 180); msg("Đào được kho báu chôn của thủy thủ: +30 xu!", 4600); F.save(w); }
     else if (e.type === "cavesign") { const v2 = e.id && C.vocab[e.id]; Snd.sfx("talk"); if (v2) setTimeout(() => Snd.say(v2.reading), 300); msg(v2 ? `Biển ghi ${v2.reading} (${v2.ro}) – ${v2.vi}, mũi tên chỉ lên: lối lên kho báu.` : "Mũi tên chỉ lên: lối lên kho báu khi nước dâng.", 5200); F.save(w); }
     else if (e.type === "guide") { F.save(w); api.kanaCard("Bảng chữ của chuyến đi", "Lên đường"); }
     else if (e.type === "mural") { F.save(w); muralCard(api, e.words); }
@@ -228,7 +233,7 @@
       return [Math.max(0, Math.min(D.width - v.vw, x)), y]; },
     route: "island", name: "Katakana Island", F, painter, jaKey: "islandJa", ja: JA, start,
     art: () => IA.build(), treasures: () => IA.treasures(), icon: (art, kind, id) => kind === "scroll" ? art.scroll : art.icons[id],
-    shelves: {treasure: "Kho báu của biển", scroll: "Cuộn giấy Katakana", badge: "Huy hiệu"}, hidden: kind => kind === "badge" ? "Thắp ngọn hải đăng lần đầu." : "Còn ẩn đâu đó trên đảo.",
+    shelves: {treasure: "Kho báu của biển", scroll: "Cuộn giấy Katakana", badge: "Huy hiệu"}, hidden: kind => kind === "badge" ? "Thắp ngọn hải đăng lần đầu." : "Còn ẩn đâu đó trên đảo. Đủ ba mảnh bản đồ thì tìm dấu X trên bãi cát.",
     aria: "Hòn đảo Katakana. Điều khiển Mochi tìm ba mảnh năng lượng và thắp lại ngọn hải đăng.", bagLabel: "Mảnh năng lượng đã có",
     bag: w => w.puzzles.map((z, i) => `<i class="${z.got ? "on" : ""}">${z.got ? i + 1 : ""}</i>`).join(""),
     quest: w => w.quests.length ? "Nhiệm vụ phụ: " + w.quests.map(q => q.st.done ? "đã xong" : JP.quest.label(F.questDef(q.id), q.st)).join(" · ") : "",

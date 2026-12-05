@@ -26,12 +26,19 @@ window.JP.data.island = {
     {id: "cur", at: ["r0", 2498], label: "Đổi dòng nước", on: "Dòng nước đổi: bè được đẩy lên đường cao.", off: "Dòng nước trở lại như cũ."},
     {id: "tide", at: ["e1", 3945], label: "Chỉnh mực nước", on: "Nước dâng lên.", off: "Nước rút xuống."},
     {id: "tide", at: ["u2", 4356], label: "Chỉnh mực nước", on: "Nước dâng lên.", off: "Nước rút xuống."},
-    {id: "tide", at: ["w3", 4502], label: "Chỉnh mực nước", on: "Nước dâng lên.", off: "Nước rút xuống."}],
+    {id: "tide", at: ["w3", 4502], label: "Chỉnh mực nước", on: "Nước dâng lên.", off: "Nước rút xuống."},
+    {id: "vine", at: ["r0", 3668], label: "Gạt cần sau dây leo", on: "Dây leo rút lại: hiện lối bí mật phía trên.", off: "Dây leo phủ lại lối đi."}],
   door: [3150, 30, 90],
+  /* lối bí mật trên di tích: chỉ có sau khi gạt cần sau dây leo */
+  vine: [["s1", 3676, 178, 88, "stone"], ["s2", 3792, 118, 96, "stone"]],
+  /* con trai ngọc: chỉ mở khi nước đang rút và dòng nước được bẻ sang bến cao (phối hợp hai cần) */
+  clam: [4590, "c0"],
+  /* kho báu chôn: hiện ra khi đã gom đủ ba mảnh bản đồ qua các chuyến đi */
+  buried: [312, "b0"], maps: ["map1", "map2", "map3"],
   /* biển chỉ đường trong hang: đọc để biết lối lên kho báu */
   caveSign: [4642, "c0", "w-doa", "ドア ↑"],
   links: {b0: ["d1"], d1: ["b0", "d2"], d2: ["d1", "i1"], i1: ["d2", "n2", "b1"], n2: ["i1"], b1: ["i1", "b2"], b2: ["b1", "rs"], rs: ["b2", "d3", "p3"], d3: ["rs", "r0"], p3: ["p4", "rs"], p4: ["r0", "p3"],
-    r0: ["d3", "a1", "a3", "c0"], a1: ["r0", "a2"], a2: ["a1", "r0"], a3: ["r0", "a4"], a4: ["a3", "r0"], c0: ["r0", "e1", "l0"], e1: ["c0", "u1", "w1"], u1: ["e1", "fa"], fa: ["c0", "u1", "u2", "w1", "w2"], u2: ["fa", "u3", "c0"], u3: ["u2"],
+    r0: ["d3", "a1", "a3", "c0"], a1: ["r0", "a2"], a2: ["a1", "r0"], a3: ["r0", "a4"], a4: ["a3", "r0", "s1"], s1: ["s2", "a4", "r0"], s2: ["s1", "c0"], c0: ["r0", "e1", "l0"], e1: ["c0", "u1", "w1"], u1: ["e1", "fa"], fa: ["c0", "u1", "u2", "w1", "w2"], u2: ["fa", "u3", "c0"], u3: ["u2"],
     w1: ["e1", "fa", "c0"], w2: ["fa", "w3", "c0"], w3: ["w2", "c0"], l0: ["c0", "h1"], h1: ["l0", "h2"], h2: ["h1", "h3"], h3: ["h2", "l0"]},
   checkpoints: [[60, "b0"], [1532, "i1"], [2450, "r0"], [3194, "r0"], [3830, "c0"], [4920, "l0"], [5270, "l0"]],
   guide: [250, "b0"], mural: [3262, "r0"], machine: [5350, "l0"], lamps: [[5470, "l0"], [5548, "l0"], [5626, "l0"]], goal: [6290, "l0"], chest: [4518, "u3"],
@@ -58,7 +65,7 @@ window.JP.data.island = {
   collection: {
     treasure: [["shell1", "Vỏ sò hồng", "Áp vào tai nghe tiếng sóng.", "shell"], ["shell2", "Vỏ sò tím", "Vân xoắn như đường đảo.", "shell"], ["shell3", "Vỏ sò vàng", "Lấp lánh lúc hoàng hôn.", "shell"],
       ["pearl1", "Ngọc trai sữa", "Nằm trong hang sâu.", "pearl"], ["pearl2", "Ngọc trai xanh", "Mang màu nước vịnh.", "pearl"], ["pearl3", "Ngọc trai hồng", "Cua Kani rất thích.", "pearl"],
-      ["map1", "Mảnh bản đồ phía đông", "Vẽ một đỉnh núi có tuyết.", "map"], ["map2", "Mảnh bản đồ phía tây", "Ghép lại thấy dấu chân.", "map"], ["compass", "La bàn cũ", "Kim vẫn chỉ về hải đăng.", "compass"],
+      ["map1", "Mảnh bản đồ phía đông", "Vẽ một đỉnh núi có tuyết.", "map"], ["map2", "Mảnh bản đồ phía tây", "Ghép lại thấy dấu chân.", "map"], ["compass", "La bàn cũ", "Kim vẫn chỉ về hải đăng.", "compass"], ["map3", "Mảnh bản đồ phía nam", "Giấu trên lối bí mật của di tích.", "map"],
       ["gem1", "Pha lê biển sâu", "Sáng mờ dưới nước.", "gem"], ["gem2", "Pha lê bọt sóng", "Trong như giọt nước.", "gem"]],
     scroll: [["ks1", "w-kamera"], ["ks2", "w-doa"], ["ks3", "w-basu"]],
     badge: [["lamp", "Huy hiệu hải đăng", "Nhận khi lần đầu thắp lại ngọn hải đăng.", "badge"]]

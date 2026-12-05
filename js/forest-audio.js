@@ -8,7 +8,7 @@ JP.forestAudio = (() => {
   let ctx = null, buses = null, timer = null, step = 0, next = 0, duck = 1, speakId = 0;
   const st = {ducked: false, lastSpoken: "", events: 0};
 
-  function apply() { if (!buses) return; const v = vol(), t = ctx.currentTime; buses.music.gain.setTargetAtTime(v.music * 0.5 * duck, t, 0.08); buses.sfx.gain.setTargetAtTime(v.sfx * 0.6, t, 0.02); }
+  function apply() { if (!buses) return; const v = vol(), t = ctx.currentTime; buses.music.gain.setTargetAtTime(v.music * 0.5 * duck, t, 0.08); buses.sfx.gain.setTargetAtTime(v.sfx * 0.6 * (duck < 1 && mood === "sea" ? 0.35 : 1), t, 0.02); }
   /* Gọi sau một thao tác của người chơi (trình duyệt chỉ cho phát âm khi đó) */
   function unlock() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
@@ -27,20 +27,33 @@ JP.forestAudio = (() => {
   const N = {D3: 146.8, G3: 196, A3: 220, B3: 246.9, D4: 293.7, E4: 329.6, Fs4: 370, A4: 440, B4: 493.9, D5: 587.3, E5: 659.3, Fs5: 740};
   const CHORDS = [[N.D3, N.A3, N.D4], [N.G3, N.B3, N.D4], [N.A3, N.E4, N.A4], [N.G3, N.D4, N.B4]];
   const TUNE = [N.D5, 0, N.A4, N.B4, N.D5, 0, N.E5, 0, N.D5, N.B4, N.A4, 0, N.Fs4, 0, N.A4, 0, N.B4, 0, N.D5, N.E5, N.Fs5, 0, N.E5, N.D5, N.B4, 0, N.A4, 0, N.E4, N.Fs4, N.A4, 0];
-  /* Chủ đề biển: điệu chậm, rộng hơn; hải âu thay tiếng chim rừng */
-  const SEA = [N.A4, 0, 0, N.E5, 0, N.D5, N.B4, 0, N.A4, 0, N.Fs4, 0, N.A4, 0, 0, 0, N.B4, 0, 0, N.Fs5, 0, N.E5, N.D5, 0, N.B4, 0, N.A4, 0, N.E4, 0, 0, 0];
-  const SEA_CHORDS = [[N.D3, N.Fs4, N.A4], [N.A3, N.E4, N.A4], [N.G3, N.D4, N.B4], [N.D3, N.A3, N.Fs4]];
+  /* Chủ đề biển đảo: giọng Đô trưởng, nhịp nảy kiểu đàn gỗ nhiệt đới, bè trầm bước và tiếng lắc hạt;
+     sóng vỗ từng đợt, thỉnh thoảng hải âu gọi. Khác hẳn điệu ngũ cung êm của rừng. */
+  const C5 = 523.3, D5 = 587.3, E5 = 659.3, F5 = 698.5, G5 = 784, A5 = 880, G4 = 392, A4c = 440;
+  const SEA = [E5, 0, G5, E5, 0, C5, D5, 0, E5, 0, 0, G4, C5, 0, D5, 0, F5, 0, A5, F5, 0, D5, E5, 0, D5, 0, G4, 0, B(), 0, D5, 0, E5, 0, G5, E5, 0, C5, D5, 0, E5, 0, G5, A5, G5, 0, E5, 0, F5, E5, 0, D5, 0, A4c, D5, 0, C5, 0, E5, G4, C5, 0, 0, 0];
+  function B() { return 493.9; }
+  const BASS = [[130.8, 196], [130.8, 196], [174.6, 261.6], [196, 293.7], [130.8, 196], [130.8, 196], [174.6, 261.6], [196, 130.8]];
+  const marimba = (f, at, gain) => { tone(buses.music, f, at, 0.34, {gain, attack: 0.006}); tone(buses.music, f * 4, at, 0.07, {gain: gain * 0.28, attack: 0.003}); };
+  function seaBeat(i, at) {
+    const bar = Math.floor(i / 8) % BASS.length, b = i % 8;
+    if (b === 0 || b === 3 || b === 6) tone(buses.music, BASS[bar][b === 3 ? 1 : 0], at, 0.3, {type: "triangle", gain: 0.13, attack: 0.01});
+    if (b === 2 || b === 6) [C5 / 2, E5 / 2, G5 / 2].forEach(f => tone(buses.music, f * (bar % 4 === 2 ? 1.335 : bar % 4 === 3 ? 1.5 : 1), at, 0.16, {type: "triangle", gain: 0.035}));
+    if (b % 2 === 1) tone(buses.music, 5200 + (b % 4) * 300, at, 0.035, {type: "square", gain: 0.008});
+    if (SEA[i]) marimba(SEA[i], at + (b % 2 ? 0.025 : 0), 0.1);
+    if (i === 40) [0, 0.3, 0.52].forEach((d, k) => tone(buses.music, 1650 - k * 90, at + d, 0.2, {to: 1050, type: "triangle", gain: 0.032}));
+    if (i % 32 === 0) tone(buses.music, 82, at, 2.2, {to: 110, type: "sine", gain: 0.035, attack: 1});
+  }
   let mood = "forest";
   const theme = name => { mood = name === "sea" ? "sea" : "forest"; };
   function schedule() {
     if (!ctx || ctx.state !== "running") return;
     while (next < ctx.currentTime + 0.4) {
-      const sea = mood === "sea", tune = sea ? SEA : TUNE, i = step % tune.length;
-      if (i % 8 === 0) (sea ? SEA_CHORDS : CHORDS)[Math.floor(i / 8)].forEach(f => tone(buses.music, f, next, 2.5, {type: "triangle", gain: 0.07, attack: 0.5}));
-      if (tune[i]) tone(buses.music, tune[i], next, sea ? 0.8 : 0.55, {gain: 0.1});
-      if (sea && step % 41 === 17) [0, 0.28].forEach(d => tone(buses.music, 1500, next + d, 0.22, {to: 980, type: "triangle", gain: 0.035}));
-      if (!sea && step % 23 === 11) { const f = 1800 + (step % 5) * 260; [0, 0.11, 0.2].forEach((d, k) => tone(buses.music, f + k * 150, next + d, 0.08, {to: f * 1.35, gain: 0.05})); }
-      step++; next += sea ? 0.36 : 0.3;
+      if (mood === "sea") { seaBeat(step % SEA.length, next); step++; next += 0.21; continue; }
+      const i = step % TUNE.length;
+      if (i % 8 === 0) CHORDS[Math.floor(i / 8)].forEach(f => tone(buses.music, f, next, 2.5, {type: "triangle", gain: 0.07, attack: 0.5}));
+      if (TUNE[i]) tone(buses.music, TUNE[i], next, 0.55, {gain: 0.11});
+      if (step % 23 === 11) { const f = 1800 + (step % 5) * 260; [0, 0.11, 0.2].forEach((d, k) => tone(buses.music, f + k * 150, next + d, 0.08, {to: f * 1.35, gain: 0.05})); }
+      step++; next += 0.3;
     }
   }
   const SFX = {
