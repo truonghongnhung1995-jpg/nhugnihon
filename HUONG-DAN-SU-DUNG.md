@@ -21,6 +21,15 @@
 ## Piggy Adventure
 **Luyện tập → Trò chơi → Piggy Adventure.** Giữ ◀ ▶ để đi, **Nhảy** để nhảy, **Thao tác** khi đứng gần rương, hoa, Mèo. Bấm ❚❚ để tạm dừng; màn dở được lưu, vào lại bấm **Chơi tiếp**.
 
+## Hiragana Forest – Rừng chữ cái
+**Luyện tập → Trò chơi → Piggy Adventure → Hiragana Forest.** Mochi tìm ba viên đá ngôn ngữ rồi thắp lại cây cầu.
+- **Máy tính:** A D hoặc ← → để đi, Space để nhảy (giữ lâu nhảy cao hơn), E để tương tác, Esc để tạm dừng.
+- **Điện thoại:** nút ◀ ▶ để đi, nút hồng để nhảy, nút vàng để tương tác; bấm cùng lúc được.
+- Nghe lại yêu cầu bằng nút loa. Chọn sai không mất gì.
+- Rơi xuống nước thì quay lại đèn gần nhất. Trong **Tạm dừng** có âm lượng, giảm hiệu ứng và trợ giúp nhảy.
+- Có một lối bí mật có rương; không bắt buộc.
+- Màn dở được lưu, vào lại bấm **Chơi tiếp**.
+
 ## Các trò Piggy World khác
 **Luyện tập → Trò chơi.** Café: chạm món để lấy lên khay, chạm trên khay để bỏ, rồi **Bưng ra**. Detective: làm theo lời nhắn, đọc sổ manh mối. Kana Bubble: chạm lên bàn bóng để ngắm và bắn. Khu phố nhỏ: chọn **Khám phá**, **Tìm đồ** hoặc **Trò chuyện**. Khi ghép câu, có thể kéo ô chữ vào đúng chỗ.
 

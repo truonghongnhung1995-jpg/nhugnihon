@@ -5,7 +5,7 @@ JP.data.piggy = {
   menu: [["w-gohan", 100], ["w-ocha", 100], ["w-mizu", 100], ["w-pan", 200], ["w-tamago", 100], ["w-sakana", 300], ["w-niku", 400], ["w-koohii", 300], ["w-gyuunyuu", 200], ["w-sushi", 600], ["w-keeki", 300], ["w-ringo", 100]],
   counts: ["ひとつ", "ふたつ", "みっつ"],
   guests: [["ねこ", "w-neko"], ["いぬ", "w-inu"]],
-  decor: [["flower", "Chậu hoa", "1f33c", 6], ["tree", "Cây nhỏ", "1f333", 12], ["cake", "Tủ bánh", "1f370", 18]],
+  decor: [["flower", "Chậu hoa", "1f33c", 6], ["tree", "Cây nhỏ", "1f333", 12], ["cake", "Tủ bánh", "1f370", 18], ["bloom", "Hoa rừng", "1f33c", 0]], /* giá 0: chỉ nhận được từ kho báu trong rừng */
 
   /* Điều tra. objects: [mã từ, x%, y%] · steps: find (tìm đồ), read (đọc), hear (nghe lời khai), solve (kết luận) */
   cases: [

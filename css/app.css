@@ -795,3 +795,55 @@ a.chip[aria-current="true"] { font-weight: 700; outline: 2px solid currentColor;
 .pg-board { width: 100%; max-width: 340px; max-height: calc(100vh - 420px); min-height: 280px; margin: 0 auto; display: block; border-radius: var(--radius); background: linear-gradient(180deg, #d9ecfc, #fdf1f4); box-shadow: var(--shadow); touch-action: none; cursor: crosshair; }
 .ans-part { display: inline-block; }
 .tile-ghost { position: fixed; transform: translate(-50%, -110%); pointer-events: none; z-index: 60; opacity: .9; box-shadow: 0 8px 16px rgba(80, 55, 130, .3); }
+
+/* ---------- Hiragana Forest (1.23.0) ---------- */
+.fr-entry { display: block; margin: .6rem 0; padding: 1rem; min-height: 132px; border-radius: var(--radius); text-decoration: none; color: #2d2a3f; background: radial-gradient(circle at 85% 20%, #fff6c8 0 10%, transparent 30%), linear-gradient(180deg, #bfe0fb 0%, #dff2e8 55%, #9bd2ae 56%, #7cbd98 100%); box-shadow: var(--shadow); }
+.fr-entry-t { display: flex; flex-direction: column; gap: .3rem; padding: .7rem .8rem; border-radius: 16px; background: rgba(255,255,255,.9); }
+.fr-hero { display: flex; gap: .8rem; align-items: center; padding: 1rem; border-radius: var(--radius); color: #2d2a3f; background: linear-gradient(180deg, #cfe8fc, #dff2e8 60%, #b9e0c8); box-shadow: var(--shadow); }
+.fr-hero canvas { width: 108px; height: 108px; flex: none; }
+.fr-hero h1 { margin: 0; font-size: 1.35rem; }
+.fr-hero p { margin: .2rem 0; }
+body.forest-playing .net-badge { display: none; }
+@media (max-width: 899px) { body.forest-playing .side { display: none; } body.forest-playing { padding-bottom: 0; } body.forest-playing #view, body.forest-playing main { padding-bottom: 6px; margin-bottom: 0; } }
+body.forest-playing #view { padding-top: 8px; padding-bottom: 8px; }
+body.forest-playing .view > * { max-width: 960px; }
+.fr-wrap { display: flex; flex-direction: column; gap: 6px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.fr-hud { display: flex; align-items: center; gap: .5rem; min-height: 46px; }
+.fr-icon { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 14px; font-weight: 800; color: #4a3d6b; background: linear-gradient(180deg, #fff, #ede7fb); box-shadow: 0 3px 8px rgba(80,55,130,.22); cursor: pointer; }
+.fr-ask { flex: 1; min-width: 0; display: flex; align-items: center; gap: .5rem; padding: 0 .2rem 0 .7rem; border-radius: 16px; background: linear-gradient(180deg, #fff, #f6f1fd); color: #2d2a3f; box-shadow: 0 3px 8px rgba(80,55,130,.18); }
+.fr-ask[hidden] { display: none; }
+.fr-ask .fr-label { flex: 1; min-width: 0; font-size: .75rem; color: #5d5675; line-height: 1.2; }
+.fr-ask b { font-size: 1.35rem; }
+.fr-ask .fr-icon { box-shadow: none; }
+.fr-bag { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.fr-stones { display: flex; gap: 3px; }
+.fr-stones i { width: 24px; height: 26px; display: grid; place-items: center; border-radius: 45% 45% 35% 35%; font-style: normal; font-weight: 700; font-size: .85rem; border: 2px dashed var(--line); }
+.fr-stones i.on { border: 0; color: #3c2f66; background: radial-gradient(circle at 35% 30%, #fff, #b9a7ee); box-shadow: 0 0 10px rgba(170,150,255,.8); }
+.fr-coins { font-size: .8rem; font-weight: 700; color: #b8860b; }
+.fr-stage { position: relative; display: flex; justify-content: center; }
+.fr-stage canvas { display: block; border-radius: 18px; box-shadow: var(--shadow); touch-action: none; }
+.fr-over { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: .8rem; background: rgba(38,30,66,.5); border-radius: 18px; overflow: auto; }
+.fr-over[hidden] { display: none; }
+.fr-card { display: flex; flex-direction: column; gap: .55rem; width: 100%; max-width: 360px; max-height: 100%; overflow: auto; text-align: center; }
+.fr-card h2 { margin: 0; }
+.fr-card .lvl-row { text-align: left; }
+.fr-kana { display: flex; justify-content: center; gap: .6rem; }
+.fr-k { display: flex; flex-direction: column; align-items: center; min-width: 76px; padding: .6rem .4rem; border: 0; border-radius: 18px; color: #3c2f66; background: linear-gradient(180deg, #fff, #e4dbff); box-shadow: 0 6px 12px rgba(80,55,130,.25); cursor: pointer; }
+.fr-k b { font-size: 2.4rem; line-height: 1.2; }
+.fr-slider { display: flex; align-items: center; justify-content: space-between; gap: .6rem; font-size: .9rem; }
+.fr-slider input { flex: 1; max-width: 190px; }
+.fr-check { display: flex; gap: .5rem; align-items: center; text-align: left; font-size: .9rem; }
+.fr-msg { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); max-width: 92%; width: max-content; padding: .4rem .8rem; border-radius: 99px; font-size: .85rem; text-align: center; color: #2d2a3f; background: rgba(255,255,255,.94); box-shadow: 0 4px 10px rgba(80,55,130,.2); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.fr-msg.on { opacity: 1; }
+.fr-pad { display: flex; justify-content: space-between; align-items: center; gap: .6rem; touch-action: none; }
+.fr-group { display: flex; gap: .7rem; align-items: center; }
+.fr-key { width: 66px; height: 66px; border-radius: 50%; border: 0; font-size: 1.35rem; color: #5b47a8; background: linear-gradient(180deg, #fff, #e9e1fb); box-shadow: 0 5px 11px rgba(80,55,130,.28); cursor: pointer; touch-action: none; }
+.fr-key.jump { width: 78px; height: 78px; color: #6b2240; background: linear-gradient(180deg, #ffe3ec, #ef9fb9); }
+.fr-key.act { background: linear-gradient(180deg, #fff6cf, #f4cd5e); color: #5a4310; }
+.fr-key:disabled { opacity: .45; }
+.fr-key, .fr-key.act { display: grid; place-items: center; }
+.fr-svg { width: 30px; height: 30px; pointer-events: none; }
+.fr-icon .fr-svg { width: 22px; height: 22px; }
+.fr-key.on, .fr-key:active { transform: translateY(3px) scale(.97); box-shadow: 0 2px 5px rgba(80,55,130,.25); }
+.fr-help { display: none; text-align: center; margin: 0; }
+@media (min-width: 900px) { .fr-help { display: block; } .fr-key { width: 54px; height: 54px; } .fr-key.jump { width: 60px; height: 60px; } }

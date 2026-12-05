@@ -46,7 +46,7 @@ JP.cafe = (() => {
   /* ----- Giao diện ----- */
   const owned = () => (S.settings.cafe || {own: []}).own || [], coins = () => (S.settings.cafe || {}).coins || 0;
   function buy(key) {
-    const d = D.decor.find(x => x[0] === key); if (!d || owned().includes(key) || coins() < d[3]) return false;
+    const d = D.decor.find(x => x[0] === key); if (!d || !d[3] || owned().includes(key) || coins() < d[3]) return false;
     S.setSetting("cafe", {coins: coins() - d[3], own: owned().concat(key)}); return true;
   }
   let timer = null;
@@ -104,7 +104,7 @@ JP.cafe = (() => {
     const s = P.load("cafe", valid);
     if (LEVELS.some(l => l.id === id)) return s && s.level === id && !s.done ? play(root, s) : start(root, id);
     P.menu(root, {game: "cafe", route: "cafe", title: "Piggy Café", intro: "Nhận đơn, lấy món lên khay, bưng cho khách. Chế độ thư giãn không đếm giờ.", levels: LEVELS, resume: s && !s.done ? () => play(root, s) : null,
-      extra: `<section class="card"><p class="eyebrow">Trang trí quán · ${coins()} xu</p><div class="row wrap">${D.decor.map(d => owned().includes(d[0]) ? `<span class="badge ok">${P.emoji(d[2], 20)} ${d[1]} đã có</span>` : `<button class="btn small" data-buy="${d[0]}" ${coins() < d[3] ? "disabled" : ""}>${P.emoji(d[2], 20)} ${d[1]} · ${d[3]} xu</button>`).join("")}</div><p class="muted small">Xu chỉ kiếm trong trò chơi, không mua bằng tiền thật.</p></section>`});
+      extra: `<section class="card"><p class="eyebrow">Trang trí quán · ${coins()} xu</p><div class="row wrap">${D.decor.filter(d => d[3] || owned().includes(d[0])).map(d => owned().includes(d[0]) ? `<span class="badge ok">${P.emoji(d[2], 20)} ${d[1]} đã có</span>` : `<button class="btn small" data-buy="${d[0]}" ${coins() < d[3] ? "disabled" : ""}>${P.emoji(d[2], 20)} ${d[1]} · ${d[3]} xu</button>`).join("")}</div><p class="muted small">Xu chỉ kiếm trong trò chơi, không mua bằng tiền thật.</p></section>`});
     u.$$("[data-buy]", root).forEach(b => b.onclick = () => { if (buy(b.dataset.buy)) JP.views.cafe(root); });
   };
   return {LEVELS, make, text, add, remove, serve, pay, total, buy, coins, stop};

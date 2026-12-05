@@ -11,6 +11,7 @@ JavaScript thuần, không build; mọi tệp gắn vào đối tượng `JP`; �
 | Bản đồ, nhiệm vụ, liên kết (1.20.0) | `js/map.js`, `js/challenge.js`, `js/links.js`, `data/challenges.js` |
 | Piggy Adventure (1.21.0) | `data/adventure.js` (màn), `js/adventure.js` (luật, kiểm thử được), `js/adventure-view.js` (vẽ, điều khiển); mã tải khi mở |
 | Piggy World (1.22.0) | `data/piggy.js`, `js/piggy.js` (khung chung), `js/cafe.js`, `js/detective.js`, `js/bubble.js`, `js/town.js`; mã tải khi mở |
+| Hiragana Forest (1.23.0) | `data/forest.js` (bản đồ), `js/forest.js` (vật lý, luật, bằng chứng học, lưu; kiểm thử được), `js/forest-art.js` (hình vẽ tạo ra lúc chạy), `js/forest-audio.js` (nhạc, hiệu ứng tổng hợp, giọng), `js/forest-view.js` (vẽ, điều khiển); tải khi mở. Sự kiện: `expose` (giới thiệu), `answer` kỹ năng `recog` hoặc `listen` với `eid` `forest-<lượt>-z<i>/b<i>`, thưởng `forest-<lượt>-done`; lưu dở ở `localStorage` `jp-forest`; cài đặt `forestVol`, `forestCalm`, `forestJa` |
 | Bài tập, thi, trò chơi | `js/exercises.js`, `js/views-exam.js`, `js/games*.js` |
 | Giao diện | `js/ui.js`, `js/views-*.js`, `css/` |
 | Offline | `sw.js` (cache trước; đổi `CACHE_VERSION` mỗi bản) |

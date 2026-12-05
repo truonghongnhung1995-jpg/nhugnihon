@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.23.0 (2026-12-05, chưa đẩy lên link)
+Piggy Adventure, bản chơi thử chiều sâu: **Hiragana Forest – Rừng chữ cái** (một khu vực duy nhất).
+
+### Thêm
+- Trò đi cảnh 2D vẽ bằng Canvas: chạy, nhảy, đứng trên bệ gỗ, bệ đá, bệ di chuyển, nấm bật; vực, thác nước, lối bí mật và rương; ba viên đá ngôn ngữ; cây cầu ánh sáng ba đoạn; cổng đích.
+- Mochi có hoạt ảnh đứng, chạy, nhảy, rơi, tiếp đất, nhặt đá, ăn mừng; nền nhiều lớp, bướm, đom đóm, hiệu ứng hạt.
+- Nhạc nền, tiếng chim, hiệu ứng tổng hợp ngay trên máy; giọng đọc dùng file ghi sẵn hoặc giọng máy; nhạc tự nhỏ lại khi đọc; ba thanh âm lượng.
+- Điều khiển phím và nút chạm nhiều ngón; nhớ lệnh nhảy, nhảy trễ nhẹ; đèn lưu điểm; đề nghị trợ giúp khi rơi nhiều; chế độ thư giãn; giảm hiệu ứng; tự dừng khi chuyển app; lưu và chơi tiếp.
+- Chữ chọn theo tiến độ (ưu tiên chữ đến hạn ôn và chữ dễ nhầm), người mới bắt đầu với あ い う; sai không mất xu, không phải chơi lại.
+- Phần thưởng dùng chung xu quán; rương bí mật tặng vật trang trí "Hoa rừng"; mỗi lượt chỉ thưởng một lần.
+
+### Dữ liệu
+Thêm sự kiện loại `expose` (đã được giới thiệu chữ); màn đang dở lưu ở `localStorage` (`jp-forest`); cài đặt `forestVol`, `forestCalm`, `forestJa`. Không đổi hoặc xóa dữ liệu cũ.
+
 ## 1.22.0 (2026-12-04, đã đẩy lên link)
 Đặc tả tối ưu sản phẩm: phần còn lại của giai đoạn D và giai đoạn E ở mức bản chơi thử.
 

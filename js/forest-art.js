@@ -1,0 +1,106 @@
+/* Đồ họa Hiragana Forest (Cozy Fantasy, pastel, khối mềm). Mọi hình được vẽ bằng Canvas rồi lưu sẵn thành tấm sprite
+   trong bộ nhớ khi mở trò chơi: không tải ảnh, không thêm dung lượng. Chú heo Mochi dùng đúng nét tạo hình của linh vật. */
+JP.forestArt = (() => {
+  const LINE = "#A9607A", EYE = "#302A43", JPF = '"Noto Sans JP","Yu Gothic UI","Yu Gothic","Hiragino Sans",sans-serif';
+  const make = (w, h, s = 1) => { const c = document.createElement("canvas"); c.width = Math.ceil(w * s); c.height = Math.ceil(h * s); const g = c.getContext("2d"); g.scale(s, s); return [c, g]; };
+  const lg = (g, y0, y1, ...stops) => { const x = g.createLinearGradient(0, y0, 0, y1); stops.forEach((c, i) => x.addColorStop(i / (stops.length - 1), c)); return x; };
+  const rg = (g, x, y, r, a, b) => { const k = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); k.addColorStop(0, a); k.addColorStop(1, b); return k; };
+  const ell = (g, x, y, rx, ry, fill, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, 7); g.fillStyle = fill; g.fill(); };
+  const rr = (g, x, y, w, h, r) => { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const path = (g, d, fill, sw = 0, stroke = LINE) => { const p = new Path2D(d); if (fill) { g.fillStyle = fill; g.fill(p); } if (sw) { g.lineWidth = sw; g.strokeStyle = stroke; g.lineJoin = "round"; g.lineCap = "round"; g.stroke(p); } };
+  const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+
+  /* ================= Mochi ================= */
+  const BODY = "M120 54C173 54 204 92 204 139C204 188 170 209 120 209C70 209 36 188 36 139C36 92 67 54 120 54Z";
+  const EAR = "M48 94C38 60 52 40 61 43C77 49 91 63 95 77Z", EAR_IN = "M55 80C50 62 56 52 62 53C72 57 81 66 85 74Z";
+  function mochi(g, o) {
+    const [sx, sy] = o.squash || [1, 1];
+    g.save(); g.translate(120, 214); g.rotate(o.tilt || 0); g.scale(sx, sy); g.translate(-120, -214);
+    (o.feet || [[0, 0], [0, 0]]).forEach(([dx, dy], i) => { ell(g, [91, 149][i] + dx, 205 + dy, 18, 12, "#EFA9BD"); g.lineWidth = 3; g.strokeStyle = LINE; g.stroke(); });
+    g.translate(0, o.bob || 0);
+    path(g, "M196 178q21 2 19-11q-2-10-10-4q-4 6 5 9", null, 4.5);
+    [false, true].forEach(m => { g.save(); if (m) { g.translate(240, 0); g.scale(-1, 1); } path(g, EAR, "#F5C5D2", 3.2); path(g, EAR_IN, "#EFA9BD"); g.restore(); });
+    path(g, BODY, rg(g, 106, 112, 112, "#FDE3EA", "#EDB2C4"), 3.4);
+    ell(g, 120, 184, 38, 17, "rgba(253,227,234,.8)"); ell(g, 82, 86, 19, 11, "rgba(255,255,255,.55)", -.56);
+    [72, 168].forEach(x => ell(g, x, 137, 12, 7.5, "rgba(238,127,159,.5)"));
+    const y = 117;
+    if (o.eyes === "happy") [90, 150].forEach(x => path(g, `M${x - 9} ${y + 3}Q${x} ${y - 10} ${x + 9} ${y + 3}`, null, 4.6, EYE));
+    else if (o.eyes === "blink") [90, 150].forEach(x => path(g, `M${x - 9} ${y}Q${x} ${y + 7} ${x + 9} ${y}`, null, 4.2, EYE));
+    else [90, 150].forEach(x => { const big = o.eyes === "wide" ? 1.18 : 1; ell(g, x, y, 6.8 * big, 8.6 * big, EYE); ell(g, x + 2.4, y - 3.4, 2.7, 3.1, "#fff"); });
+    ell(g, 120, 135, 22, 14.5, "#EFA9BD"); g.lineWidth = 3; g.strokeStyle = LINE; g.stroke();
+    ell(g, 112.5, 135, 3.5, 5.2, "#A9506D"); ell(g, 127.5, 135, 3.5, 5.2, "#A9506D"); ell(g, 111, 126, 7, 2.6, "rgba(255,255,255,.5)");
+    if (o.mouth === "open") { path(g, "M108 154Q120 152 132 154Q130 171 120 171Q110 171 108 154Z", "#8E3F59", 2.8, EYE); ell(g, 120, 166, 6, 3.2, "#F59AB0"); }
+    else if (o.mouth === "o") { ell(g, 120, 160, 4.6, 5.4, "#8E3F59"); g.lineWidth = 2; g.strokeStyle = EYE; g.stroke(); }
+    else path(g, "M110 155Q120 163 130 155", null, 3.4, EYE);
+    g.save(); g.translate(172, 80); for (let i = 0; i < 5; i++) { g.save(); g.rotate(i * 1.2566); path(g, "M0 0C-11 -6 -10 -19 -3 -18L0 -14L3 -18C10 -19 11 -6 0 0Z", "#9B89DC", 2, "#6C58B8"); g.restore(); } ell(g, 0, 0, 4.4, 4.4, "#F8E8B6"); g.restore();
+    (o.arms || [[-9, 25], [9, 25]]).forEach(([dx, dy], i) => { const x = i ? 190 : 50, hx = x + dx, hy = 148 + dy, d = `M${x} 148Q${(x + hx) / 2 + (hx < x ? -5 : 5)} ${(148 + hy) / 2 + 4} ${hx} ${hy}`; path(g, d, null, 24, LINE); path(g, d, null, 18.5, "#F5C5D2"); ell(g, hx, hy, 7.6, 7.2, "#EFA9BD"); });
+    g.restore();
+  }
+  const range = n => Array.from({length: n}, (_, i) => i);
+  const ANIM = {
+    idle: range(4).map(i => ({bob: [0, 2.5, 4.5, 2.5][i], eyes: i === 3 ? "blink" : "open"})),
+    run: range(8).map(i => { const a = i / 8 * Math.PI * 2, s = Math.sin(a), c = Math.cos(a); return {tilt: .09, bob: -Math.abs(s) * 7, feet: [[s * 22, -Math.max(0, c) * 17], [-s * 22, -Math.max(0, -c) * 17]], arms: [[-14 - s * 14, 18 + s * 8], [14 - s * 14, 18 - s * 8]], eyes: "open", mouth: i % 4 === 2 ? "open" : "smile"}; }),
+    jump: [{squash: [.93, 1.09], feet: [[8, -12], [-8, -16]], arms: [[-28, -30], [28, -30]], eyes: "happy", mouth: "open"}],
+    fall: [{squash: [.97, 1.03], feet: [[-6, -3], [6, -3]], arms: [[-32, -4], [32, -4]], eyes: "wide", mouth: "o"}],
+    land: [{squash: [1.18, .82], arms: [[-24, 16], [24, 16]], eyes: "blink"}, {squash: [1.08, .92], arms: [[-18, 20], [18, 20]]}],
+    collect: range(3).map(i => ({bob: [-6, -12, -6][i], arms: [[-26, -44], [26, -44]], eyes: "happy", mouth: "open"})),
+    win: range(4).map(i => ({bob: [0, -20, -30, -14][i], squash: i === 0 ? [1.08, .92] : [1, 1], feet: i === 2 ? [[10, -22], [-10, -22]] : [[0, 0], [0, 0]], arms: i % 2 ? [[-30, -40], [16, 8]] : [[-16, 8], [30, -40]], eyes: "happy", mouth: "open"}))
+  };
+  const CELL = 112, DRAW = 76; /* ô trong tấm sprite; cỡ chú heo trong màn chơi */
+  function sheet(res = 2) {
+    const names = Object.keys(ANIM), total = names.reduce((n, k) => n + ANIM[k].length, 0), cols = 8, rows = Math.ceil(total / cols);
+    const [img, g] = make(cols * CELL, rows * CELL, res), map = {}; let i = 0;
+    names.forEach(k => { map[k] = ANIM[k].map(f => { const x = (i % cols) * CELL, y = Math.floor(i / cols) * CELL; g.save(); g.translate(x + (CELL - DRAW) / 2, y + CELL - DRAW - 6); g.scale(DRAW / 240, DRAW / 240); mochi(g, f); g.restore(); i++; return [x * res, y * res, CELL * res]; }); });
+    /* chân chạm đất nằm ở y = 217 trong toạ độ linh vật */
+    return {img, map, size: CELL, footX: CELL / 2, footY: CELL - DRAW - 6 + 217 * DRAW / 240};
+  }
+
+  /* ================= Cảnh rừng ================= */
+  function blob(g, x, y, r, light, dark) { ell(g, x, y, r, r, rg(g, x, y, r, light, dark)); ell(g, x - r * .35, y - r * .45, r * .32, r * .18, "rgba(255,255,255,.45)", -.5); }
+  function treeSprite(kind, h) {
+    const [c, g] = make(150, h, 2), cx = 75;
+    g.fillStyle = lg(g, h * .4, h, "#c99b80", "#9d7460"); g.beginPath(); g.moveTo(cx - 10, h * .45); g.quadraticCurveTo(cx - 8, h * .75, cx - 20, h); g.lineTo(cx + 20, h); g.quadraticCurveTo(cx + 8, h * .75, cx + 9, h * .45); g.fill();
+    path(g, `M${cx} ${h * .68}Q${cx + 20} ${h * .6} ${cx + 30} ${h * .52}`, null, 7, "#a87d67");
+    const pal = kind === "sakura" ? ["#ffeef3", "#eba8bd"] : kind === "mint" ? ["#e2f6e8", "#86c3a0"] : ["#f0e8ff", "#a996dc"];
+    [[-38, h * .38, 30], [36, h * .36, 33], [-10, h * .22, 38], [20, h * .18, 28], [2, h * .44, 36]].forEach(([dx, y, r]) => blob(g, cx + dx, y, r, pal[0], pal[1]));
+    const r = seeded(h * 7 + kind.length); for (let i = 0; i < 26; i++) ell(g, cx - 55 + r() * 110, h * .08 + r() * h * .45, 2.4, 1.6, "rgba(255,255,255,.75)", r() * 3);
+    return c;
+  }
+  function bushSprite() { const [c, g] = make(96, 50, 2); [[24, 34, 22], [52, 26, 26], [76, 36, 18]].forEach(([x, y, r]) => blob(g, x, y, r, "#d8f2df", "#73b390")); [[30, 24], [60, 14], [74, 34]].forEach(([x, y]) => ell(g, x, y, 3.4, 3.4, "#f7a9c0")); return c; }
+  function flowerSprite(color) { const [c, g] = make(22, 30, 2); path(g, "M11 30Q9 20 11 12", null, 2.2, "#5f9c78"); path(g, "M11 24Q4 22 3 17Q9 17 11 22Z", "#8cc6a0"); for (let i = 0; i < 5; i++) { const a = i * 1.2566; ell(g, 11 + Math.sin(a) * 5.4, 10 - Math.cos(a) * 5.4, 4.4, 4.4, color); } ell(g, 11, 10, 3, 3, "#ffe27a"); return c; }
+  function mushroomSprite() { const [c, g] = make(70, 52, 2); g.fillStyle = lg(g, 22, 52, "#fff4e2", "#e9cfae"); rr(g, 24, 22, 22, 30, 10); g.fill(); path(g, "M4 28Q8 2 35 2Q62 2 66 28Q50 36 35 34Q20 36 4 28Z", lg(g, 2, 34, "#ffb3c1", "#e5637f"), 2, "#b84862"); [[20, 16, 5], [40, 10, 6], [52, 22, 4], [30, 26, 3]].forEach(([x, y, r]) => ell(g, x, y, r, r * .8, "#fff6f2")); return c; }
+  function lanternSprite(lit) { const [c, g] = make(56, 92, 2); g.fillStyle = lg(g, 40, 92, "#b98a6f", "#8f6a55"); rr(g, 24, 38, 8, 54, 4); g.fill(); if (lit) ell(g, 28, 24, 27, 27, rg(g, 38, 36, 30, "rgba(255,226,130,.85)", "rgba(255,226,130,0)")); g.fillStyle = lg(g, 8, 42, lit ? "#fff3b0" : "#e7e0f4", lit ? "#ffb85c" : "#b8aed2"); rr(g, 14, 8, 28, 34, 10); g.fill(); g.fillStyle = "#7d639f"; rr(g, 11, 4, 34, 8, 4); g.fill(); rr(g, 16, 40, 24, 6, 3); g.fill(); path(g, "M22 12V38M34 12V38", null, 1.4, "rgba(255,255,255,.7)"); return c; }
+  function coinSprite() { const [c, g] = make(28, 28, 3); ell(g, 14, 14, 12.5, 12.5, "#d99a24"); ell(g, 14, 13.4, 11, 11, rg(g, 14, 13, 12, "#fff6bd", "#f2bd33")); for (let i = 0; i < 5; i++) { g.save(); g.translate(14, 13.4); g.rotate(i * 1.2566); ell(g, 0, -3.6, 2.2, 3.4, "#fff3c4"); g.restore(); } ell(g, 14, 13.4, 1.8, 1.8, "#e8a62b"); return c; }
+  function stoneSprite() { const [c, g] = make(64, 70, 3); ell(g, 32, 64, 24, 5, "rgba(48,42,67,.22)"); path(g, "M12 62C6 44 8 20 20 9C28 2 44 3 51 12C60 24 60 46 53 62Z", lg(g, 4, 64, "#e9e2ff", "#a493d6", "#7d6bb4"), 2.4, "#5f4f93"); path(g, "M17 18C24 9 40 8 47 17", null, 3, "rgba(255,255,255,.7)"); path(g, "M12 56q6-7 13-2q8-6 15 0q7-4 13 2v6H12Z", "#8ac7a2"); ell(g, 32, 34, 17, 17, rg(g, 32, 34, 18, "#ffffff", "#ddd2fb")); return c; }
+  function plinthSprite() { const [c, g] = make(56, 30, 2); g.fillStyle = lg(g, 0, 30, "#d9d3e8", "#8d84a8"); rr(g, 6, 8, 44, 22, 5); g.fill(); g.fillStyle = lg(g, 0, 12, "#f2eefb", "#bdb4d6"); rr(g, 2, 2, 52, 11, 5); g.fill(); return c; }
+  function altarSprite() { const [c, g] = make(90, 110, 2); g.fillStyle = lg(g, 40, 110, "#e4def3", "#8a80a8"); rr(g, 26, 46, 38, 58, 8); g.fill(); g.fillStyle = lg(g, 36, 58, "#f4f0fd", "#b9afd6"); rr(g, 16, 38, 58, 16, 7); g.fill(); rr(g, 14, 98, 62, 12, 6); g.fill(); ell(g, 45, 24, 17, 17, rg(g, 45, 24, 18, "#ffffff", "#a8d8f8")); path(g, "M37 68h16M37 78h16M45 62v26", null, 2.6, "#6c58b8"); return c; }
+  function tabletSprite(set) { const [c, g] = make(150, 104, 2); g.fillStyle = lg(g, 70, 104, "#c99b80", "#8f6a55"); rr(g, 28, 72, 10, 32, 4); g.fill(); rr(g, 112, 72, 10, 32, 4); g.fill(); path(g, "M8 18Q75 -6 142 18L138 78Q75 88 12 78Z", lg(g, 0, 86, "#f3ead8", "#cdbb9c"), 2.4, "#8f7a5c"); g.font = `700 28px ${JPF}`; g.textAlign = "center"; g.textBaseline = "middle"; set.forEach((ch, i) => { g.fillStyle = "#4a3d6b"; g.fillText(ch, 40 + i * 35, 45); }); path(g, "M26 66h98", null, 2, "rgba(120,100,70,.5)"); return c; }
+  function chestSprite(f) { const [c, g] = make(80, 78, 2); if (f === 2) ell(g, 40, 28, 38, 34, rg(g, 48, 40, 40, "rgba(255,236,140,.95)", "rgba(255,236,140,0)")); g.fillStyle = lg(g, 40, 76, "#d9985f", "#9c6338"); rr(g, 12, 42, 56, 34, 7); g.fill(); g.fillStyle = "#f2c94c"; rr(g, 18, 42, 7, 34, 2); g.fill(); rr(g, 55, 42, 7, 34, 2); g.fill(); const lift = [0, 12, 22][f]; if (f) { g.fillStyle = "#5a3a22"; rr(g, 16, 40, 48, 9, 3); g.fill(); } g.save(); g.translate(40, 42 - lift); g.rotate(-f * .08); path(g, "M-30 2Q-30 -22 0 -22Q30 -22 30 2Z", lg(g, -22, 2, "#ecb077", "#bd7d47"), 2.2, "#7c4d2a"); g.fillStyle = "#f2c94c"; rr(g, -31, -3, 62, 8, 3); g.fill(); g.restore(); ell(g, 40, 55, 6, 7, "#fff1b8"); ell(g, 40, 56, 2, 3, "#8a6a1c"); return c; }
+  function toriiSprite() { const [c, g] = make(130, 130, 2); g.fillStyle = lg(g, 20, 130, "#f4a0b4", "#c75b78"); rr(g, 24, 26, 13, 104, 5); g.fill(); rr(g, 93, 26, 13, 104, 5); g.fill(); rr(g, 14, 40, 102, 10, 4); g.fill(); path(g, "M2 14Q65 30 128 14L125 28Q65 42 5 28Z", lg(g, 14, 40, "#ffb7c8", "#cf617f"), 2, "#9c3f64"); return c; }
+  function butterflyFrames(color) { return [1, .55, .15].map(k => { const [c, g] = make(26, 20, 2); [-1, 1].forEach(s => { ell(g, 13 + s * 6 * k, 7, 6 * k + .6, 6, color, s * .5); ell(g, 13 + s * 4.5 * k, 13.5, 4 * k + .6, 4, color, -s * .4); }); rr(g, 12, 4, 2.4, 13, 1.2); g.fillStyle = "#4a3d6b"; g.fill(); return c; }); }
+  /* Lớp nền lặp được theo chiều ngang */
+  function layer(kind) {
+    const W = 960, H = 340, [c, g] = make(W, H, 1), r = seeded(kind.length * 97 + 5);
+    const wrap = f => [-W, 0, W].forEach(o => { g.save(); g.translate(o, 0); f(); g.restore(); });
+    if (kind === "far") wrap(() => { path(g, "M120 330L330 110Q360 90 390 110L600 330Z", lg(g, 100, 330, "#c9c0ee", "#dfe9f6")); path(g, "M300 142L330 110Q360 90 390 110L420 142L398 134L378 150L360 136L340 152L322 138Z", "#ffffff"); path(g, "M0 260Q120 180 250 250T520 235T780 255T960 260V340H0Z", lg(g, 190, 340, "#cfe6df", "#e4f2ea")); });
+    else {
+      const mid = kind === "mid", items = Array.from({length: mid ? 26 : 15}, (_, i) => [i * (W / (mid ? 26 : 15)) + r() * 22, r(), r()]);
+      const pals = mid ? [["#d9f0e2", "#a6d3bd"], ["#fbe3ec", "#e8bccd"], ["#e6e0fa", "#bfb3e4"]] : [["#c2e8d0", "#74b093"], ["#f9d3e0", "#d492ab"], ["#b5e0c6", "#659f85"]];
+      wrap(() => items.forEach(([x, a, b]) => { const y = (mid ? 190 : 215) + a * 55, rad = (mid ? 30 : 40) + b * 18, p = pals[Math.floor(b * 2.99)]; g.fillStyle = mid ? "#c7b3a8" : "#a58472"; rr(g, x - 5, y, 10, H - y, 5); g.fill(); blob(g, x - rad * .55, y + 8, rad * .72, p[0], p[1]); blob(g, x + rad * .55, y + 4, rad * .75, p[0], p[1]); blob(g, x, y - rad * .35, rad, p[0], p[1]); }));
+      g.fillStyle = lg(g, 270, H, mid ? "#c3e3d2" : "#8fc4a8", mid ? "#d3ece0" : "#a9d7bd"); g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 16) g.lineTo(x, (mid ? 292 : 305) + Math.sin(x / W * Math.PI * 12) * 9); g.lineTo(W, H); g.fill();
+    }
+    return c;
+  }
+  function soilTile() { const [c, g] = make(64, 64, 2), r = seeded(41); g.fillStyle = "#d4ab88"; g.fillRect(0, 0, 64, 64); for (let i = 0; i < 16; i++) { const x = r() * 56 + 4, y = r() * 56 + 4, s = 2 + r() * 4; ell(g, x, y, s, s * .7, r() < .5 ? "#c39772" : "#e4c2a2", r()); } return c; }
+
+  function build(set) {
+    const A = {pig: sheet(2), far: layer("far"), mid: layer("mid"), near: layer("near"), soil: soilTile(),
+      trees: [treeSprite("sakura", 190), treeSprite("mint", 215), treeSprite("lav", 170)], bush: bushSprite(), flowers: ["#ff9fb8", "#ffffff", "#c9b6ff", "#ffd36e"].map(flowerSprite),
+      mushroom: mushroomSprite(), lantern: [lanternSprite(false), lanternSprite(true)], coin: coinSprite(), stone: stoneSprite(), plinth: plinthSprite(), altar: altarSprite(), tablet: tabletSprite(set),
+      chest: [0, 1, 2].map(chestSprite), torii: toriiSprite(), butterflies: ["#ffb3c8", "#bda9f5", "#ffe08a"].map(butterflyFrames), jpf: JPF};
+    const r = seeded(977);
+    A.deco = []; for (let x = 60; x < 6560; x += 108 + r() * 90) A.deco.push({x, kind: r() < .26 ? "tree" : r() < .5 ? "bush" : "flower", v: Math.floor(r() * 12), s: .75 + r() * .35});
+    return A;
+  }
+  return {build, mochi, ANIM, sheet, make, lg, rg, ell, rr, path, seeded, JPF};
+})();
