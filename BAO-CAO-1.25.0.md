@@ -1,6 +1,6 @@
 # Báo cáo bản 1.25.0: Katakana Island (2026-12-05)
 
-**Trạng thái: đã làm ở máy, CHƯA đẩy lên link, CHƯA nghiệm thu.** Mọi lượt chơi do chương trình tự điều khiển; chưa có người chơi, chưa thử điện thoại thật. Theo yêu cầu, đợt này bỏ phần ảnh, video và ZIP bàn giao.
+**Trạng thái: đã đẩy lên link ngày 2026-12-05, CHƯA nghiệm thu.** Trên link: `tools/test.html` đảo 17/17, rừng 17/17, phần còn lại 88/88 (Edge không giao diện, chạy ba đợt, sau mọi chỉnh sửa); trong trình duyệt của app Claude nâng cấp 1.24.0 → 1.25.0 giữ nguyên dữ liệu mẫu, đủ 209 tệp offline, đảo vào chơi được, không ghi nhận lỗi trang. Mọi lượt chơi do chương trình tự điều khiển; chưa có người chơi, chưa thử điện thoại thật. Theo yêu cầu, đợt này bỏ phần ảnh, video và ZIP bàn giao.
 
 Chỉ làm Katakana Island. Chưa làm Kanji Mountain hay khu tiếp theo.
 

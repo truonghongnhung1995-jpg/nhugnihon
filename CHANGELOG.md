@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.25.0 (2026-12-05, chưa đẩy lên link)
+## 1.25.0 (2026-12-05, đã đẩy lên link)
 Piggy Adventure, khu thứ hai: **Katakana Island – Hòn đảo Katakana** (bản chơi thử). Chi tiết: `BAO-CAO-1.25.0.md`.
 
 ### Thêm
