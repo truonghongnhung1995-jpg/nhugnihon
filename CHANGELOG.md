@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.26.0 (2026-12-06, chưa đẩy)
+Katakana Island: đổi hình, camera và cách chọn chữ. Chi tiết: `BAO-CAO-1.26.0.md`.
+
+### Đổi
+- Vẽ lại cảnh đảo theo kiểu biển nhiệt đới, địa hình riêng, năm đoạn khác nhau; Mochi mặc đồ thủy thủ; NPC, đồ vật và nhạc đảo mới.
+- Camera và bố cục điện thoại: bám theo Mochi, nhìn trước, quay về hải đăng khi đèn sáng; thông báo ở đầu khung, nút to hơn.
+
+### Thêm
+- `js/kana-path.js`: chọn chữ, từ theo lộ trình giáo trình; âm đục, trường âm, âm ghép, âm ngắt mở theo bài.
+- Lối bí mật trên di tích, con trai ngọc, kho báu chôn; bộ sưu tập 16 món; 6 từ nữa lấy từ kho có sẵn.
+
+### Sửa
+- Lượt nào cũng quay lại カメラ khi người chơi mới chỉ ở mức làm quen.
+
+### Dữ liệu
+`islandLast` lưu thêm danh sách từ vừa chơi. Không đổi dữ liệu cũ. Rừng chữ cái không đổi.
+
 ## 1.25.0 (2026-12-05, đã đẩy lên link)
 Piggy Adventure, khu thứ hai: **Katakana Island – Hòn đảo Katakana** (bản chơi thử). Chi tiết: `BAO-CAO-1.25.0.md`.
 

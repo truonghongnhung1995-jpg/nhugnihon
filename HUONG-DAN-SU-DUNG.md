@@ -33,6 +33,8 @@
 - Màn dở được lưu, vào lại bấm **Chơi tiếp**.
 
 ## Katakana Island – Hòn đảo Katakana
+- Chữ và từ của mỗi chuyến đi theo lộ trình bạn đã học; chuyến đầu là カ メ ラ.
+- Có đồ giấu: cần gạt sau dây leo ở di tích, con trai ngọc trong hang (nước rút và bè ở bến cao), kho báu chôn ở bãi biển khi đủ ba mảnh bản đồ.
 **Luyện tập → Trò chơi → Katakana Island.** Điều khiển giống Rừng chữ cái. Tìm ba mảnh năng lượng rồi thắp hải đăng.
 - Cần gạt ở đảo đá đổi bến của bè; cần trong hang đổi mực nước (nước lên mới tới được rương).
 - Đọc **bích họa** trong di tích trước khi giải cơ quan chữ.
