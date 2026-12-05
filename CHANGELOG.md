@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.24.0 (2026-12-05, chưa đẩy lên link)
+Nâng cấp chiều sâu Hiragana Forest. Chi tiết: `BAO-CAO-1.24.0.md`.
+
+### Thêm
+- Hai công tắc bí mật, đường dễ và đường thử thách, bướm vàng, pha lê, thời tiết đổi giữa các lượt.
+- Thỏ Momo, sóc Kuri, sáu nhiệm vụ phụ; bộ sưu tập 15 món và trang theo dõi.
+- Năm bậc học theo dữ liệu (làm quen, nhận diện, tự nhớ bằng gõ cách đọc, đọc từ, hiểu lời nhờ); ghi số lần thử và mức hỗ trợ.
+- Ví xu Piggy chung dựa trên giao dịch có mã cố định; Café dùng chung.
+- Mochi có balô, khăn quàng, hoạt ảnh mở rương; khu rừng thêm cổ thụ, dây leo, tàn tích, hiệu ứng; thêm âm thanh.
+- Mô-đun dùng lại được: `js/platformer.js`, `js/quest.js`, `js/learn.js`, `js/forest-fx.js`.
+
+### Sửa
+- Sao tính theo kết quả chơi (cầu, kho báu, nhiệm vụ phụ), không trừ vì trả lời sai.
+- Chỉ ghi phần nghe khi âm đã phát được; thấy sẵn chữ mẫu chỉ tính là làm quen.
+
+### Dữ liệu
+Loại sự kiện mới: `match`, `trace`, `find`, `coin`. Lượt chơi dở của 1.23.0 vẫn mở được. Số xu cũ giữ nguyên.
+
 ## 1.23.0 (2026-12-05, đã đẩy lên link)
 Piggy Adventure, bản chơi thử chiều sâu: **Hiragana Forest – Rừng chữ cái** (một khu vực duy nhất).
 
