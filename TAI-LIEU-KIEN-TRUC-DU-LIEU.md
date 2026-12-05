@@ -14,6 +14,7 @@ JavaScript thuần, không build; mọi tệp gắn vào đối tượng `JP`; �
 | Hiragana Forest (1.23.0) | `data/forest.js` (bản đồ), `js/forest.js` (vật lý, luật, bằng chứng học, lưu; kiểm thử được), `js/forest-art.js` (hình vẽ tạo ra lúc chạy), `js/forest-audio.js` (nhạc, hiệu ứng tổng hợp, giọng), `js/forest-view.js` (vẽ, điều khiển); tải khi mở. Sự kiện: `expose` (giới thiệu), `answer` kỹ năng `recog` hoặc `listen` với `eid` `forest-<lượt>-z<i>/b<i>`, thưởng `forest-<lượt>-done`; lưu dở ở `localStorage` `jp-forest`; cài đặt `forestVol`, `forestCalm`, `forestJa` |
 | Dùng chung cho các khu (1.24.0) | `js/platformer.js` (điều khiển nhân vật), `js/quest.js` (nhiệm vụ, bộ sưu tập), `js/learn.js` (học thích ứng, bằng chứng), `js/forest-fx.js` (hiệu ứng), ví xu `JP.piggy.wallet`; sự kiện `match`, `trace`, `find`, `coin` |
 | Khung khu phiêu lưu (1.25.0) | `js/area.js` (luật chung), `js/area-view.js` (màn chơi chung), `js/water.js` (bè, thủy triều) |
+| Kanji Mountain (1.27.0) | `data/mountain.js`, `js/kanji-learn.js`, `js/climb.js`, `js/mountain.js`, `js/mountain-art.js`, `js/mountain-view.js`; sự kiện mã `mountain-<lượt>-…`; lưu dở `jp-mountain` |
 | Lộ trình chữ (1.26.0) | `js/kana-path.js` (điều kiện mở nhóm âm theo bài, chữ đã giới thiệu, chữ kế tiếp) |
 | Katakana Island (1.25.0) | `data/island.js`, `js/island.js`, `js/island-art.js`, `js/island-view.js`; sự kiện mã `island-<lượt>-…`; lưu dở `jp-island` |
 | Bài tập, thi, trò chơi | `js/exercises.js`, `js/views-exam.js`, `js/games*.js` |

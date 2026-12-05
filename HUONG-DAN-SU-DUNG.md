@@ -32,6 +32,13 @@
 - Khi đã vững chữ, ở cuối rừng bạn gõ cách đọc bằng chữ Latinh.
 - Màn dở được lưu, vào lại bấm **Chơi tiếp**.
 
+## Kanji Mountain – Núi Kanji
+**Luyện tập → Trò chơi → Piggy Adventure → Kanji Mountain.**
+- Leo thang, dây: đứng ở chân rồi giữ nút nhảy (▲); leo xuống bằng ▼ (bàn phím: S hoặc ↓).
+- Trong luồng gió, giữ ▼ nếu muốn rơi xuyên qua.
+- Lấy ba mảnh năng lượng (bia trên đường đá, biển trên mây, bia ký ức), đặt lên đài ở đỉnh, qua ba câu thử thách để mở cổng.
+- Điện thờ bí mật: gạt cần đá cạnh cú Hoshi, leo dây, gom thành phần rồi ghép chữ để mở rương.
+
 ## Katakana Island – Hòn đảo Katakana
 - Chữ và từ của mỗi chuyến đi theo lộ trình bạn đã học; chuyến đầu là カ メ ラ.
 - Có đồ giấu: cần gạt sau dây leo ở di tích, con trai ngọc trong hang (nước rút và bè ở bến cao), kho báu chôn ở bãi biển khi đủ ba mảnh bản đồ.

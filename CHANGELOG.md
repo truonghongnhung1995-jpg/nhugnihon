@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.27.0 (2026-12-06)
+Khu thứ ba **Kanji Mountain – Núi Kanji** (chơi thử) và hoàn thiện Katakana Island. Chi tiết: `BAO-CAO-1.27.0-KANJI.md`, `BAO-CAO-1.27.0-KATAKANA.md`.
+
+### Thêm
+- Núi Kanji: bản đồ dọc năm đoạn, leo thang, dây, gió, bia đá, ghép thành phần, thứ tự nét, thử thách đền; ba nhân vật, sáu nhiệm vụ, sưu tập 14 món.
+- Đảo: bốn kiểu đố âm ghép, ッ, trường âm, âm đục; nhóm lỗi "Âm đục, bán đục".
+- Memory Lab: hai năng lực Kanji "thành phần", "thứ tự nét".
+
+### Đổi
+- Đảo trên điện thoại: khung cao hết màn, nút đè lên đáy, trời ít hơn; vẽ lại hang thủy triều.
+
+### Dữ liệu
+Cài đặt `mountainJa`, `mountainLast`; lượt dở ở `localStorage` (`jp-mountain`). Không đổi, không xóa dữ liệu cũ; không đổi mã nội dung.
+
 ## 1.26.0 (2026-12-06, đã đẩy lên link)
 Katakana Island: đổi hình, camera và cách chọn chữ. Chi tiết: `BAO-CAO-1.26.0.md`.
 
