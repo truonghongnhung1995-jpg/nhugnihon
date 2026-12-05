@@ -40,12 +40,28 @@ JP.forestArt = (() => {
     path(g, "M68 177Q96 186 117 199M172 177Q144 186 123 199", null, 2.6, "#ffffff");
     path(g, "M120 190L106 214L119 211L120 218L121 211L134 214Z", "#ff8a70", 2.6, "#a8432f"); ell(g, 120, 191, 7, 6, "#ffd45e"); g.lineWidth = 2; g.strokeStyle = "#a87b1f"; g.stroke();
   }
+  /* Trang phục thám hiểm đền núi (chỉ Núi Kanji dùng): túi cuộn giấy sau lưng, áo khoác ngắn kiểu haori, khăn nhỏ, dây leo núi */
+  function scrollBag(g) {
+    g.save(); g.translate(46, 148); g.rotate(-.5);
+    path(g, "M-16 -46H16V40Q16 48 8 48H-8Q-16 48 -16 40Z", lg(g, -46, 48, "#c98f5c", "#8a5a38"), 3.4, "#5f3a22"); ell(g, 0, -46, 16, 8, "#f6e9cc"); g.lineWidth = 3; g.strokeStyle = "#8f7a5c"; g.stroke(); ell(g, 0, -46, 6, 3, "#c9a45f");
+    [-24, 22].forEach(y => { g.fillStyle = "#c0392f"; rr(g, -17, y, 34, 8, 3); g.fill(); }); g.restore();
+  }
+  function haori(g) {
+    const cloth = lg(g, 160, 208, "#c8483c", "#8e2c30");
+    path(g, "M52 150Q44 178 54 204Q76 214 100 211L112 178Q84 170 70 152Z", cloth, 3, "#611e24");
+    path(g, "M188 150Q196 178 186 204Q164 214 140 211L128 178Q156 170 170 152Z", cloth, 3, "#611e24");
+    path(g, "M70 152Q88 172 112 178L100 211M170 152Q152 172 128 178L140 211", null, 6, "#fff2d8");
+    [[66, 192], [80, 202], [174, 192], [160, 202]].forEach(([x, y]) => { for (let i = 0; i < 5; i++) ell(g, x + Math.cos(i * 1.257) * 3.4, y + Math.sin(i * 1.257) * 3.4, 2.4, 2.4, "#ffc4d3"); });
+    path(g, "M92 176Q120 194 148 176L146 186Q120 204 94 186Z", lg(g, 176, 200, "#7fb0a0", "#4d8274"), 2.6, "#2f5a50");
+    path(g, "M122 192L136 212L124 211L116 195Z", "#6a9e8e", 2.4, "#2f5a50");
+    path(g, "M60 200Q120 222 180 200", null, 5, "#c9a45f"); ell(g, 180, 200, 7, 7, "#e8c880"); g.lineWidth = 2.4; g.strokeStyle = "#8a6a34"; g.stroke();
+  }
   function mochi(g, o) {
     const [sx, sy] = o.squash || [1, 1];
     g.save(); g.translate(120, 214); g.rotate(o.tilt || 0); g.scale(sx, sy); g.translate(-120, -214);
     (o.feet || [[0, 0], [0, 0]]).forEach(([dx, dy], i) => { ell(g, [91, 149][i] + dx, 205 + dy, 18, 12, "#EFA9BD"); g.lineWidth = 3; g.strokeStyle = LINE; g.stroke(); });
     g.translate(0, o.bob || 0);
-    if (o.gear) backpack(g); else path(g, "M196 178q21 2 19-11q-2-10-10-4q-4 6 5 9", null, 4.5);
+    if (o.gear) backpack(g); else if (o.mountain) scrollBag(g); else path(g, "M196 178q21 2 19-11q-2-10-10-4q-4 6 5 9", null, 4.5);
     if (o.gear) path(g, "M200 182q20 2 18-11q-2-10-10-4q-4 6 5 9", null, 4.5);
     [false, true].forEach(m => { g.save(); if (m) { g.translate(240, 0); g.scale(-1, 1); } path(g, EAR, "#F5C5D2", 3.2); path(g, EAR_IN, "#EFA9BD"); g.restore(); });
     path(g, BODY, rg(g, 106, 112, 112, "#FDE3EA", "#EDB2C4"), 3.4);
@@ -63,6 +79,7 @@ JP.forestArt = (() => {
     g.save(); g.translate(172, 80); for (let i = 0; i < 5; i++) { g.save(); g.rotate(i * 1.2566); path(g, "M0 0C-11 -6 -10 -19 -3 -18L0 -14L3 -18C10 -19 11 -6 0 0Z", "#9B89DC", 2, "#6C58B8"); g.restore(); } ell(g, 0, 0, 4.4, 4.4, "#F8E8B6"); g.restore();
     if (o.gear) { path(g, "M52 128Q62 160 58 184", null, 8, "#356d60"); scarf(g); }
     if (o.sea) { sailorCollar(g); sailorCap(g); }
+    if (o.mountain) haori(g);
     (o.arms || [[-9, 25], [9, 25]]).forEach(([dx, dy], i) => { const x = i ? 190 : 50, hx = x + dx, hy = 148 + dy, d = `M${x} 148Q${(x + hx) / 2 + (hx < x ? -5 : 5)} ${(148 + hy) / 2 + 4} ${hx} ${hy}`; path(g, d, null, 24, LINE); path(g, d, null, 18.5, "#F5C5D2"); ell(g, hx, hy, 7.6, 7.2, "#EFA9BD"); });
     g.restore();
   }

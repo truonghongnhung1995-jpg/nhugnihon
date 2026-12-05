@@ -75,7 +75,7 @@ JP.areaView = cfg => {
       const key = JSON.stringify([r && [r.slot, r.glyph, r.ro, r.text, r.vi, r.label, r.kind], bag, F.collected(world), label, world.mute]);
       if (key === shown) return; shown = key;
       const box = u.$("#frAsk", root); box.hidden = !r;
-      if (r) { u.$("#frLabel", root).textContent = r.label; u.$("#frGlyph", root).textContent = r.glyph || r.text || ""; u.$("#frRo", root).textContent = [r.ro, r.vi].filter(Boolean).join(" · ") || (r.glyph || r.text ? "" : "nghe âm"); u.$("#frSay", root).hidden = !r.audio; const main = r.glyph || r.text || "", side = [r.ro, r.vi].filter(Boolean).join(" · "); box.classList.toggle("long", (r.text || "").length > 5 || main.length > 4 || (main.length > 2 && side.length > 2)); }
+      if (r) { u.$("#frLabel", root).textContent = r.label; u.$("#frGlyph", root).textContent = r.glyph || r.text || ""; u.$("#frRo", root).textContent = [r.ro, r.vi].filter(Boolean).join(" · ") || (r.glyph || r.text ? "" : "nghe âm"); u.$("#frSay", root).hidden = !r.audio; const main = r.glyph || r.text || "", side = [r.ro, r.vi].filter(Boolean).join(" · "); box.classList.toggle("long", (r.text || "").length > 5 || main.length > 4 || (main.length > 2 && side.length > 2) || main.length + side.length > 9); }
       u.$("#frStones", root).innerHTML = bag;
       u.$("#frCoins", root).textContent = F.collected(world) + " xu";
       if (label) { const q = u.$("#frQuest", root); q.textContent = label; q.title = label; }
@@ -113,7 +113,7 @@ JP.areaView = cfg => {
         <p class="eyebrow">Tiếng Nhật trong lượt này</p>${learningRows(world)}<p class="muted small">Đây là bằng chứng trong trò chơi, chưa phải mức thành thạo. Sao chỉ tính kết quả chơi.</p>${r.extra || ""}
         <button class="btn primary" id="frAgain">${r.again}</button><a class="btn" href="#${cfg.route}/collection">Xem bộ sưu tập</a><a class="btn" href="#adventure">Về Piggy Adventure</a>`, o => { o.querySelector("#frAgain").onclick = () => cfg.start(root); });
     }
-    const api = {world, view, msg, burst, card, resume, keys, finds, root, kanaCard, speakReq, focusInput() { keys.left = keys.right = keys.down = keys.jump = keys.held = false; const i = u.$("#frIn", root); if (i) i.focus(); }, clearInput() { const i = u.$("#frIn", root); if (i) { i.value = ""; i.blur(); } }, dirty() { shown = ""; }};
+    const api = {world, view, msg, burst, card, resume, handle: list => handle(list), keys, finds, root, kanaCard, speakReq, focusInput() { keys.left = keys.right = keys.down = keys.jump = keys.held = false; const i = u.$("#frIn", root); if (i) i.focus(); }, clearInput() { const i = u.$("#frIn", root); if (i) { i.value = ""; i.blur(); } }, dirty() { shown = ""; }};
     function common(e) {
       const p = world.p, cx = p.x + PW / 2;
       if (e.type === "jump") Snd.sfx("jump");
@@ -238,7 +238,7 @@ JP.areaView = cfg => {
     u.$$("[data-set]", root).forEach(b => b.onclick = () => { S.setSetting(b.dataset.set, b.dataset.v); u.$$(`[data-set="${b.dataset.set}"]`, root).forEach(x => x.setAttribute("aria-pressed", x === b)); });
     u.$("#frNew", root).onclick = e => { const b = e.currentTarget; if (saved && b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "Xác nhận bỏ lượt đang dở"; return; } cfg.start(root); };
     const r = u.$("#frResume", root); if (r) r.onclick = () => play(root, saved, false);
-    const hero = u.$("#frHero", root).getContext("2d"); hero.scale(224 / 240, 224 / 240); A.mochi(hero, {gear: true, arms: [[-26, -40], [30, -38]], eyes: "happy", mouth: "open"});
+    const hero = u.$("#frHero", root).getContext("2d"); hero.scale(224 / 240, 224 / 240); A.mochi(hero, {gear: !cfg.heroLook, ...cfg.heroLook, arms: [[-26, -40], [30, -38]], eyes: "happy", mouth: "open"});
   }
   return {play, stop, view, collection, running: () => !!run, get: () => run};
 };

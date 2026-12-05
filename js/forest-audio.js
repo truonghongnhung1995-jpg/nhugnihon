@@ -8,7 +8,7 @@ JP.forestAudio = (() => {
   let ctx = null, buses = null, timer = null, step = 0, next = 0, duck = 1, speakId = 0;
   const st = {ducked: false, lastSpoken: "", events: 0};
 
-  function apply() { if (!buses) return; const v = vol(), t = ctx.currentTime; buses.music.gain.setTargetAtTime(v.music * 0.5 * duck, t, 0.08); buses.sfx.gain.setTargetAtTime(v.sfx * 0.6 * (duck < 1 && mood === "sea" ? 0.35 : 1), t, 0.02); }
+  function apply() { if (!buses) return; const v = vol(), t = ctx.currentTime; buses.music.gain.setTargetAtTime(v.music * 0.5 * duck, t, 0.08); buses.sfx.gain.setTargetAtTime(v.sfx * 0.6 * (duck < 1 && mood !== "forest" ? 0.35 : 1), t, 0.02); }
   /* Gọi sau một thao tác của người chơi (trình duyệt chỉ cho phát âm khi đó) */
   function unlock() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
@@ -43,12 +43,26 @@ JP.forestAudio = (() => {
     if (i === 40) [0, 0.3, 0.52].forEach((d, k) => tone(buses.music, 1650 - k * 90, at + d, 0.2, {to: 1050, type: "triangle", gain: 0.032}));
     if (i % 32 === 0) tone(buses.music, 82, at, 2.2, {to: 110, type: "sine", gain: 0.035, attack: 1});
   }
+  /* Chủ đề đền núi: tiếng dây gảy trên thang âm ngũ cung Nhật (Rê, Mi giáng, Sol, La, Si giáng), trống trầm thưa,
+     chuông gió thỉnh thoảng. Tổng hợp tại máy, không dùng bản thu của ai. */
+  const J = [293.7, 311.1, 392, 440, 466.2, 587.3, 622.3, 784, 880];
+  const KOTO = [3, 0, 4, 3, 2, 0, 0, 0, 5, 4, 3, 0, 2, 1, 0, 0, 3, 0, 5, 7, 6, 5, 3, 0, 4, 3, 2, 0, 0, 0, 0, 0, 7, 0, 5, 4, 5, 0, 3, 0, 2, 3, 4, 3, 2, 1, 0, 0];
+  const pluck = (f, at, gain) => { tone(buses.music, f, at, 0.9, {type: "triangle", gain, attack: 0.004}); tone(buses.music, f * 2.005, at, 0.35, {gain: gain * 0.35, attack: 0.003}); tone(buses.music, f * 3.01, at, 0.12, {type: "square", gain: gain * 0.07, attack: 0.002}); };
+  function mountainBeat(i, at) {
+    const n = KOTO[i]; if (n) pluck(J[n], at, 0.1);
+    if (i % 8 === 0) pluck(J[[0, 2, 0, 3, 0, 2][Math.floor(i / 8)]] / 2, at, 0.09);
+    if (i % 16 === 0) tone(buses.music, 73.4, at, 0.5, {to: 55, gain: 0.16, attack: 0.008});
+    if (i % 16 === 14) tone(buses.music, 110, at, 0.16, {to: 80, gain: 0.07});
+    if (i === 6 || i === 30) [0, 0.09, 0.21].forEach((d, k) => tone(buses.music, 2350 + k * 310, at + d, 1.1, {gain: 0.018, attack: 0.004}));
+    if (i % 24 === 0) tone(buses.music, 146.8, at, 3.4, {type: "sine", gain: 0.04, attack: 1.2});
+  }
   let mood = "forest";
-  const theme = name => { mood = name === "sea" ? "sea" : "forest"; };
+  const theme = name => { mood = name === "sea" || name === "mountain" ? name : "forest"; };
   function schedule() {
     if (!ctx || ctx.state !== "running") return;
     while (next < ctx.currentTime + 0.4) {
       if (mood === "sea") { seaBeat(step % SEA.length, next); step++; next += 0.21; continue; }
+      if (mood === "mountain") { mountainBeat(step % KOTO.length, next); step++; next += 0.29; continue; }
       const i = step % TUNE.length;
       if (i % 8 === 0) CHORDS[Math.floor(i / 8)].forEach(f => tone(buses.music, f, next, 2.5, {type: "triangle", gain: 0.07, attack: 0.5}));
       if (TUNE[i]) tone(buses.music, TUNE[i], next, 0.55, {gain: 0.11});
@@ -66,7 +80,13 @@ JP.forestAudio = (() => {
     chest: t => [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(buses.sfx, f, t + i * 0.07, 0.4, {type: "triangle", gain: 0.13})),
     lantern: t => [659, 988].forEach((f, i) => tone(buses.sfx, f, t + i * 0.1, 0.5, {gain: 0.13})),
     bridge: t => { [262, 330, 392, 523, 659].forEach((f, i) => tone(buses.sfx, f, t + i * 0.12, 0.9, {gain: 0.13, attack: 0.05})); tone(buses.sfx, 600, t, 1.1, {to: 2400, gain: 0.05}); },
-    step: t => tone(buses.sfx, 170 + (st.events % 3) * 22, t, 0.05, {to: 90, type: "triangle", gain: 0.06}),
+    step: t => mood === "mountain" ? (tone(buses.sfx, 420 + (st.events % 3) * 60, t, 0.035, {to: 190, type: "square", gain: 0.025}), tone(buses.sfx, 120, t, 0.06, {to: 70, gain: 0.07})) : tone(buses.sfx, 170 + (st.events % 3) * 22, t, 0.05, {to: 90, type: "triangle", gain: 0.06}),
+    grab: t => [240, 320].forEach((f, i) => tone(buses.sfx, f, t + i * 0.06, 0.09, {to: f * 0.6, type: "triangle", gain: 0.12})),
+    bamboo: t => [900, 700, 1100].forEach((f, i) => tone(buses.sfx, f, t + i * 0.05, 0.06, {to: f * 0.7, type: "square", gain: 0.03})),
+    windlift: t => { tone(buses.sfx, 220, t, 0.9, {to: 880, gain: 0.05, attack: 0.35}); tone(buses.sfx, 330, t + 0.1, 0.8, {to: 1200, gain: 0.03, attack: 0.3}); },
+    chime: t => [1046, 1568, 2093].forEach((f, i) => tone(buses.sfx, f, t + i * 0.12, 1.1, {gain: 0.08, attack: 0.004})),
+    tablet: t => { [294, 441, 587, 884].forEach((f, i) => tone(buses.sfx, f, t + i * 0.08, 1.2, {gain: 0.12, attack: 0.006})); tone(buses.sfx, 147, t, 1.4, {gain: 0.1}); },
+    gate: t => { tone(buses.sfx, 98, t, 2.2, {to: 92, gain: 0.22, attack: 0.008}); tone(buses.sfx, 147, t, 1.8, {gain: 0.12}); [587, 784, 880, 1175, 1568].forEach((f, i) => tone(buses.sfx, f, t + 0.35 + i * 0.13, 1, {type: "triangle", gain: 0.1})); },
     crystal: t => [1319, 1760, 2093].forEach((f, i) => tone(buses.sfx, f, t + i * 0.06, 0.28, {gain: 0.1})),
     item: t => [784, 988, 1175, 1568].forEach((f, i) => tone(buses.sfx, f, t + i * 0.08, 0.45, {type: "triangle", gain: 0.12})),
     secret: t => [440, 554, 659, 880, 1109].forEach((f, i) => tone(buses.sfx, f, t + i * 0.13, 0.7, {gain: 0.1, attack: 0.04})),

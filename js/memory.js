@@ -3,8 +3,8 @@
    Trắc nghiệm chỉ chứng minh nhận diện; "tự nhớ" cần tự gõ, tự viết hoặc tự lật thẻ, không gợi ý, đúng ở 2 ngày khác nhau. */
 JP.memory = (() => {
   const u = JP.u, C = JP.C, S = JP.S;
-  const DIMS = {recog: "Nhận diện chữ", meaning: "Nhớ nghĩa", reading: "Nhớ cách đọc", listen: "Nghe hiểu", recall: "Tự nhớ không gợi ý", write: "Viết", speak: "Phát âm (tự đánh giá)", apply: "Vận dụng trong câu"};
-  const FOR = {kana: ["recog", "listen", "recall", "write", "speak"], word: ["meaning", "reading", "listen", "recall", "write", "speak", "apply"], kanji: ["recog", "meaning", "reading", "recall", "write", "apply"], grammar: ["recog", "recall", "apply"]};
+  const DIMS = {recog: "Nhận diện chữ", meaning: "Nhớ nghĩa", reading: "Nhớ cách đọc", listen: "Nghe hiểu", recall: "Tự nhớ không gợi ý", write: "Viết", speak: "Phát âm (tự đánh giá)", apply: "Vận dụng trong câu", part: "Nhận diện thành phần", order: "Nhận biết thứ tự nét"};
+  const FOR = {kana: ["recog", "listen", "recall", "write", "speak"], word: ["meaning", "reading", "listen", "recall", "write", "speak", "apply"], kanji: ["recog", "meaning", "reading", "recall", "write", "apply", "part", "order"], grammar: ["recog", "recall", "apply"]};
   const LEVELS = ["Chưa học", "Đã làm quen", "Nhận diện được", "Tự nhớ được", "Vận dụng được", "Ghi nhớ bền vững"];
 
   /* Tự nhớ thật: không chọn đáp án, không gợi ý, không phải tự chấm "tạm được" hay bài tự đánh giá giọng nói */
