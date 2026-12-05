@@ -27,7 +27,9 @@
 - **Điện thoại:** nút ◀ ▶ để đi, nút hồng để nhảy, nút vàng để tương tác; bấm cùng lúc được.
 - Nghe lại yêu cầu bằng nút loa. Chọn sai không mất gì.
 - Rơi xuống nước thì quay lại đèn gần nhất. Trong **Tạm dừng** có âm lượng, giảm hiệu ứng và trợ giúp nhảy.
-- Có một lối bí mật có rương; không bắt buộc.
+- Có lối bí mật có rương, hai công tắc mở đường ẩn, bướm vàng dẫn tới đồ đặc biệt; không bắt buộc.
+- Mỗi lượt có một nhiệm vụ phụ của thỏ Momo hoặc sóc Kuri (dấu chấm than trên đầu). Xem đồ đã tìm ở **Bộ sưu tập**.
+- Khi đã vững chữ, ở cuối rừng bạn gõ cách đọc bằng chữ Latinh.
 - Màn dở được lưu, vào lại bấm **Chơi tiếp**.
 
 ## Các trò Piggy World khác

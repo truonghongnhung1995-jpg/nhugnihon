@@ -385,7 +385,7 @@
         const [tx, ty] = aim(), k = Math.min(1, dt * 7); view.camX += (tx - view.camX) * k; view.camY += (ty - view.camY) * Math.min(1, dt * 5);
       }
       /* máy không vẽ kịp thì giảm dần độ phân giải khung vẽ (không bớt nội dung) */
-      if (!paused && dt && maxDpr > 1 && stats.frames > 240) { /* bỏ qua vài giây đầu còn đang dựng hình */ rate.t += dt; rate.n++; if (rate.t > 2) { if (rate.n / rate.t < 48) { maxDpr = Math.max(1, Math.min(maxDpr, window.devicePixelRatio || 1) - .35); fit(); stats.scaled = maxDpr; } rate.t = 0; rate.n = 0; } }
+      if (!paused && dt && maxDpr > 1 && stats.frames > 600) { /* bỏ qua khoảng 10 giây đầu còn đang dựng hình; chỉ hạ khi chậm hai đợt liền */ rate.t += dt; rate.n++; if (rate.t > 2) { rate.slow = rate.n / rate.t < 48 ? (rate.slow || 0) + 1 : 0; if (rate.slow >= 2) { rate.slow = 0; maxDpr = Math.max(1, Math.min(maxDpr, window.devicePixelRatio || 1) - .35); fit(); stats.scaled = maxDpr; } rate.t = 0; rate.n = 0; } }
       stats.frames++;
       skip = view.calm && now - lastDraw < 31; if (!skip) { lastDraw = now; draw(world, view, now); stats.drawn++; const ms = performance.now() - t0; stats.total += ms; stats.worst = Math.max(stats.worst, ms); }
       hud();

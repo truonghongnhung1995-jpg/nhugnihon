@@ -33,17 +33,25 @@ Dùng lại JP.GC (ưu tiên), Memory Lab, SRS; không có kho đánh giá riên
 Số dư cũ giữ nguyên làm gốc; giao dịch mới là sự kiện `coin` mã cố định nên tải lại, gộp dữ liệu không cộng hai lần. Café và rừng dùng chung. Hạn chế: quay về 1.23.0 sẽ chỉ thấy số dư gốc; hai máy đã có số dư gốc khác nhau trước nâng cấp thì mỗi máy giữ gốc của mình.
 
 ## 4. Kiểm thử
-- `tools/test.html` (Edge không giao diện): **105/105** (chạy trước hai chỉnh cuối: vẽ sẵn cổ thụ, đá thác, dây leo; bỏ qua vài giây đầu khi tự hạ độ phân giải).
+- `tools/test.html` (Edge không giao diện): **105/105**, chạy lại sau chỉnh cuối.
 - Chơi tự động trọn lượt: 6 nhiệm vụ × 3 cấu hình bệ, thêm các mức thư giãn và thử thách: đủ đá, cầu, rương, công tắc, đồ ẩn, 3 sao. Trong lúc làm có lỗi của trình chơi tự động ở đường trên cao, đã sửa và chạy lại các ca lỗi.
 - Một lượt trên khung 390×844 qua giao diện: 3 sao, không lỗi trang.
 - Nâng cấp **1.23.0 → 1.24.0** rồi tắt máy chủ: giữ dữ liệu mẫu; ví 25 xu → 93 sau một lượt; tải lại vẫn 93, 4 món sưu tập, không sự kiện trùng; chơi dở rồi chơi tiếp được; gói offline 202/202 tệp.
 
 ## 5. Dung lượng, tốc độ, bộ nhớ
-- Mã rừng và phần dùng chung: khoảng 131 KB, chỉ tải khi mở. Gói offline 1,61 → 1,67 MB (tăng khoảng 0,06 MB, trong ngân sách).
-- Không có tệp ảnh: hình vẽ lúc mở (khoảng 0,1 giây trên máy này), chiếm khoảng 17 MB bộ nhớ điểm ảnh.
-- Bộ nhớ JavaScript: 5,2 → 5,6 MB sau 10 lượt mở lại; tăng nhẹ, chưa kết luận được là có rò hay không.
-- **FPS chưa đạt được số đo tin cậy.** Phần lớn thời gian đo, pin máy dưới 20% và trình duyệt bị giới hạn khoảng 30 khung/giây (trang trống cũng 30). Trước đó, bản chưa tối ưu đo được 51 khung/giây thường và 29,5 giảm hiệu ứng (có tính cả chương trình tự chơi).
-- So chi phí dựng một khung (đồ họa phần mềm, cùng điều kiện): ổn định thì 1.24.0 khoảng 13–14 ms, tương đương 1.23.0 (13,9 ms); nhưng có lượt đo khoảng 10 giây đầu chậm hơn rõ (20–50 ms). **Cần đo lại khi máy cắm sạc và trên điện thoại thật.**
+- Mã rừng và phần dùng chung: khoảng 132 KB, chỉ tải khi mở. Gói offline 1,61 → 1,67 MB (tăng khoảng 0,06 MB, trong ngân sách).
+- Không có tệp ảnh: hình vẽ lúc mở (khoảng 0,1 giây trên máy này), chiếm khoảng 16–17 MB bộ nhớ điểm ảnh.
+- Bộ nhớ JavaScript: 5,3 → 5,6 MB sau 10 lượt mở lại; tăng nhẹ rồi đi ngang, chưa kiểm với số lượt lớn hơn.
+
+**Tốc độ, khung 390×844 trên máy Windows này (không phải điện thoại).** Đi qua lại ở 10 điểm trên bản đồ, cắm sạc, bật tăng tốc đồ họa:
+
+| Bản | Khung hình/giây | 95% khung dưới | Khung trên 50 ms | Độ phân giải khung vẽ |
+|---|---|---|---|---|
+| 1.23.0 | 59,7 và 59,8 | khoảng 18 ms | 1 và 3 | 716×1360, không hạ |
+| 1.24.0 | 59,7 (một lần đo hợp lệ) | 17,7 ms | 2 | 716×1276, không hạ |
+
+- Khi không có tăng tốc đồ họa (vẽ bằng CPU): chạy ổn định hai bản ngang nhau (khoảng 13 ms mỗi khung), nhưng khoảng 8 giây đầu bản mới nặng hơn (khoảng 25 so với 19 ms), có thể hạ độ nét. Đã sửa để chỉ hạ khi chậm kéo dài sau 10 giây đầu. Đo kiểu này dao động nhiều giữa các lần (47–57 khung/giây).
+- Sạc của máy ngắt quãng và pin yếu trong lúc đo; hễ chạy pin thì mọi trang bị giới hạn khoảng 30 khung/giây. Vì vậy **chưa có số đo hợp lệ cho cả lượt chơi trọn, chế độ mưa, chế độ giảm hiệu ứng và khung máy tính khi bật tăng tốc.** Chế độ giảm hiệu ứng giữ được khoảng 30 khung/giây trong các lần đo bằng CPU khi cắm sạc.
 
 ## 6. Còn tồn tại, chưa kiểm chứng
 - Điện thoại thật: FPS, cảm ứng nhiều ngón, bàn phím ảo khi gõ cách đọc, âm thanh, giọng Nhật.
@@ -51,7 +59,7 @@ Số dư cũ giữ nguyên làm gốc; giao dịch mới là sự kiện `coin` 
 - Bệ di chuyển vẫn lướt phía trên đường lá súng (rơi khỏi bệ thì có lá đỡ).
 - Hình vẽ bằng mã, đơn giản hơn ảnh concept; không có WebP hay tilemap.
 - Nội dung tiếng Nhật chưa được người bản ngữ rà (giữ nhãn trong app).
-- Video máy tự chơi cho bản này chưa quay xong.
+- Video là cảnh máy tự chơi, ghép khung chơi với dòng yêu cầu, nhiệm vụ và lời nhắn; không thấy nút bấm, **không có tiếng**.
 
 ## 7. Quay lại 1.23.0
 Đưa mã cũ lên; dữ liệu học không đổi, bản cũ bỏ qua sự kiện mới. Nên xuất dữ liệu (.json) trước khi cập nhật.
