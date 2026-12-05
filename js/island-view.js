@@ -85,7 +85,7 @@
 
     return function draw(w, v, now) {
       const {vw, vh, camX, camY, calm, fx} = v, p = w.p, lit = w.lamp.placed === 3, t = calm ? 0 : now, shine = lit ? Math.min(1, v.winT / 2.5) : 0;
-      const groundOn = 400 - camY, hy = Math.max(vh * .26, Math.min(vh * .72, vh * .47 + (groundOn - vh * .67) * .45));
+      const tall = vh > vw * 1.2, groundOn = 400 - camY, hy = tall ? Math.max(vh * .2, Math.min(vh * .5, vh * .33 + (groundOn - vh * .66) * .45)) : Math.max(vh * .26, Math.min(vh * .72, vh * .47 + (groundOn - vh * .67) * .45));
       let sky = skyAt(camX + vw / 2); if (lit) sky = sky.map((c, i) => mix(c, SKY_LIT[i], shine * .85));
       if (w.weather === "fireflies" && !lit) sky = sky.map((c, i) => mix(c, ["#2f6f9e", "#ff9d78", "#ffc27a"][i], .55));
       ctx.fillStyle = lg(ctx, 0, hy, sky[0], sky[1], sky[2]); ctx.fillRect(0, 0, vw, hy + 2);
@@ -100,14 +100,29 @@
       if (!calm) for (let i = 0; i < 14; i++) { const x = ((i * 91 - camX * .1) % vw + vw) % vw, y = hy + 4 + (i * 23) % 60; ctx.globalAlpha = .35 + .65 * Math.abs(Math.sin(now / 420 + i * 1.7)); ctx.fillStyle = "#fffbe6"; rr(ctx, x, y, 3 + i % 5 * 2, 1.8, 1); ctx.fill(); ctx.globalAlpha = 1; }
       tileLayer(art.mid, camX, .2, hy + 40 - 300, vw);
       for (let k = 0; k < 2; k++) { const y = hy + 62 + k * 34; ctx.fillStyle = k ? "rgba(34,148,184,.85)" : "rgba(86,198,214,.8)"; ctx.beginPath(); ctx.moveTo(0, vh); for (let x = 0; x <= vw + 16; x += 16) ctx.lineTo(x, y + Math.sin((x + camX * (.28 + k * .14)) / (38 + k * 12) + t / (560 - k * 90)) * (4 + k * 2)); ctx.lineTo(vw, vh); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.55)"; for (let i = 0; i < 7; i++) { const x = ((i * 173 - camX * (.28 + k * .14) + t / (40 - k * 12)) % (vw + 60) + vw + 60) % (vw + 60) - 30; rr(ctx, x, y + 9 + (i % 3) * 5, 22, 2, 1); ctx.fill(); } }
-      ctx.globalAlpha = .75; tileLayer(art.near, camX, .46, hy + 126 - 322, vw); ctx.globalAlpha = 1;
+      /* khung dọc: thêm một dãy đảo gần hơn, thuyền và sóng lấp khoảng giữa chân trời và mặt đất */
+      if (tall) { ctx.globalAlpha = .93; tileLayer(art.mid, camX + 1450, .33, groundOn - 372, vw); ctx.globalAlpha = 1; for (let i = 0; i < 3; i++) { const x = ((i * 171 + 60 - camX * .3 + (calm ? 0 : now / (210 + i * 40))) % (vw + 120) + vw + 120) % (vw + 120) - 60, y = hy + 70 + i * 31 + (calm ? 0 : Math.sin(now / 640 + i) * 2); if (y < groundOn - 40) ctx.drawImage(art.boats[i % 2], x, y - 40, 34 + i * 6, 36 + i * 7); }
+        for (let k = 0; k < 3; k++) { const y = groundOn - 92 + k * 24; if (y < hy + 80) continue; ctx.fillStyle = `rgba(${40 + k * 14},${154 + k * 16},${188 + k * 10},.8)`; ctx.beginPath(); ctx.moveTo(0, vh); for (let x = 0; x <= vw + 14; x += 14) ctx.lineTo(x, y + Math.sin((x + camX * (.4 + k * .1)) / (30 + k * 9) + t / (500 - k * 70)) * (4 + k)); ctx.lineTo(vw, vh); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.5)"; for (let i = 0; i < 5; i++) { const x = ((i * 131 + k * 47 - camX * (.4 + k * .1) + t / (38 - k * 8)) % (vw + 60) + vw + 60) % (vw + 60) - 30; rr(ctx, x, y + 9 + (i % 2) * 6, 19, 1.8, 1); ctx.fill(); } } }
+      ctx.globalAlpha = .75; tileLayer(art.near, camX, .46, tall ? Math.max(hy + 126 - 322, groundOn - 292) : hy + 126 - 322, vw); ctx.globalAlpha = 1;
       ctx.save(); ctx.translate(-Math.round(camX * 2) / 2, -Math.round(camY * 2) / 2);
       const seen = (x0, x1) => x1 > camX - 160 && x0 < camX + vw + 160, bottom = camY + vh + 12;
       sea(camX - 20, camX + vw + 20, 428, bottom, t, "back");
       if (seen(3800, 4720)) {
         ctx.drawImage(art.cave, 3820, -340, 840, 760);
         const [x0, x1] = D.tide.pool, py = Water.poolY(w, D.tide, w.t);
+        /* vệt ướt trên vách ghi lại mực nước cao nhất */
+        { const [, , low, high] = D.tide.pool; if (py > high + 6) { ctx.fillStyle = lg(ctx, high, py, "rgba(10,40,52,.05)", "rgba(10,40,52,.34)"); ctx.fillRect(x0 + 8, high, x1 - x0 - 16, py - high); ctx.strokeStyle = "rgba(190,245,235,.38)"; ctx.lineWidth = 1.5; ctx.setLineDash([9, 7]); ctx.beginPath(); ctx.moveTo(x0 + 10, high); ctx.lineTo(x1 - 10, high); ctx.stroke(); ctx.setLineDash([]); } }
         sea(x0, x1, py, 398, t, "pool");
+        /* ánh nước hắt lên vách: các mắt lưới sáng đổi dần */
+        if (!calm) { ctx.strokeStyle = "rgba(150,255,232,.9)"; ctx.lineWidth = 1.3; for (let i = 0; i < 22; i++) { const x = x0 + 22 + (i * 83) % (x1 - x0 - 70), y = py - 18 - (i * 37) % 120, q = Math.sin(now / 610 + i * 1.3); ctx.globalAlpha = Math.max(0, q) * .42 * (1 - (py - y) / 170); const r = 8 + 4 * Math.sin(now / 480 + i); ctx.beginPath(); ctx.moveTo(x - r, y); ctx.quadraticCurveTo(x - 3, y - r * .7, x + r * .6, y - 2); ctx.quadraticCurveTo(x + r, y + r * .55, x - 2, y + r * .45); ctx.quadraticCurveTo(x - r * .8, y + 3, x - r, y); ctx.stroke(); } ctx.globalAlpha = 1;
+          /* giọt rơi từ thạch nhũ và gợn nơi giọt chạm nước */
+          [[3905, 40], [4108, -150], [4262, -170], [4392, -118], [4528, -70]].forEach(([x, y0], i) => { const k = (now / (1900 + i * 230) + i * .37) % 1; if (k < .62) { const y = y0 + (py - y0) * (k / .62) * (k / .62); ell(ctx, x, y, 1.7, 3.4, "rgba(206,252,246,.95)"); } else { const r = (k - .62) / .38; ctx.strokeStyle = `rgba(230,255,250,${.8 * (1 - r)})`; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(x, py + 1, 3 + r * 22, 1.2 + r * 4, 0, 0, 7); ctx.stroke(); } });
+          /* bụi sáng trong giếng trời */
+          for (let i = 0; i < 14; i++) { const k = (now / 7000 + i * .173) % 1, x = 4172 + Math.sin(i * 12.9) * 60 + k * 44 + Math.sin(now / 900 + i) * 6, y = -190 + k * 500; if (y < py - 6) glow(x, y, 4.5, "rgba(224,255,240,.95)", Math.sin(k * Math.PI) * .75); }
+          /* pha lê thở sáng */
+          [[3964, 246, "rgba(112,240,226,.9)"], [4386, 286, "rgba(176,150,255,.9)"], [4542, 208, "rgba(120,206,255,.9)"], [4112, 8, "rgba(255,196,150,.9)"]].forEach(([x, y, col], i) => glow(x, y, 30, col, .28 + .24 * Math.sin(now / 720 + i * 2))); }
+        if (v.tideT > 0) { const a = Math.min(1, v.tideT / .5); [3922, 4572].forEach((x, i) => { ctx.fillStyle = lg(ctx, 150, py, `rgba(220,255,250,${.75 * a})`, `rgba(110,220,225,${.55 * a})`); ctx.beginPath(); ctx.moveTo(x - 4, 150 + i * 30); ctx.quadraticCurveTo(x + (i ? -22 : 22), 170 + i * 30, x + (i ? -24 : 24), py); ctx.lineTo(x + (i ? -10 : 10), py); ctx.quadraticCurveTo(x + (i ? -8 : 8), 178 + i * 30, x + 4, 150 + i * 30); ctx.fill(); if (!calm) for (let k = 0; k < 6; k++) { const q = (now / 520 + k / 6) % 1; ell(ctx, x + (i ? -17 : 17) + Math.sin(k * 9 + now / 90) * 16 * q, py - Math.sin(q * Math.PI) * 16, 2.2, 2.2, `rgba(255,255,255,${a * (1 - q)})`); } }); }
+        if (!w.chest) { const [cx2] = D.chest; glow(cx2, 112, 70, "rgba(255,220,130,.85)", .34 + (calm ? 0 : .16 * Math.sin(now / 520))); }
         /* ánh sáng phản chiếu lung linh trên vách và mặt nước */
         if (!calm) { ctx.strokeStyle = "rgba(220,255,246,.55)"; ctx.lineWidth = 2; for (let i = 0; i < 16; i++) { const x = x0 + 16 + (i * 71) % (x1 - x0 - 50), y = (i % 2 ? py + 14 + (i * 13) % Math.max(8, 380 - py) : py - 28 - (i * 29) % 150), q = Math.sin(now / 430 + i * 2.1); ctx.globalAlpha = Math.max(0, q) * .85; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 9, y - 6, x + 18, y); ctx.quadraticCurveTo(x + 27, y + 6, x + 36, y); ctx.stroke(); } ctx.globalAlpha = 1;
           for (let i = 0; i < 9; i++) { const k = (now / 2300 + i * .31) % 1, x = x0 + 30 + (i * 67) % (x1 - x0 - 60); if (392 - k * (392 - py) > py) { ctx.strokeStyle = "rgba(235,255,252,.9)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x + Math.sin(now / 300 + i) * 4, 392 - k * (392 - py), 2 + i % 3, 0, 7); ctx.stroke(); } } }
@@ -147,7 +162,7 @@
         for (let i = 0; i < 3; i++) { const x = D.machine[0] - 15 + i * 15, on = i < w.lamp.placed; if (on) glow(x, 304, 15, "rgba(255,236,140,.98)"); ell(ctx, x, 304, 4.4, 4.4, on ? "#ffc93c" : "rgba(255,255,255,.7)"); }
         if (w.lamp.placed) { ctx.strokeStyle = `rgba(255,240,160,${.4 + (calm ? 0 : .18 * Math.sin(now / 200))})`; ctx.lineWidth = 2.4 * w.lamp.placed; ctx.beginPath(); ctx.moveTo(D.machine[0], 296); ctx.quadraticCurveTo(5920, 30, 6335, 110); ctx.stroke(); }
       }
-      w.puzzles.forEach(z => { if (z.got) return; z.spots.forEach(g => { if (g.used || !seen(g.x - 40, g.x + 40)) return; const q = surf.find(s => s.n === g.s); if (!q) return; const isWord = z.type === "sign"; symbol(g.x, q.y, isWord ? C.vocab[g.v].reading : g.v, now, calm, isWord); }); });
+      w.puzzles.forEach(z => { if (z.got) return; z.spots.forEach(g => { if (g.used || !seen(g.x - 40, g.x + 40)) return; const q = surf.find(s => s.n === g.s); if (!q) return; const isWord = z.type === "sign" || z.type === "long"; symbol(g.x, q.y, z.type === "sign" ? C.vocab[g.v].reading : g.v, now, calm, isWord); }); });
       F.npcAt(w).forEach(n => { if (seen(n.x - 44, n.x + 44)) npcDraw(w, n, now, calm); });
       w.quests.forEach(q => { const s = F.qStep(q), def = F.questDef(q.id); if (!s) return;
         if (s.type === "collect") q.items.forEach(it => { if (it.got || !seen(it.x - 30, it.x + 30)) return; const y = F.groundY(it.s) - 22 + (calm ? 0 : Math.sin(now / 340 + it.x) * 3); glow(it.x, y, 26, "rgba(255,240,190,.95)"); img(art.anchor, it.x - 12, y - 14, 24, 27); });
@@ -193,8 +208,9 @@
   function start(root) {
     F.save(null);
     const ja = S.settings.islandJa || "auto", last = S.settings.islandLast || {};
-    const w = F.create({play: P.play(), set: ja === "starter" ? D.starters.slice() : undefined, word: ja === "starter" ? D.starterWord : undefined, ja, lastSet: last.set, lastWord: last.words, lastQuests: last.quests});
-    S.setSetting("islandLast", {set: w.set, words: [w.word].concat(last.words || []).slice(0, 3), quests: w.quests.map(q => q.id)});
+    const w = F.create({play: P.play(), set: ja === "starter" ? D.starters.slice() : undefined, word: ja === "starter" ? D.starterWord : undefined, ja, lastSet: last.set, lastWord: last.words, lastQuests: last.quests, lastAdv: last.adv});
+    const adv = D.advanced[w.puzzles[2].type] ? w.puzzles[2] : null;
+    S.setSetting("islandLast", {set: w.set, words: [adv ? adv.word : w.word].concat(last.words || []).slice(0, 4), quests: w.quests.map(q => q.id), adv: (adv ? [adv.type] : [""]).concat(last.adv || []).slice(0, 2)});
     view.play(root, w, true);
   }
   function muralCard(api, ids) {
@@ -213,6 +229,7 @@
     else if (e.type === "guide") { F.save(w); api.kanaCard("Bảng chữ của chuyến đi", "Lên đường"); }
     else if (e.type === "mural") { F.save(w); muralCard(api, e.words); }
     else if (e.type === "puzzle") { Snd.sfx("lantern"); msg(["Mảnh năng lượng đầu tiên ở vịnh bè.", "Cổng di tích khép kín: chọn đúng ký hiệu để mở.", "Đọc bích họa rồi giải cơ quan chữ."][e.i], 4200); }
+    else if (e.type === "built") { setTimeout(() => Snd.say(e.ch), 700); return true; }
     else if (e.type === "letter") { Snd.sfx("stone"); burst(e.x, p.y, 10, ["#ffe9a8", "#fff"]); setTimeout(() => Snd.say(e.ch), 250); msg(`Đúng chữ ${e.ch}. Chọn chữ tiếp theo.`, 2600); F.save(w); }
     else if (e.type === "fragment") { Snd.sfx("ruins"); burst(e.x, p.y, 26, ["#fff3b0", "#fff", "#c9b6ff"]); msg(`Được mảnh năng lượng (${e.count}/3)` + (e.count === 3 ? ". Mang đến cơ quan hải đăng." : "."), 4200); api.dirty(); F.save(w); }
     else if (e.type === "door") { v.doorT = 0; setTimeout(() => Snd.sfx("door"), 350); }
@@ -223,15 +240,15 @@
     return true;
   }
   const view = JP.areaView({
-    wrapClass: "fr-sea",
-    /* điện thoại dọc: khung thấp hơn, phóng gần hơn để thấy rõ Mochi và chỗ đáp; máy rộng: nhìn xa hơn */
-    frame: (w, room, wide) => { if (wide) { const h = room; return {h, k: Math.max(h / 430, w / 820)}; } const h = Math.min(room, Math.round(w * 1.6)); return {h, k: Math.max(w / 292, h / 490)}; },
-    /* nhìn xa về phía trước; Mochi đứng ở khoảng hai phần ba khung; đang rơi thì hạ camera để thấy điểm đáp */
-    aim: (world, v) => { const p = world.p, ahead = p.face > 0 ? .34 : .62, fall = !p.on && p.vy > 120 ? Math.min(60, (p.vy - 120) * .14) : 0; let x = p.x + PW / 2 - v.vw * ahead, y = Math.min(522 - v.vh, p.y + PH - v.vh * .73 + fall);
+    wrapClass: "fr-sea", overlay: true,
+    /* điện thoại: khung dùng hết chiều cao còn lại, nút chạm nằm đè lên dải biển phía dưới; máy rộng: nhìn xa hơn */
+    frame: (w, room, wide, avail) => { if (wide) { const h = room; return {h, k: Math.max(h / 430, w / 820)}; } const h = Math.max(260, avail); return {h, k: w > h * 1.1 ? h / 420 : Math.max(w / 270, h / 640)}; },
+    /* nhìn xa về phía trước; mặt đất ở khoảng hai phần ba khung; đang rơi thì hạ camera để thấy điểm đáp */
+    aim: (world, v) => { const p = world.p, tall = v.vh > v.vw * 1.2, ahead = p.face > 0 ? (tall ? .3 : .34) : (tall ? .66 : .62), fall = !p.on && p.vy > 120 ? Math.min(70, (p.vy - 120) * .16) : 0, line = tall ? .66 : .72;
+      let x = p.x + PW / 2 - v.vw * ahead, y = Math.min(400 + v.vh * (tall ? .36 : .3) - v.vh, 400 + (p.y + PH - 400) * .82 - v.vh * line + fall);
       /* vừa thắp đèn: lia sang hải đăng một lúc; đến gần tháp thì nâng khung để thấy cả đỉnh */
-      if (world.lamp.placed === 3) { const tower = p.x > 5980; if (tower || v.winT < 2.8) { y = Math.min(y, 18); if (!tower) x = 6335 - v.vw / 2; } }
-      return [Math.max(0, Math.min(D.width - v.vw, x)), y]; },
-    route: "island", name: "Katakana Island", F, painter, jaKey: "islandJa", ja: JA, start,
+      if (world.lamp.placed === 3) { const tower = p.x > 5980; if (tower || v.winT < 2.8) { y = Math.min(y, tall ? 400 - v.vh * .68 : 18); if (!tower) x = 6335 - v.vw / 2; } }
+      return [Math.max(0, Math.min(D.width - v.vw, x)), y]; },    route: "island", name: "Katakana Island", F, painter, jaKey: "islandJa", ja: JA, start,
     art: () => IA.build(), treasures: () => IA.treasures(), icon: (art, kind, id) => kind === "scroll" ? art.scroll : art.icons[id],
     shelves: {treasure: "Kho báu của biển", scroll: "Cuộn giấy Katakana", badge: "Huy hiệu"}, hidden: kind => kind === "badge" ? "Thắp ngọn hải đăng lần đầu." : "Còn ẩn đâu đó trên đảo. Đủ ba mảnh bản đồ thì tìm dấu X trên bãi cát.",
     aria: "Hòn đảo Katakana. Điều khiển Mochi tìm ba mảnh năng lượng và thắp lại ngọn hải đăng.", bagLabel: "Mảnh năng lượng đã có",

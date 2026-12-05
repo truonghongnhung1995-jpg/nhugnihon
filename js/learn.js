@@ -70,7 +70,7 @@ JP.learn = (() => {
         else {
           const recall = tr.kind === "recall";
           S.answer(a.id, o.ok, listened ? "listen" : o.itemSkill || "recog", src, Object.assign(
-            {eid, mode: recall ? "recall" : "recog", how: recall ? "recall" : "recog", game: o.game, hint: helped, level: LEVEL[tr.kind] || 2, support: a.support, dim: o.itemSkill && !listened ? "meaning" : undefined},
+            {eid, mode: recall ? "recall" : "recog", how: recall ? "recall" : "recog", game: o.game, hint: helped, level: LEVEL[tr.kind] || 2, support: a.support, dim: listened ? undefined : o.dim || (o.itemSkill ? "meaning" : undefined)},
             o.ok ? null : {m: Object.assign({picked: String(o.picked), correct: String(o.correct), kind: "mc"}, o.mistake)}));
           tr.recorded = true;
         }

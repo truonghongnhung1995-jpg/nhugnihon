@@ -53,6 +53,14 @@ window.JP.data.island = {
   /* từ ứng dụng: mã trong kho từ vựng sẵn có */
   words: ["w-kamera", "w-hoteru", "w-toire", "w-naifu", "w-miruku", "w-masuku", "w-kurasu", "w-taiya", "w-doa", "w-basu", "w-rajio", "w-terebi", "w-takushii", "w-koohii"],
 
+  /* câu đố riêng cho từng nhóm âm: chỉ ra khi nhóm đó đã mở theo giáo trình; từ lấy từ kho sẵn có */
+  advanced: {
+    yoon: {name: "Ghép âm ghép", groups: ["yoon"], words: ["w-shatsu", "w-juusu", "w-nyuusu"]},
+    tsu: {name: "ツ hay ッ", groups: ["sokuon"], words: ["w-beddo", "w-sakkaa", "w-robotto"]},
+    long: {name: "Âm ngắn, âm dài", groups: ["long"], words: ["w-koohii", "w-keeki", "w-nooto", "w-takushii"]},
+    daku: {name: "Âm đục, bán đục", groups: ["dakuon", "handakuon"], words: ["w-pan", "w-gitaa", "w-piano", "w-basu", "w-doa", "w-terebi"]}
+  },
+
   weather: ["sun", "petals", "rain", "fireflies"],
   weatherName: {sun: "Nắng chiều", petals: "Gió biển", rain: "Mưa bụi và cầu vồng", fireflies: "Chạng vạng đom đóm"},
   /* hải âu vàng bay trước, đậu đợi bên một món đồ */

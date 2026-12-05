@@ -868,6 +868,15 @@ body.forest-playing .view > * { max-width: 960px; }
 .fr-item canvas { width: 72px; height: 72px; }
 .fr-item.off { border-style: dashed; }
 /* Katakana Island 1.25.0 */
+/* khung chơi dùng hết chiều cao trên điện thoại: nút chạm nằm đè lên đáy màn chơi */
+@media (max-width: 899px) {
+  body.forest-playing .fr-full { position: relative; min-height: 0; gap: 6px; }
+  .fr-full .fr-pad { position: absolute; left: 8px; right: 8px; bottom: 14px; margin: 0; z-index: 2; pointer-events: none; }
+  .fr-full .fr-pad .fr-group { pointer-events: auto; }
+  .fr-full .fr-key { opacity: .93; }
+  .fr-full .fr-key:disabled { opacity: .4; }
+  .fr-full .fr-over { z-index: 4; }
+}
 .fr-hero.island { background: linear-gradient(180deg, #bfe3f7, #fde7d9 55%, #bfe8e2); }
 .fr-entries { display: grid; gap: .5rem; }
 

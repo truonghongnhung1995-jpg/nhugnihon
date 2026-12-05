@@ -9,7 +9,7 @@ JP.mistakes = (() => {
   const proves = e => !e.hint && e.mode !== "recog" && !(e.q !== undefined && e.q < 2);
 
   /* ----- Nhóm lỗi: suy ra từ câu trả lời và đáp án đã ghi. Chỉ mô tả dạng sai, không đoán nguyên nhân. ----- */
-  const GROUPS = {script: "Nhầm Hiragana, Katakana", shape: "Chữ có hình tương tự", long: "Âm dài, âm ngắn", sokuon: "Âm ngắt っ", youon: "Âm ghép ゃゅょ", particle: "Trợ từ", order: "Trật tự câu", verb: "Chia động từ", adj: "Chia tính từ", kread: "Cách đọc chữ Hán", near: "Từ có nghĩa gần nhau", express: "Diễn đạt (tự đánh giá)", other: "Chưa phân loại"};
+  const GROUPS = {script: "Nhầm Hiragana, Katakana", shape: "Chữ có hình tương tự", long: "Âm dài, âm ngắn", sokuon: "Âm ngắt っ", youon: "Âm ghép ゃゅょ", daku: "Âm đục, bán đục", particle: "Trợ từ", order: "Trật tự câu", verb: "Chia động từ", adj: "Chia tính từ", kread: "Cách đọc chữ Hán", near: "Từ có nghĩa gần nhau", express: "Diễn đạt (tự đánh giá)", other: "Chưa phân loại"};
   const PARTICLES = new Set("は が を に で へ と も の から まで や か より".split(" "));
   const isKana = s => /^[ぁ-ヿ]+$/.test(s);
   const unlong = s => s.replace(/ー/g, "").replace(/([おこそとのほもよろをごぞどぼぽょ])[うお]/g, "$1").replace(/([えけせてねへめれげぜでべぺ])[いえ]/g, "$1").replace(/([あかさたなはまやらわがざだばぱゃ])あ/g, "$1").replace(/([いきしちにひみりぎじぢびぴ])い/g, "$1").replace(/([うくすつぬふむゆるぐずづぶぷゅ])う/g, "$1").replace(/([aiueo])\1/g, "$1").replace(/ou/g, "o");
@@ -18,6 +18,7 @@ JP.mistakes = (() => {
   const words = s => String(s).toLowerCase().split(/[\s,;/()]+/).filter(w => w.length >= 3 && !["con", "cái", "người", "việc", "chiếc", "một", "của"].includes(w));
   function classify(x) {
     const m = x.m || {}, src = x.src || "", it = x.item && C.item(x.item), p = String(m.picked || "").trim(), c = String(m.correct || "").trim();
+    if (m.group && GROUPS[m.group]) return m.group;
     if (src.startsWith("drill:v")) return "verb";
     if (src.startsWith("drill:a")) return "adj";
     if (src.startsWith("exn:order")) return "order";
@@ -35,6 +36,7 @@ JP.mistakes = (() => {
       if (unsoku(a) === unsoku(b)) return "sokuon";
       if (bigY(a) === bigY(b)) return "youon";
       if (unlong(a) === unlong(b)) return "long";
+      if (isKana(a) && isKana(b) && a.length === b.length && a.normalize("NFD").replace(/[\u3099\u309a]/g, "") === b.normalize("NFD").replace(/[\u3099\u309a]/g, "")) return "daku";
       if (/\s/.test(c) && [...a].sort().join("") === [...b].sort().join("")) return "order";
     }
     if (isKana(a) && isKana(b) && a.slice(0, 2) === b.slice(0, 2)) {

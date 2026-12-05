@@ -55,11 +55,60 @@ JP.island = (() => {
     const score = id => (recent.includes(id) ? 20 : 0) + (JP.srs.card(id) ? JP.GC.tier(id, idx) * 2 : seen.has(id) ? 5 : 3) + [...word(id).reading].filter(c => !reach.has(c)).length * 1.5 + rnd() * 2;
     return pool.map(id => [score(id), id]).sort((a, b) => a[0] - b[0]).map(x => x[1])[0] || D.starterWord;
   }
+  /* ----- Câu đố theo nhóm âm: âm ghép, ツ/ッ, âm dài, âm đục ----- */
+  const GROUP_KEY = {yoon: "youon", tsu: "sokuon", long: "long", daku: "daku"};
+  const SMALL_Y = ["ャ", "ュ", "ョ"];
+  const bare = ch => ch.normalize("NFD").replace(/[\u3099\u309a]/g, "");
+  const advWords = type => D.advanced[type].words.filter(id => word(id) && Path.wordOpen(id) && D.advanced[type].groups.some(g => Path.open(g) || JP.srs.card(id)));
+  const advTypes = () => Object.keys(D.advanced).filter(t => advWords(t).length);
+  /* số lần chọn sai gần đây của từng nhóm âm, tính từ lịch sử chung */
+  function weakness() {
+    const out = {};
+    S.events.slice(-500).forEach(e => { if (e.act !== "answer") return; const g = e.m && e.m.group, t = Object.keys(GROUP_KEY).find(k => GROUP_KEY[k] === g || (e.item && e.q === undefined && D.advanced[k].words.includes(e.item))); if (!t) return; out[t] = (out[t] || 0) + (e.ok ? -0.5 : 1); });
+    return out;
+  }
+  function chooseAdvanced(rnd, o) {
+    const types = advTypes(); if (!types.length) return null;
+    const weak = weakness(), recent = [].concat(o.lastAdv || []);
+    const type = types.map(t => [-(Math.max(0, weak[t] || 0)) * 2 + (recent.includes(t) ? 3 + (recent[0] === t ? 2 : 0) : 0) + rnd() * 1.5, t]).sort((a, b) => a[0] - b[0])[0][1];
+    /* còn một phần tư số chuyến dành cho câu đố từ vựng thường, trừ khi nhóm này đang yếu */
+    if (rnd() < .25 && !(weak[type] > 0)) return null;
+    const idx = JP.GC.skillIndex(), lastW = [].concat(o.lastWord || []);
+    const id = shuffle(advWords(type), rnd).sort((a, b) => (lastW.includes(a) - lastW.includes(b)) || (JP.srs.card(b) ? 1 : 0) - (JP.srs.card(a) ? 1 : 0) || JP.GC.tier(a, idx) - JP.GC.tier(b, idx))[0];
+    return {type, word: id};
+  }
+  /* dựng câu đố nhóm âm cho một từ: đáp án đúng và các chữ, cách viết gây nhầm */
+  function advancedSpec(type, id, rnd) {
+    const letters = [...word(id).reading];
+    if (type === "yoon") {
+      const i = letters.findIndex(c => SMALL_Y.includes(c)); if (i < 1) return null;
+      const base = letters[i - 1], small = letters[i], other = shuffle(SMALL_Y.filter(c => c !== small), rnd)[0];
+      return {parts: [base, small], at: i - 1, options: [base, small, other]};
+    }
+    if (type === "tsu") { const i = letters.indexOf("ッ"); if (i < 0) return null; return {hole: i, target: "ッ", options: ["ッ", "ツ", "シ"]}; }
+    if (type === "daku") {
+      const i = letters.findIndex(c => bare(c) !== c); if (i < 0) return null;
+      const ch = letters[i], root = bare(ch), semi = (root + "\u309a").normalize("NFC"), voiced = (root + "\u3099").normalize("NFC");
+      const others = [root, ch === voiced ? semi : voiced].filter(c => c !== ch && kana(c));
+      ["タ", "カ", "サ"].forEach(c => { if (others.length < 2 && c !== ch && c !== root) others.push(c); });
+      return {hole: i, target: ch, options: [ch].concat(others.slice(0, 2))};
+    }
+    const reading = word(id).reading; if (!reading.includes("ー")) return null;
+    const short = reading.replace(/ー/, ""), plain = reading.replace(/ー/g, ""), moved = plain.slice(0, 1) + (reading.indexOf("ー") === 1 ? plain.slice(1) + "ー" : "ー" + plain.slice(1));
+    const options = [...new Set([reading, short, moved, plain, plain + "ー"])].slice(0, 3);
+    return {target: reading, options};
+  }
+
   /* ----- Ba câu đố lấy mảnh năng lượng ----- */
   const hira = ch => { const k = kana(ch); return C.kanaList.find(q => q.script === "hira" && q.ro === k.ro && q.ch.length === 1); };
   function makePuzzle(def, type, rnd, set, target) {
     const spots = shuffle(def.spots, rnd), place = values => spots.slice(0, 3).map(([s, x], i) => ({s, x, v: values[i], used: false}));
     const p = {id: def.id, type, got: false, wrong: 0, seen: false, pos: 0};
+    if (D.advanced[type]) {
+      const s = word(target) && advancedSpec(type, target, rnd); if (!s) return makePuzzle(def, "missing", rnd, set, D.starterWord);
+      Object.assign(p, {word: target, parts: s.parts, at: s.at, hole: s.hole, target: s.target}); p.spots = place(shuffle(s.options, rnd));
+      return p;
+    }
     if (type === "sound" || type === "pair") { p.target = set[Math.floor(rnd() * set.length)]; if (type === "pair" && !hira(p.target)) p.type = "sound"; p.spots = place(shuffle(set, rnd)); }
     else if (type === "confuse") {
       const groups = shuffle(D.confusables.filter(g => g.some(c => L.stage(kana(c).id) > 0 || JP.srs.card(kana(c).id))), rnd);
@@ -119,7 +168,13 @@ JP.island = (() => {
   function create(o = {}) {
     const seed = o.seed || 1 + Math.floor(Math.random() * 2147483000), rnd = seeded(seed); for (let i = 0; i < 4; i++) rnd();
     const set = o.set || chooseSet(rnd, o.lastSet), play = PLAY[o.play] ? o.play : "normal", target = chooseWord(rnd, Object.assign({}, o, {set}));
-    const puzzles = D.puzzles.map((def, i) => { const types = def.types.filter(t => t !== "sign" || learnedWords().length >= 1); const want = (o.types || [])[i]; return makePuzzle(def, want || types[Math.floor(rnd() * types.length)], rnd, set, target); });
+    const adv = o.ja === "starter" || (o.types || [])[2] || o.word ? null : chooseAdvanced(rnd, o);
+    const puzzles = D.puzzles.map((def, i) => {
+      const types = def.types.filter(t => t !== "sign" || learnedWords().length >= 1), want = (o.types || [])[i];
+      if (i === 2 && adv) return makePuzzle(def, adv.type, rnd, set, adv.word);
+      if (i === 2 && D.advanced[want]) return makePuzzle(def, want, rnd, set, o.word || (advWords(want)[0] || D.advanced[want].words[0]));
+      return makePuzzle(def, want || types[Math.floor(rnd() * types.length)], rnd, set, target);
+    });
     const coins = D.coins.flat().concat(D.coinsAlt.flatMap(a => a[Math.floor(rnd() * a.length)])).map(([x, y]) => ({x, y, got: false}));
     const fly = o.butterfly !== undefined ? o.butterfly : Math.floor(rnd() * D.butterfly.length), cp = D.checkpoints[0];
     return {v: 1, run: "i" + seed.toString(36) + "-" + (o.stamp || Date.now().toString(36)), seed, set, word: target, play, ja: o.ja || "auto", assist: play === "relax",
@@ -187,8 +242,20 @@ JP.island = (() => {
       if (p.type === "pair") return Object.assign(a, {label: "Ghép cùng âm", text: "", glyph: hira(p.target).ch + (guided ? " → " + p.target : ""), ro: a.show.ro ? k.ro : ""});
       return Object.assign(a, {label: "Chữ dễ nhầm", text: "", glyph: guided ? p.target : "", ro: k.ro});
     }
+    if (p.type === "yoon") {
+      const ch = p.parts.join(""), k = kana(ch), v = word(p.word), letters = [...v.reading];
+      const a = askFor(w, slot, k.id, p.wrong, false), guided = a.stage === 0 || a.support >= 2;
+      return Object.assign(a, {slot, puzzle: i, label: "Ghép âm ghép", kind: guided ? "match" : "recog", audio: !!voice && !w.mute, say: v.reading, show: {glyph: guided, ro: true, audio: !!voice && !w.mute}, group: "youon",
+        glyph: letters.map((c, j) => (j === p.at || j === p.at + 1) && !guided ? (j - p.at < p.pos ? c : "＿") : c).join(""), ro: k.ro, vi: v.vi, text: ""});
+    }
     const a = wordAsk(w, slot, p.word, p.wrong, voice), v = word(p.word), letters = [...v.reading];
     a.puzzle = i;
+    if (D.advanced[p.type]) {
+      const guided = a.show.glyph, label = D.advanced[p.type].name;
+      Object.assign(a, {label, group: GROUP_KEY[p.type], itemSkill: "read", dim: "reading", text: "", vi: v.vi, ro: v.ro});
+      if (p.type === "long") return Object.assign(a, {glyph: guided ? v.reading : "", text: guided ? "" : v.vi, vi: guided ? v.vi : ""});
+      return Object.assign(a, {glyph: letters.map((c, j) => j === p.hole && !guided ? "＿" : c).join("")});
+    }
     if (p.type === "word") return Object.assign(a, {label: "Ghép từ", glyph: a.show.glyph ? v.reading : letters.map((c, j) => j < p.pos ? c : "＿").join(""), text: "", vi: v.vi});
     if (p.type === "missing") return Object.assign(a, {label: "Chữ còn thiếu", glyph: letters.map((c, j) => j === p.hole && !a.show.glyph ? "＿" : c).join(""), text: "", vi: v.vi});
     return Object.assign(a, {label: "Biển chỉ dẫn", glyph: "", text: v.vi, ro: a.show.glyph ? v.reading + " (" + v.ro + ")" : a.ro});
@@ -247,12 +314,18 @@ JP.island = (() => {
   function pickSymbol(w, n, voice) {
     const p = w.puzzles[n.puzzle], g = p.spots[n.k]; p.seen = true;
     const r = puzzleRequest(w, n.puzzle, voice);
-    if (p.type === "word") {
-      const letters = [...word(p.word).reading], ok = g.v === letters[p.pos];
-      if (!ok) { judge(w, r, g.v, letters[p.pos], false); p.wrong++; return [{type: "wrong", picked: g.v, ro: (kana(g.v) || {}).ro}]; }
+    if (p.type === "word" || p.type === "yoon") {
+      const yoon = p.type === "yoon", letters = yoon ? p.parts : [...word(p.word).reading], ok = g.v === letters[p.pos], full = letters.join("");
+      if (!ok) { judge(w, r, yoon ? letters.slice(0, p.pos).join("") + g.v : g.v, yoon ? full : letters[p.pos], false); p.wrong++; return [{type: "wrong", picked: g.v, ro: (kana(g.v) || {}).ro}]; }
       g.used = true; p.pos++;
       if (p.pos < Math.min(3, letters.length)) return [{type: "letter", ch: g.v, x: n.x}];
-      judge(w, r, word(p.word).reading, word(p.word).reading, true); return solve(w, n.puzzle, n.x);
+      judge(w, r, yoon ? full : word(p.word).reading, yoon ? full : word(p.word).reading, true); return solve(w, n.puzzle, n.x).concat(yoon ? [{type: "built", ch: full}] : []);
+    }
+    if (D.advanced[p.type]) {
+      const reading = word(p.word).reading, fill = v => p.type === "long" ? v : [...reading].map((c, j) => j === p.hole ? v : c).join(""), ok = g.v === p.target;
+      judge(w, r, fill(g.v), reading, ok);
+      if (!ok) { p.wrong++; return [{type: "wrong", picked: fill(g.v), ro: ""}]; }
+      return solve(w, n.puzzle, n.x).concat([{type: "built", ch: reading}]);
     }
     const target = p.type === "missing" ? [...word(p.word).reading][p.hole] : p.type === "sign" ? p.word : p.target;
     const name = v => p.type === "sign" ? word(v).reading : v, ok = g.v === target;
@@ -340,7 +413,7 @@ JP.island = (() => {
     w.puzzles.forEach((z, i) => {
       if (z.got) return; const list = [];
       if (i === 2) list.push(["r0", D.mural[0], "act"]);
-      if (z.type === "word") { const letters = [...word(z.word).reading].slice(0, 3); if (o.wrongFirst) { const bad = z.spots.find(s => s.v !== letters[0]); list.push([bad.s, bad.x, "act"]); } letters.slice(z.pos).forEach(c => { const s = z.spots.find(q => q.v === c && !q.used); list.push([s.s, s.x, "act"]); }); }
+      if (z.type === "word" || z.type === "yoon") { const letters = z.type === "yoon" ? z.parts : [...word(z.word).reading].slice(0, 3); if (o.wrongFirst) { const bad = z.spots.find(s => s.v !== letters[0]); list.push([bad.s, bad.x, "act"]); } letters.slice(z.pos).forEach(c => { const s = z.spots.find(q => q.v === c && !q.used); list.push([s.s, s.x, "act"]); }); }
       else { const target = z.type === "missing" ? [...word(z.word).reading][z.hole] : z.type === "sign" ? z.word : z.target, good = z.spots.find(s => s.v === target); if (o.wrongFirst) { const bad = z.spots.find(s => s.v !== target); list.push([bad.s, bad.x, "act"]); } list.push([good.s, good.x, "act"]); }
       add([1700, 2900, 3500][i], list);
     });
@@ -388,6 +461,6 @@ JP.island = (() => {
     return {next, at: () => i, length: steps.length, steps};
   }
 
-  return {PW, PH, STEP, PLAY, D, AREA, create, chooseSet, chooseWord, openWords, newCount, makePuzzle, surfaces, move: ctl.move, travel: ctl.travel, step, request, puzzleRequest, heard, near, act, answer, collected, stars, goals, reward, save, load, best, plan, pilot, groundY,
+  return {PW, PH, STEP, PLAY, D, AREA, create, chooseAdvanced, advancedSpec, advTypes, weakness, chooseSet, chooseWord, openWords, newCount, makePuzzle, surfaces, move: ctl.move, travel: ctl.travel, step, request, puzzleRequest, heard, near, act, answer, collected, stars, goals, reward, save, load, best, plan, pilot, groundY,
     npcAt, qStep, questDef, questLabel, questRequest, learnedWords, fragments, section, catalog, progress, muralWords, hira, buriedReady, clamOpen};
 })();

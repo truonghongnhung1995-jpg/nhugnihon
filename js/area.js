@@ -15,9 +15,9 @@ JP.area = (() => {
   /* Ghi một lần chọn của yêu cầu r trong khu `game` */
   function judge(w, game, r, picked, correct, ok) {
     if (w.base[r.slot] === undefined && r.stage !== undefined) w.base[r.slot] = r.stage;
-    const kind = r.kind === "word" || r.kind === "apply" ? r.kind : null;
-    L.attempt(w, r.slot, r, {picked, correct, ok, game, heard: !!w.heard[r.slot], itemSkill: kind ? "vocab" : undefined, hint: r.support > 0,
-      mistake: {ask: kind === "apply" ? "Lời nhờ: " + r.say : kind === "word" ? "Chọn đúng từ: " + (r.text || r.say) : r.kind === "listen" && !r.ro ? "Nghe âm rồi tìm chữ" : "Tìm chữ đọc là " + (kana(r.ch) || {}).ro, show: r.text || r.ro || "", picked: String(picked), correct: String(correct), why: String(correct), kind: "mc"}});
+    const kind = r.kind === "word" || r.kind === "apply" || r.itemSkill ? r.kind : null;
+    L.attempt(w, r.slot, r, {picked, correct, ok, game, heard: !!w.heard[r.slot], itemSkill: r.itemSkill || (kind ? "vocab" : undefined), dim: r.dim, hint: r.support > 0,
+      mistake: {ask: kind === "apply" ? "Lời nhờ: " + r.say : kind === "word" ? "Chọn đúng từ: " + (r.text || r.say) : r.kind === "listen" && !r.ro ? "Nghe âm rồi tìm chữ" : "Tìm chữ đọc là " + (kana(r.ch) || {}).ro, show: r.text || r.ro || "", picked: String(picked), correct: String(correct), why: String(correct), kind: "mc", group: r.group || undefined}});
     if (!ok) w.stats.wrong++;
   }
   /* Âm không phát được thì chuyển sang romaji, không đánh giá phần nghe */

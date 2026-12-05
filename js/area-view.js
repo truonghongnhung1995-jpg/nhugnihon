@@ -12,7 +12,7 @@ JP.areaView = cfg => {
   const svg = body => `<svg class="fr-svg" viewBox="0 0 32 32" aria-hidden="true">${body}</svg>`;
   const tri = d => svg(`<path d="${d}" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>`);
   const ICON = {
-    left: tri("M21 7L9 16l12 9z"), right: tri("M11 7l12 9-12 9z"), jump: tri("M7 21l9-12 9 12z"),
+    left: tri("M21 7L9 16l12 9z"), right: tri("M11 7l12 9-12 9z"), jump: tri("M7 21l9-12 9 12z"), down: tri("M7 11l9 12 9-12z"),
     pause: svg(`<rect x="8" y="7" width="5.5" height="18" rx="2.5" fill="currentColor"/><rect x="18.5" y="7" width="5.5" height="18" rx="2.5" fill="currentColor"/>`),
     /* tương tác: viên đá ngôn ngữ phát sáng */
     act: svg(`<path d="M16 7c6 0 9 6 9 11 0 5-4 8-9 8s-9-3-9-8c0-5 3-11 9-11z" fill="#fffaf0" stroke="currentColor" stroke-width="2.4"/><path d="M16 12l1.8 4.2 4.2 1.8-4.2 1.8L16 24l-1.8-4.2L10 18l4.2-1.8z" fill="currentColor"/><path d="M16 1.5v3M5.5 5.5l2.2 2.2M26.5 5.5l-2.2 2.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`)
@@ -27,13 +27,13 @@ JP.areaView = cfg => {
 
   function learningRows(world) {
     const by = {}; Object.values(world.traces).forEach(tr => { const r = by[tr.id] || (by[tr.id] = {n: 0, ok: 0, kinds: new Set()}); r.n++; if (tr.first) r.ok++; r.kinds.add(KINDS[tr.kind] || tr.kind); });
-    const rows = Object.entries(by).map(([id, r]) => { const it = C.item(id), name = C.vocab[id] ? `<b class="jp">${u.esc(C.vocab[id].reading)}</b> ${u.esc(C.vocab[id].vi)}` : `<b class="jp">${u.esc(it.ch)}</b> ${it.ro}`; return `<div class="lvl-row"><span>${name}</span><span class="small">đúng ngay ${r.ok}/${r.n} · ${[...r.kinds].join(", ")}</span></div>`; });
+    const rows = Object.entries(by).map(([id, r]) => { const it = C.item(id) || {ch: id, ro: ""}, name = C.vocab[id] ? `<b class="jp">${u.esc(C.vocab[id].reading)}</b> ${u.esc(C.vocab[id].vi)}` : `<b class="jp">${u.esc(it.ch)}</b> ${it.ro}`; return `<div class="lvl-row"><span>${name}</span><span class="small">đúng ngay ${r.ok}/${r.n} · ${[...r.kinds].join(", ")}</span></div>`; });
     return rows.join("") || `<p class="muted small">Lượt này chưa có lượt chọn nào được ghi.</p>`;
   }
 
   function play(root, world, fresh) {
     stop(); JP.timer.set("practice"); document.body.classList.add("forest-playing");
-    root.innerHTML = `<div class="fr-wrap ${cfg.wrapClass || ""}">
+    root.innerHTML = `<div class="fr-wrap ${cfg.wrapClass || ""}${cfg.overlay ? " fr-full" : ""}">
       <div class="fr-hud"><button class="fr-icon" id="frPause" aria-label="Tạm dừng">${ICON.pause}</button>
         <div class="fr-ask" id="frAsk" hidden><span class="fr-label" id="frLabel"></span><span class="fr-q"><b class="jp" lang="ja" id="frGlyph"></b><b id="frRo"></b></span><button class="fr-icon" id="frSay" aria-label="Nghe lại">${JP.ICON_SPK}</button></div>
         <div class="fr-bag"><span class="fr-stones" id="frStones" aria-label="${cfg.bagLabel}"></span><span class="fr-coins num" id="frCoins"></span></div></div>
@@ -41,19 +41,20 @@ JP.areaView = cfg => {
       <div class="fr-stage"><canvas id="frCv" role="img" aria-label="${cfg.aria}"></canvas><div class="fr-over" id="frOver" hidden></div><div class="fr-msg" id="frMsg" aria-live="polite"></div>
         <form class="fr-type" id="frType" hidden autocomplete="off"><label for="frIn">Cách đọc (chữ Latinh)</label><div class="row"><input id="frIn" type="text" maxlength="8" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn primary" type="submit">Đọc</button></div></form></div>
       <div class="fr-pad"><div class="fr-group"><button class="fr-key" data-k="left" aria-label="Sang trái">${ICON.left}</button><button class="fr-key" data-k="right" aria-label="Sang phải">${ICON.right}</button></div>
-        <div class="fr-group"><button class="fr-key act" id="frAct" aria-label="Tương tác" disabled>${ICON.act}</button><button class="fr-key jump" data-k="jump" aria-label="Nhảy">${ICON.jump}</button></div></div>
-      <p class="muted small fr-help">A D hoặc ← → để đi · Space để nhảy · E để tương tác · Esc để tạm dừng</p></div>`;
+        <div class="fr-group"><button class="fr-key act" id="frAct" aria-label="Tương tác" disabled>${ICON.act}</button>${cfg.down ? `<button class="fr-key down" data-k="down" aria-label="Leo xuống">${ICON.down}</button>` : ""}<button class="fr-key jump" data-k="jump" aria-label="${cfg.down ? "Nhảy, leo lên" : "Nhảy"}">${ICON.jump}</button></div></div>
+      <p class="muted small fr-help">A D hoặc ← → để đi · Space để nhảy${cfg.down ? " và leo lên · S hoặc ↓ để leo xuống" : ""} · E để tương tác · Esc để tạm dừng</p></div>`;
     const cv = u.$("#frCv", root), ctx = cv.getContext("2d", {alpha: false}), art = cfg.art(world), draw = cfg.painter(ctx, art);
     const view = Object.assign({vw: 480, vh: 480, camX: 0, camY: 0, calm: reduced(), fx: [], bounce: 0, chestT: 0, openT: 0, stride: 0, stepAt: 0, anim: "idle", gold: null, req: null}, cfg.view(world));
     const finds = [];
-    const keys = {left: false, right: false, jump: false, held: false};
+    const keys = {left: false, right: false, down: false, jump: false, held: false};
     const stats = {frames: 0, drawn: 0, total: 0, worst: 0, long: 0};
     let paused = false, last = 0, acc = 0, msgTimer = 0, shown = "", askKey = "", skip = false, winAt = 0, ending = false, lastDraw = 0, maxDpr = 2, tickAt = 0, rate = {t: 0, n: 0};
     const quest = !!cfg.quest(world);
     const fit = () => {
       const wrap = cv.parentNode, wide = window.innerWidth >= 900, w = Math.min(960, wrap.clientWidth || 360), room = Math.max(300, Math.min(wide ? 560 : 700, window.innerHeight - (wide ? 190 : 170) - (quest ? 36 : 0)));
       /* khu có thể tự chọn chiều cao khung và độ phóng; mặc định giữ như Rừng chữ cái */
-      const own = cfg.frame && cfg.frame(w, room, wide), h = own ? own.h : room;
+      const avail = Math.floor(window.innerHeight - Math.max(0, wrap.getBoundingClientRect().top + window.scrollY) - 6);
+      const own = cfg.frame && cfg.frame(w, room, wide, avail), h = own ? own.h : room;
       let k = h / 480, vw = w / k; if (own) { k = own.k; vw = w / k; } else { if (vw < 350) { k = w / 350; vw = 350; } if (vw > 920) { k = w / 920; vw = 920; } }
       view.vw = vw; view.vh = h / k; const dpr = Math.min(maxDpr, window.devicePixelRatio || 1) * (view.calm ? .75 : 1);
       cv.style.width = w + "px"; cv.style.height = h + "px"; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
@@ -61,7 +62,7 @@ JP.areaView = cfg => {
     const aim = () => { if (cfg.aim) return cfg.aim(world, view); const p = world.p; return [Math.max(0, Math.min(D.width - view.vw, p.x - view.vw * .42 + p.face * 46)), Math.min(480 - view.vh, p.y - view.vh * .5)]; };
     const msg = (t, ms = 3200) => { const el = u.$("#frMsg", root); if (!el) return; el.textContent = t; el.classList.toggle("on", !!t); clearTimeout(msgTimer); if (t) msgTimer = setTimeout(() => { el.textContent = ""; el.classList.remove("on"); }, ms); };
     const burst = (x, y, n, colors, kind = "star", up = 120) => { if (view.calm) n = Math.ceil(n / 4); for (let i = 0; i < n && view.fx.length < 120; i++) view.fx.push({kind, x, y, vx: (Math.random() - .5) * 190, vy: -Math.random() * up - 20, g: kind === "confetti" ? 180 : 260, rot: Math.random() * 6, vr: (Math.random() - .5) * 9, r: 3 + Math.random() * 5, color: colors[i % colors.length], life: .7 + Math.random() * .6, max: 1.3}); };
-    const voice = () => Snd.voiceOk() || !!JP.speech.recorded(world.set[0]);
+    const voice = () => Snd.voiceOk() || !!JP.speech.recorded(world.set[0]); const sec = () => cfg.checkpointMsg || "Đèn sáng: nếu rơi, Mochi quay lại đây.";
     const reqNow = () => F.request(world, voice());
     /* đang ở trên không thì giữ nguyên yêu cầu, tránh đổi qua đổi lại */
     const current = () => { if (world.p.on || !view.req) view.req = reqNow(); return view.req; };
@@ -80,8 +81,8 @@ JP.areaView = cfg => {
       if (label) { const q = u.$("#frQuest", root); q.textContent = label; q.title = label; }
     }
     const over = html => { const o = u.$("#frOver", root); o.hidden = !html; o.innerHTML = html || ""; return o; };
-    const resume = () => { paused = false; last = 0; keys.left = keys.right = keys.jump = keys.held = false; over(""); };
-    const card = (html, wire) => { paused = true; keys.left = keys.right = keys.jump = keys.held = false; const o = over(`<div class="card fr-card">${html}</div>`); if (wire) wire(o); const b = o.querySelector("button.primary"); if (b) b.focus({preventScroll: true}); return o; };
+    const resume = () => { paused = false; last = 0; keys.left = keys.right = keys.down = keys.jump = keys.held = false; over(""); };
+    const card = (html, wire) => { paused = true; keys.left = keys.right = keys.down = keys.jump = keys.held = false; const o = over(`<div class="card fr-card">${html}</div>`); if (wire) wire(o); const b = o.querySelector("button.primary"); if (b) b.focus({preventScroll: true}); return o; };
     function pauseMenu() {
       if (world.done) return; F.save(world); Snd.pause();
       const v = Snd.vol(), slider = (k, label) => `<label class="fr-slider">${label}<input type="range" min="0" max="100" step="5" value="${Math.round(v[k] * 100)}" data-vol="${k}"></label>`;
@@ -112,15 +113,15 @@ JP.areaView = cfg => {
         <p class="eyebrow">Tiếng Nhật trong lượt này</p>${learningRows(world)}<p class="muted small">Đây là bằng chứng trong trò chơi, chưa phải mức thành thạo. Sao chỉ tính kết quả chơi.</p>${r.extra || ""}
         <button class="btn primary" id="frAgain">${r.again}</button><a class="btn" href="#${cfg.route}/collection">Xem bộ sưu tập</a><a class="btn" href="#adventure">Về Piggy Adventure</a>`, o => { o.querySelector("#frAgain").onclick = () => cfg.start(root); });
     }
-    const api = {world, view, msg, burst, card, resume, keys, finds, root, kanaCard, speakReq, focusInput() { keys.left = keys.right = keys.jump = keys.held = false; const i = u.$("#frIn", root); if (i) i.focus(); }, clearInput() { const i = u.$("#frIn", root); if (i) { i.value = ""; i.blur(); } }, dirty() { shown = ""; }};
+    const api = {world, view, msg, burst, card, resume, keys, finds, root, kanaCard, speakReq, focusInput() { keys.left = keys.right = keys.down = keys.jump = keys.held = false; const i = u.$("#frIn", root); if (i) i.focus(); }, clearInput() { const i = u.$("#frIn", root); if (i) { i.value = ""; i.blur(); } }, dirty() { shown = ""; }};
     function common(e) {
       const p = world.p, cx = p.x + PW / 2;
       if (e.type === "jump") Snd.sfx("jump");
       else if (e.type === "land") { burst(cx, p.y + PH, e.hard ? 7 : 3, ["#ead9c4", "#fff"], "star", 40); if (e.hard) Snd.sfx("land"); }
       else if (e.type === "bounce") { Snd.sfx("bounce"); view.bounce = .3; burst(cx, p.y + PH, 10, ["#ffc1d4", "#fff"]); }
       else if (e.type === "coin") { Snd.sfx("coin"); burst(e.x, e.y, 6, ["#ffe27a", "#fff6c8"]); }
-      else if (e.type === "checkpoint") { Snd.sfx("lantern"); F.save(world); const [x, s] = D.checkpoints[e.i]; burst(x, F.groundY(s) - 50, 14, ["#ffe9a8", "#ffb85c"]); msg("Đèn sáng: nếu rơi, Mochi quay lại đây."); }
-      else if (e.type === "respawn") { Snd.sfx("splash"); msg("Tõm! Về lại đèn gần nhất, không mất gì."); view.camX = aim()[0]; view.camY = aim()[1]; }
+      else if (e.type === "checkpoint") { Snd.sfx("lantern"); F.save(world); const [x, s] = D.checkpoints[e.i]; burst(x, F.groundY(s) - 50, 14, ["#ffe9a8", "#ffb85c"]); msg(sec()); }
+      else if (e.type === "respawn") { Snd.sfx(cfg.fallSfx || "splash"); msg(cfg.fallMsg || "Tõm! Về lại đèn gần nhất, không mất gì."); view.camX = aim()[0]; view.camY = aim()[1]; }
       else if (e.type === "offer-assist") card(`<h2>Đoạn này khó nhỉ?</h2><p>Bật trợ giúp: bệ rộng hơn và bệ di chuyển chậm lại.</p><button class="btn primary" id="frYes">Bật trợ giúp</button><button class="btn" id="frNo">Tự thử tiếp</button>`, o => { o.querySelector("#frYes").onclick = () => { world.assist = true; F.save(world); resume(); }; o.querySelector("#frNo").onclick = () => { world.stats.fallsHere = -99; resume(); }; });
       else if (e.type === "npc") { Snd.sfx("talk"); msg(`${D.npcNames[e.npc]}: ${e.text}`, 5200); }
       else if (e.type === "quest") { if (e.done) { Snd.sfx("quest"); burst(cx, p.y - 10, 30, ["#ffe27a", "#fff", "#c9b6ff"], "confetti", 150); } shown = ""; F.save(world); }
@@ -146,7 +147,7 @@ JP.areaView = cfg => {
       ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => b.addEventListener(n, e => { if (fingers.delete(e.pointerId) && !fingers.size) { b.classList.remove("on"); press(k, false); } }));
       b.addEventListener("contextmenu", e => e.preventDefault());
     });
-    const MAPK = {ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", Space: "jump", ArrowUp: "jump", KeyW: "jump"};
+    const MAPK = {ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", Space: "jump", ArrowUp: "jump", KeyW: "jump"}; if (cfg.down) Object.assign(MAPK, {ArrowDown: "down", KeyS: "down"});
     const onKey = e => {
       if (e.code === "Escape") { if (e.type === "keydown") { e.preventDefault(); if (paused) { Snd.unlock(); resume(); } else pauseMenu(); } return; }
       if (paused || world.done) return;
@@ -174,7 +175,7 @@ JP.areaView = cfg => {
         while (acc >= STEP) {
           if (!world.done) {
             const auto = run.auto && run.auto();
-            const input = auto || keys;
+            const input = auto || keys; if (cfg.auto && auto) cfg.auto(world, input);
             handle(F.step(world, input, STEP)); if (!auto) keys.jump = false;
             if (world.p.on && world.p.vx) { view.stride += Math.abs(world.p.vx) * STEP; if (view.stride - view.stepAt > 62 && Math.abs(world.p.vx) > 80) { view.stepAt = view.stride; Snd.sfx("step"); if (!view.calm) burst(world.p.x + PW / 2 - world.p.face * 8, world.p.y + PH, 1, ["#ead9c4"], "star", 25); } }
           }
