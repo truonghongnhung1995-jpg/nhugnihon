@@ -43,7 +43,7 @@ JP.areaView = cfg => {
       <div class="fr-pad"><div class="fr-group"><button class="fr-key" data-k="left" aria-label="Sang trái">${ICON.left}</button><button class="fr-key" data-k="right" aria-label="Sang phải">${ICON.right}</button></div>
         <div class="fr-group"><button class="fr-key act" id="frAct" aria-label="Tương tác" disabled>${ICON.act}</button>${cfg.down ? `<button class="fr-key down" data-k="down" aria-label="Leo xuống">${ICON.down}</button>` : ""}<button class="fr-key jump" data-k="jump" aria-label="${cfg.down ? "Nhảy, leo lên" : "Nhảy"}">${ICON.jump}</button></div></div>
       <p class="muted small fr-help">A D hoặc ← → để đi · Space để nhảy${cfg.down ? " và leo lên · S hoặc ↓ để leo xuống" : ""} · E để tương tác · Esc để tạm dừng</p></div>`;
-    const cv = u.$("#frCv", root), ctx = cv.getContext("2d", {alpha: false}), art = cfg.art(world), draw = cfg.painter(ctx, art);
+    const cv = u.$("#frCv", root), ctx = cv.getContext("2d", {alpha: false}); let art = cfg.art(world), draw = cfg.painter(ctx, art), scale = 1, checkAt = 0;
     const view = Object.assign({vw: 480, vh: 480, camX: 0, camY: 0, calm: reduced(), fx: [], bounce: 0, chestT: 0, openT: 0, stride: 0, stepAt: 0, anim: "idle", gold: null, req: null}, cfg.view(world));
     const finds = [];
     const keys = {left: false, right: false, down: false, jump: false, held: false};
@@ -57,8 +57,11 @@ JP.areaView = cfg => {
       const own = cfg.frame && cfg.frame(w, room, wide, avail), h = own ? own.h : room;
       let k = h / 480, vw = w / k; if (own) { k = own.k; vw = w / k; } else { if (vw < 350) { k = w / 350; vw = 350; } if (vw > 920) { k = w / 920; vw = 920; } }
       view.vw = vw; view.vh = h / k; const dpr = Math.min(maxDpr, window.devicePixelRatio || 1) * (view.calm ? .75 : 1);
-      cv.style.width = w + "px"; cv.style.height = h + "px"; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+      cv.style.width = w + "px"; cv.style.height = h + "px"; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0); scale = k * dpr;
     };
+    /* trình duyệt thu hồi bộ nhớ đồ họa (hay gặp khi chuyển ứng dụng) thì khung bị đặt lại và hình vẽ sẵn bị xóa trắng: vẽ lại hết */
+    const rebuild = () => { if (!run || run.world !== world) return; art = run.art = cfg.art(world); draw = cfg.painter(ctx, art); stats.rebuilt = (stats.rebuilt || 0) + 1; fit(); };
+    cv.addEventListener("contextrestored", rebuild);
     const aim = () => { if (cfg.aim) return cfg.aim(world, view); const p = world.p; return [Math.max(0, Math.min(D.width - view.vw, p.x - view.vw * .42 + p.face * 46)), Math.min(480 - view.vh, p.y - view.vh * .5)]; };
     const msg = (t, ms = 3200) => { const el = u.$("#frMsg", root); if (!el) return; el.textContent = t; el.classList.toggle("on", !!t); clearTimeout(msgTimer); if (t) msgTimer = setTimeout(() => { el.textContent = ""; el.classList.remove("on"); }, ms); };
     const burst = (x, y, n, colors, kind = "star", up = 120) => { if (view.calm) n = Math.ceil(n / 4); for (let i = 0; i < n && view.fx.length < 120; i++) view.fx.push({kind, x, y, vx: (Math.random() - .5) * 190, vy: -Math.random() * up - 20, g: kind === "confetti" ? 180 : 260, rot: Math.random() * 6, vr: (Math.random() - .5) * 9, r: 3 + Math.random() * 5, color: colors[i % colors.length], life: .7 + Math.random() * .6, max: 1.3}); };
@@ -191,6 +194,7 @@ JP.areaView = cfg => {
       /* máy không vẽ kịp thì giảm dần độ phân giải khung vẽ (không bớt nội dung) */
       if (!paused && dt && maxDpr > 1 && stats.frames > 600) { /* bỏ qua khoảng 10 giây đầu còn đang dựng hình; chỉ hạ khi chậm hai đợt liền */ rate.t += dt; rate.n++; if (rate.t > 2) { rate.slow = rate.n / rate.t < 48 ? (rate.slow || 0) + 1 : 0; if (rate.slow >= 2) { rate.slow = 0; maxDpr = Math.max(1, Math.min(maxDpr, window.devicePixelRatio || 1) - .35); fit(); stats.scaled = maxDpr; } rate.t = 0; rate.n = 0; } }
       stats.frames++;
+      if (now - checkAt > 700) { checkAt = now; if (ctx.getTransform && Math.abs(ctx.getTransform().a - scale) > .001) rebuild(); }
       skip = view.calm && now - lastDraw < 31; if (!skip) { lastDraw = now; draw(world, view, now); stats.drawn++; const ms = performance.now() - t0; stats.total += ms; stats.worst = Math.max(stats.worst, ms); }
       hud();
       const n = F.near(world), act = u.$("#frAct", root); if (act) { const off = !n || paused; if (act.disabled !== off) act.disabled = off; const label = n ? n.label : "Tương tác"; if (act.getAttribute("aria-label") !== label) act.setAttribute("aria-label", label); }

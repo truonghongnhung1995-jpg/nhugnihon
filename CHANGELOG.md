@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.1 (2026-12-06)
+### Sửa
+- Ba khu Piggy Adventure: khi trình duyệt thu hồi bộ nhớ đồ họa, màn chơi có thể bị đen và mất hình; nay tự vẽ lại.
+
 ## 1.27.0 (2026-12-06)
 Khu thứ ba **Kanji Mountain – Núi Kanji** (chơi thử) và hoàn thiện Katakana Island. Chi tiết: `BAO-CAO-1.27.0-KANJI.md`, `BAO-CAO-1.27.0-KATAKANA.md`.
 

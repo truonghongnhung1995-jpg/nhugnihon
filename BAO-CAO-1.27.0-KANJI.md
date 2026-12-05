@@ -86,5 +86,8 @@ Chế độ thường gần bằng trang trống. Chế độ giảm hiệu ứn
 - Chế độ khám phá riêng chưa làm (mọi lượt vốn không tính giờ).
 - Nội dung tiếng Nhật chưa được người bản ngữ rà (giữ nhãn trong app).
 
+## 7b. Bản vá 1.27.1 (sau khi đẩy)
+Khi thử nâng cấp trên link trong trình duyệt của app Claude (khung đang bị che lúc cập nhật), màn Núi bị đen một phần và mất hình: trình duyệt đã thu hồi bộ nhớ đồ họa và trò chơi không vẽ lại. Tải lại thì đúng. 1.27.1 tự phát hiện và vẽ lại cho cả ba khu; thêm 1 kiểm thử mô phỏng (Núi 15/15, Đảo 24/24, Rừng 17/17 tại máy). **Chưa tái hiện được trên điện thoại thật.**
+
 ## 8. Quay lại 1.26.0
 Đưa mã cũ lên; dữ liệu học không đổi. Lượt dở của núi nằm riêng ở `localStorage` (`jp-mountain`). Nên xuất dữ liệu (.json) trước khi cập nhật.
