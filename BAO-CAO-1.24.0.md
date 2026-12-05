@@ -1,6 +1,6 @@
 # Báo cáo bản 1.24.0: nâng cấp Hiragana Forest (2026-12-05)
 
-**Trạng thái: đã làm ở máy, CHƯA đẩy lên link, CHƯA nghiệm thu.** Mọi lượt chơi dưới đây do chương trình tự điều khiển; chưa có người chơi, chưa thử điện thoại thật. Chỉ làm Hiragana Forest.
+**Trạng thái: đã đẩy lên link ngày 2026-12-05, CHƯA nghiệm thu.** Trên link: `tools/test.html` 105/105 (Edge không giao diện); trong trình duyệt của app Claude (hồ sơ mới) khu rừng mở và vào chơi được, tải đủ 202 tệp offline, không ghi nhận lỗi trang. Nâng cấp giữ dữ liệu chỉ thử trên máy chủ tại máy, chưa thử lại trên link. Mọi lượt chơi dưới đây do chương trình tự điều khiển; chưa có người chơi, chưa thử điện thoại thật. Chỉ làm Hiragana Forest.
 
 ## 1. Đã nâng cấp
 - **Công tắc bí mật (2):** một cái hiện đường lá súng qua sông, một cái dựng dây leo lên hốc cây. Có nét mờ và đốm sáng dẫn đường, hoạt ảnh và âm thanh.

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.24.0 (2026-12-05, chưa đẩy lên link)
+## 1.24.0 (2026-12-05, đã đẩy lên link)
 Nâng cấp chiều sâu Hiragana Forest. Chi tiết: `BAO-CAO-1.24.0.md`.
 
 ### Thêm
