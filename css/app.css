@@ -851,7 +851,10 @@ body.forest-playing .view > * { max-width: 960px; }
 /* Hiragana Forest 1.24.0 */
 .fr-q { display: flex; align-items: baseline; gap: .4rem; justify-content: flex-end; flex: 1; min-width: 0; }
 .fr-ask.long .fr-label { display: none; }
-.fr-ask.long .fr-q { justify-content: center; }
+.fr-ask.long .fr-q { justify-content: center; flex-direction: column; align-items: center; gap: 0; overflow: hidden; }
+.fr-ask.long .fr-q b { white-space: nowrap; line-height: 1.25; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.fr-ask.long .fr-q #frRo { font-size: .74rem; font-weight: 600; }
+.fr-ask.long .fr-q b:empty { display: none; }
 .fr-ask.long .fr-q b.jp { font-size: 1.02rem; white-space: nowrap; }
 .fr-quest { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .76rem; line-height: 1.25; padding: .28rem .7rem; border-radius: 12px; background: rgba(255,214,94,.22); font-weight: 600; }
 .fr-type { position: absolute; left: 50%; top: .6rem; transform: translateX(-50%); z-index: 3; display: grid; gap: .25rem; padding: .55rem .7rem; border-radius: 16px; background: rgba(255,255,255,.96); box-shadow: 0 6px 16px rgba(80,55,130,.25); color: #2d2a3f; font-size: .78rem; }

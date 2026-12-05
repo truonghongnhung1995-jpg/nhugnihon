@@ -72,7 +72,7 @@ JP.areaView = cfg => {
       const key = JSON.stringify([r && [r.slot, r.glyph, r.ro, r.text, r.vi, r.label, r.kind], bag, F.collected(world), label, world.mute]);
       if (key === shown) return; shown = key;
       const box = u.$("#frAsk", root); box.hidden = !r;
-      if (r) { u.$("#frLabel", root).textContent = r.label; u.$("#frGlyph", root).textContent = r.glyph || r.text || ""; u.$("#frRo", root).textContent = [r.ro, r.vi].filter(Boolean).join(" · ") || (r.glyph || r.text ? "" : "nghe âm"); u.$("#frSay", root).hidden = !r.audio; box.classList.toggle("long", (r.text || "").length > 5); }
+      if (r) { u.$("#frLabel", root).textContent = r.label; u.$("#frGlyph", root).textContent = r.glyph || r.text || ""; u.$("#frRo", root).textContent = [r.ro, r.vi].filter(Boolean).join(" · ") || (r.glyph || r.text ? "" : "nghe âm"); u.$("#frSay", root).hidden = !r.audio; const main = r.glyph || r.text || "", side = [r.ro, r.vi].filter(Boolean).join(" · "); box.classList.toggle("long", (r.text || "").length > 5 || (main.length > 2 && side.length > 2)); }
       u.$("#frStones", root).innerHTML = bag;
       u.$("#frCoins", root).textContent = F.collected(world) + " xu";
       if (label) { const q = u.$("#frQuest", root); q.textContent = label; q.title = label; }
