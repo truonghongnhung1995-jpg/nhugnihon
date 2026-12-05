@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.23.0 (2026-12-05, chưa đẩy lên link)
+## 1.23.0 (2026-12-05, đã đẩy lên link)
 Piggy Adventure, bản chơi thử chiều sâu: **Hiragana Forest – Rừng chữ cái** (một khu vực duy nhất).
 
 ### Thêm

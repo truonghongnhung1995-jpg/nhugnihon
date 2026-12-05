@@ -1,6 +1,6 @@
 # Báo cáo bản 1.23.0: Hiragana Forest – Rừng chữ cái (2026-12-05)
 
-**Trạng thái: đã làm xong ở máy, CHƯA đẩy lên link, CHƯA nghiệm thu.** Mọi lượt chơi trọn dưới đây do chương trình tự điều khiển; chưa có người chơi và chưa thử điện thoại thật.
+**Trạng thái: đã đẩy lên link ngày 2026-12-05, CHƯA nghiệm thu.** Trên link: `tools/test.html` 97/97 (Edge không giao diện); trong trình duyệt của app Claude nâng cấp 1.22.0 → 1.23.0 giữ nguyên dữ liệu mẫu, 198 tệp offline, khu rừng mở và vào chơi được. Mọi lượt chơi trọn dưới đây do chương trình tự điều khiển; chưa có người chơi và chưa thử điện thoại thật.
 
 Đợt này chỉ làm một khu vực. Chưa làm 5 khu vực còn lại, Guardian Challenge hay màn tiếp theo.
 
