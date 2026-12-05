@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.26.0 (2026-12-06, chưa đẩy)
+## 1.26.0 (2026-12-06, đã đẩy lên link)
 Katakana Island: đổi hình, camera và cách chọn chữ. Chi tiết: `BAO-CAO-1.26.0.md`.
 
 ### Đổi

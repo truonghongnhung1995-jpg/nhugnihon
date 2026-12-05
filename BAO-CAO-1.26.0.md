@@ -1,6 +1,6 @@
 # Báo cáo bản 1.26.0: Katakana Island đổi hình, camera và cách chọn chữ (2026-12-06)
 
-**Trạng thái: làm xong và tự kiểm tại máy, CHƯA đẩy lên link, CHƯA nghiệm thu.** Link vẫn là 1.25.0. Mọi lượt chơi, ảnh và video đều do chương trình tự điều khiển trên máy tính (khung điện thoại 390×844 và máy tính 1366×768); chưa có người chơi, chưa thử điện thoại thật.
+**Trạng thái: đã đẩy lên link ngày 2026-12-06, CHƯA nghiệm thu.** Trên link: đảo 20/20, rừng 17/17 (phần còn lại không chạy lại); trong trình duyệt của app Claude nâng cấp 1.25.0 → 1.26.0 giữ nguyên dữ liệu mẫu, đủ 210 tệp offline, mở tiếp được lượt đảo đang dở. Mọi lượt chơi, ảnh và video đều do chương trình tự điều khiển trên máy tính (khung điện thoại 390×844 và máy tính 1366×768); chưa có người chơi, chưa thử điện thoại thật.
 
 Chỉ sửa Katakana Island. Không đổi bản đồ, luật và hình của Hiragana Forest; không đổi phông chữ Nhật, biểu tượng thương hiệu; chưa làm Kanji Mountain.
 
