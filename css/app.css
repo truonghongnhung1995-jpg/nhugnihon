@@ -847,3 +847,20 @@ body.forest-playing .view > * { max-width: 960px; }
 .fr-key.on, .fr-key:active { transform: translateY(3px) scale(.97); box-shadow: 0 2px 5px rgba(80,55,130,.25); }
 .fr-help { display: none; text-align: center; margin: 0; }
 @media (min-width: 900px) { .fr-help { display: block; } .fr-key { width: 54px; height: 54px; } .fr-key.jump { width: 60px; height: 60px; } }
+
+/* Hiragana Forest 1.24.0 */
+.fr-q { display: flex; align-items: baseline; gap: .4rem; justify-content: flex-end; flex: 1; min-width: 0; }
+.fr-ask.long .fr-label { display: none; }
+.fr-ask.long .fr-q { justify-content: center; }
+.fr-ask.long .fr-q b.jp { font-size: 1.02rem; white-space: nowrap; }
+.fr-quest { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .76rem; line-height: 1.25; padding: .28rem .7rem; border-radius: 12px; background: rgba(255,214,94,.22); font-weight: 600; }
+.fr-type { position: absolute; left: 50%; top: .6rem; transform: translateX(-50%); z-index: 3; display: grid; gap: .25rem; padding: .55rem .7rem; border-radius: 16px; background: rgba(255,255,255,.96); box-shadow: 0 6px 16px rgba(80,55,130,.25); color: #2d2a3f; font-size: .78rem; }
+.fr-type[hidden] { display: none; }
+.fr-type input { width: 7.5rem; font-size: 1.1rem; padding: .35rem .6rem; border-radius: 10px; border: 2px solid #bda9f5; color: #2d2a3f; background: #fff; }
+.fr-goals { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; text-align: left; }
+.fr-goals li { display: flex; justify-content: space-between; gap: .5rem; padding: .3rem .6rem; border-radius: 10px; border: 1.5px dashed var(--line); font-size: .85rem; }
+.fr-goals li.on { border-style: solid; border-color: #e8b73e; background: rgba(255,214,94,.2); font-weight: 700; }
+.fr-shelf { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+.fr-item { display: grid; justify-items: center; align-content: start; gap: .2rem; padding: .6rem; text-align: center; border-radius: 16px; background: var(--card, #fff); border: 1px solid var(--line); }
+.fr-item canvas { width: 72px; height: 72px; }
+.fr-item.off { border-style: dashed; }

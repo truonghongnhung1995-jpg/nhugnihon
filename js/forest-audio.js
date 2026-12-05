@@ -47,24 +47,48 @@ JP.forestAudio = (() => {
     chest: t => [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(buses.sfx, f, t + i * 0.07, 0.4, {type: "triangle", gain: 0.13})),
     lantern: t => [659, 988].forEach((f, i) => tone(buses.sfx, f, t + i * 0.1, 0.5, {gain: 0.13})),
     bridge: t => { [262, 330, 392, 523, 659].forEach((f, i) => tone(buses.sfx, f, t + i * 0.12, 0.9, {gain: 0.13, attack: 0.05})); tone(buses.sfx, 600, t, 1.1, {to: 2400, gain: 0.05}); },
+    step: t => tone(buses.sfx, 170 + (st.events % 3) * 22, t, 0.05, {to: 90, type: "triangle", gain: 0.06}),
+    crystal: t => [1319, 1760, 2093].forEach((f, i) => tone(buses.sfx, f, t + i * 0.06, 0.28, {gain: 0.1})),
+    item: t => [784, 988, 1175, 1568].forEach((f, i) => tone(buses.sfx, f, t + i * 0.08, 0.45, {type: "triangle", gain: 0.12})),
+    secret: t => [440, 554, 659, 880, 1109].forEach((f, i) => tone(buses.sfx, f, t + i * 0.13, 0.7, {gain: 0.1, attack: 0.04})),
+    switch: t => { tone(buses.sfx, 180, t, 0.12, {to: 90, type: "square", gain: 0.12}); [392, 523, 784].forEach((f, i) => tone(buses.sfx, f, t + 0.14 + i * 0.1, 0.5, {gain: 0.11})); },
+    flutter: t => [1568, 2093].forEach((f, i) => tone(buses.sfx, f, t + i * 0.07, 0.16, {gain: 0.06})),
+    talk: t => [520, 660, 590].forEach((f, i) => tone(buses.sfx, f, t + i * 0.07, 0.07, {type: "triangle", gain: 0.09})),
+    quest: t => [659, 784, 988, 1319].forEach((f, i) => tone(buses.sfx, f, t + i * 0.1, 0.5, {gain: 0.13})),
+    open: t => { tone(buses.sfx, 110, t, 0.3, {to: 220, type: "sawtooth", gain: 0.07}); },
     splash: t => tone(buses.sfx, 500, t, 0.35, {to: 90, type: "sawtooth", gain: 0.09}),
     win: t => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(buses.sfx, f, t + i * 0.13, 0.5, {type: "triangle", gain: 0.16}))
   };
+  /* Tiếng nước và tiếng mưa: tiếng ồn lọc, lớn nhỏ theo chỗ đứng */
+  let amb = null;
+  function ambience(water, rain) {
+    if (!ctx || ctx.state !== "running") return;
+    if (!amb) {
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = buf.getChannelData(0); let last = 0;
+      for (let i = 0; i < d.length; i++) { last = (last + 0.08 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3; }
+      amb = [["lowpass", 900], ["highpass", 2600]].map(([type, f]) => { const src = ctx.createBufferSource(), flt = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = buf; src.loop = true; flt.type = type; flt.frequency.value = f; g.gain.value = 0; src.connect(flt); flt.connect(g); g.connect(buses.music); src.start(); return g; });
+    }
+    amb[0].gain.setTargetAtTime(Math.max(0, Math.min(1, water)) * 0.3, ctx.currentTime, 0.4); amb[1].gain.setTargetAtTime(rain ? 0.12 : 0, ctx.currentTime, 0.6);
+  }
   const sfx = name => { st.events++; if (ctx && ctx.state === "running" && SFX[name]) SFX[name](ctx.currentTime); };
   function setDuck(on) { st.ducked = on; duck = on ? 0.18 : 1; apply(); }
-  /* Đọc tiếng Nhật, nhạc nền nhỏ lại cho tới khi đọc xong */
-  function say(text, rate = 0.85) {
-    st.lastSpoken = text; const v = vol().voice; if (!v) return false;
+  /* Đọc tiếng Nhật, nhạc nền nhỏ lại cho tới khi đọc xong. report(true) khi âm thật sự bắt đầu phát,
+     report(false) khi không phát được; mỗi lần gọi báo đúng một lần */
+  function say(text, report, rate = 0.85) {
+    let told = false; const tell = ok => { if (!told) { told = true; if (report) report(ok); } };
+    st.lastSpoken = text; const v = vol().voice; if (!v) { tell(false); return false; }
     const mine = ++speakId, done = () => { if (mine === speakId) setDuck(false); };
     const rec = JP.speech.recorded(text);
-    if (rec) { setDuck(true); const a = new Audio(rec.file); a.volume = v; a.onended = a.onerror = done; a.play().catch(done); setTimeout(done, 3000); return true; }
-    if (!("speechSynthesis" in window) || !JP.speech.status().ok) return false;
+    if (rec) { setDuck(true); const a = new Audio(rec.file); a.volume = v; a.onended = done; a.onerror = () => { tell(false); done(); }; a.onplaying = () => tell(true); a.play().catch(() => { tell(false); done(); }); setTimeout(() => { tell(false); done(); }, 4000); return true; }
+    if (!("speechSynthesis" in window) || !JP.speech.status().ok) { tell(false); return false; }
     const list = JP.speech.voices(), picked = list.find(x => x.voiceURI === S.settings.voice) || list.slice().sort((a, b) => JP.speech.score(b) - JP.speech.score(a))[0];
-    const utter = new SpeechSynthesisUtterance(text); utter.lang = "ja-JP"; if (picked) utter.voice = picked; utter.volume = v; utter.rate = rate; utter.onend = utter.onerror = done;
-    setDuck(true); speechSynthesis.cancel(); speechSynthesis.speak(utter); setTimeout(done, 4000); return true;
+    const utter = new SpeechSynthesisUtterance(text); utter.lang = "ja-JP"; if (picked) utter.voice = picked; utter.volume = v; utter.rate = rate; utter.onstart = () => tell(true); utter.onend = () => { tell(true); done(); }; utter.onerror = () => { if (mine === speakId) tell(false); done(); };
+    setDuck(true); speechSynthesis.cancel(); speechSynthesis.speak(utter); setTimeout(() => { if (mine === speakId) tell(false); }, 3500); setTimeout(done, 6000); return true;
   }
+  /* Ghi rõ đang nghe bản thu người bản ngữ hay giọng máy */
+  const source = text => JP.speech.recorded(text) ? "bản thu người đọc" : JP.speech.status().ok ? "giọng máy" : "";
   const voiceOk = () => vol().voice > 0 && JP.speech.status().ok;
   const pause = () => { if (ctx && ctx.state === "running") ctx.suspend(); if ("speechSynthesis" in window) speechSynthesis.cancel(); };
-  function stop() { clearInterval(timer); timer = null; if ("speechSynthesis" in window) speechSynthesis.cancel(); if (ctx) { ctx.close().catch(() => {}); ctx = null; buses = null; } duck = 1; st.ducked = false; }
-  return {unlock, sfx, say, voiceOk, vol, setVol, pause, stop, state: st, running: () => !!ctx};
+  function stop() { clearInterval(timer); timer = null; amb = null; if ("speechSynthesis" in window) speechSynthesis.cancel(); if (ctx) { ctx.close().catch(() => {}); ctx = null; buses = null; } duck = 1; st.ducked = false; }
+  return {unlock, sfx, say, ambience, source, voiceOk, vol, setVol, pause, stop, state: st, running: () => !!ctx};
 })();

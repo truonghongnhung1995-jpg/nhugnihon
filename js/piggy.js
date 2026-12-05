@@ -49,5 +49,22 @@ JP.piggy = (() => {
     u.$("#pgAgain", root).onclick = o.again;
   }
   const needLearned = (root, route) => { root.innerHTML = JP.mascot.empty("think", `Chưa có đủ từ đã học cho màn này. <a href="#vocab/learn">Học vài từ</a> hoặc đổi sang “Tự động” ở <a href="#${route}">danh sách màn</a>.`); };
-  return {JA, PLAY, ja, play, word, pic, emoji, choose, record, stars, done, best, save, load, menu, head, result, needLearned, starRow};
+  /* Ví xu Piggy chung cho mọi trò. Số dư = số cũ trong cài đặt (giữ nguyên, không ghi đè nữa) + các giao dịch
+     trong lịch sử. Mỗi giao dịch mang mã cố định nên tải lại, nhập tệp hay đồng bộ không cộng hai lần. */
+  const wallet = {
+    base: () => (S.settings.cafe || {}).coins || 0,
+    moves: () => S.events.filter(e => e.act === "coin"),
+    balance: () => Math.max(0, wallet.base() + wallet.moves().reduce((a, e) => a + (e.amount || 0), 0)),
+    owned: () => u.uniq(((S.settings.cafe || {}).own || []).concat(wallet.moves().filter(e => e.key).map(e => e.key))),
+    has: eid => S.events.some(e => e.eid === eid),
+    add(eid, amount, src, key) {
+      if (wallet.has(eid)) return false;
+      S.log({act: "coin", eid, amount, src, key: key || undefined});
+      if (key) S.setSetting("cafe", {coins: wallet.base(), own: wallet.owned()});
+      return true;
+    },
+    spend: (key, price) => !wallet.owned().includes(key) && wallet.balance() >= price && wallet.add("buy-" + key, -price, "cafe", key),
+    grant: (key, src) => !wallet.owned().includes(key) && wallet.add("gift-" + key, 0, src, key)
+  };
+  return {JA, PLAY, ja, play, word, pic, emoji, choose, record, stars, done, best, save, load, menu, head, result, needLearned, starRow, wallet};
 })();

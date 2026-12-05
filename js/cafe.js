@@ -15,7 +15,7 @@ JP.cafe = (() => {
     if (L.counts && mode === "learned") { nums = countIds().map((id, i) => JP.srs.card(id) ? i + 1 : 0).filter(Boolean); if (!nums.length) return null; }
     const orders = [0, 1, 2].map(k => ({guest: D.guests[k % 2], lines: u.sample(pool, L.lines).map(id => ({id, n: L.counts ? u.sample(nums, 1)[0] : 1}))}));
     const shelf = u.shuffle(u.uniq(pool.concat(u.shuffle(ids))).slice(0, 8));
-    return {level: levelId, orders, shelf, i: 0, tray: {}, stage: "order", tried: false, wrong: 0, hint: false, coins: 0, paid: 0, done: false};
+    return {level: levelId, run: Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36), orders, shelf, i: 0,tray: {}, stage: "order", tried: false, wrong: 0, hint: false, coins: 0, paid: 0, done: false};
   }
   const level = st => LEVELS.find(l => l.id === st.level);
   function text(st) {
@@ -44,10 +44,10 @@ JP.cafe = (() => {
   function next(st) { st.tray = {}; st.tried = false; st.stage = "order"; st.paid = 0; if (st.i + 1 >= st.orders.length) st.done = true; else st.i++; }
 
   /* ----- Giao diện ----- */
-  const owned = () => (S.settings.cafe || {own: []}).own || [], coins = () => (S.settings.cafe || {}).coins || 0;
+  const owned = () => P.wallet.owned(), coins = () => P.wallet.balance();
   function buy(key) {
-    const d = D.decor.find(x => x[0] === key); if (!d || !d[3] || owned().includes(key) || coins() < d[3]) return false;
-    S.setSetting("cafe", {coins: coins() - d[3], own: owned().concat(key)}); return true;
+    const d = D.decor.find(x => x[0] === key); if (!d || !d[3]) return false;
+    return P.wallet.spend(key, d[3]);
   }
   let timer = null;
   const stop = () => { clearInterval(timer); timer = null; };
@@ -61,7 +61,7 @@ JP.cafe = (() => {
     const draw = (say = "") => {
       if (st.done) {
         P.save("cafe", null); stop();
-        const cur = coins() + st.coins; S.setSetting("cafe", {coins: cur, own: owned()});
+        P.wallet.add("cafe-" + (st.run || (st.run = Date.now().toString(36) + Math.floor(Math.random() * 1e6))), st.coins, "cafe"); const cur = coins();
         return P.result(root, {game: "cafe", level: L.id, route: "cafe", stars: P.stars(st.wrong, st.hint), text: `Phục vụ đủ ${st.orders.length} khách, được ${st.coins} xu (đang có ${cur}).`, again: () => start(root, L.id)});
       }
       P.save("cafe", st);
