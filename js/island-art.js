@@ -83,7 +83,7 @@ JP.islandArt = (() => {
   /* ----- Hang thủy triều ----- */
   function cave() {
     const [c, g] = make(840, 760, 1); g.translate(80, 340);
-    g.fillStyle = lg(g, -150, 400, "rgba(38,92,104,.88)", "rgba(72,150,156,.72)", "rgba(150,196,180,.6)"); g.beginPath(); g.moveTo(-20, 400); g.bezierCurveTo(-40, 60, 70, -150, 210, -150); g.bezierCurveTo(350, -190, 480, -120, 550, -118); g.bezierCurveTo(690, -100, 740, 70, 710, 400); g.fill();
+    g.fillStyle = lg(g, -150, 400, "rgba(30,78,92,.98)", "rgba(52,122,132,.96)", "rgba(120,170,160,.9)"); g.beginPath(); g.moveTo(-20, 400); g.bezierCurveTo(-40, 60, 70, -150, 210, -150); g.bezierCurveTo(350, -190, 480, -120, 550, -118); g.bezierCurveTo(690, -100, 740, 70, 710, 400); g.fill();
     const edge = [[-20, 400], [-28, 250], [-6, 110], [48, -20], [132, -112], [210, -150], [330, -168], [450, -134], [550, -118], [640, -60], [700, 60], [716, 220], [710, 400]];
     for (let i = 0; i < edge.length - 1; i++) { const [x0, y0] = edge[i], [x1, y1] = edge[i + 1], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 34); for (let k = 0; k < n; k++) { const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n, r = 27 + ((i * 5 + k * 7) % 4) * 5; poly(g, [[x - r, y + 4], [x - r * .5, y - r * .8], [x + r * .45, y - r * .72], [x + r, y - 2], [x + r * .55, y + r * .74], [x - r * .45, y + r * .7]], rg(g, x, y, r * 1.2, (i + k) % 2 ? "#e7b27f" : "#d89a76", "#7b5450"), 1.2, "rgba(90,55,55,.5)"); } }
     /* vách trong: cột đá, cụm thạch nhũ dưới đáy, san hô và ngọc */

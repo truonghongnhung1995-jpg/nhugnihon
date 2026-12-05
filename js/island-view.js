@@ -225,9 +225,9 @@
   const view = JP.areaView({
     wrapClass: "fr-sea",
     /* điện thoại dọc: khung thấp hơn, phóng gần hơn để thấy rõ Mochi và chỗ đáp; máy rộng: nhìn xa hơn */
-    frame: (w, room, wide) => { if (wide) { const h = room; return {h, k: Math.max(h / 430, w / 820)}; } const h = Math.min(room, Math.round(w * 1.4)); return {h, k: Math.max(w / 304, h / 470)}; },
+    frame: (w, room, wide) => { if (wide) { const h = room; return {h, k: Math.max(h / 430, w / 820)}; } const h = Math.min(room, Math.round(w * 1.6)); return {h, k: Math.max(w / 292, h / 490)}; },
     /* nhìn xa về phía trước; Mochi đứng ở khoảng hai phần ba khung; đang rơi thì hạ camera để thấy điểm đáp */
-    aim: (world, v) => { const p = world.p, ahead = p.face > 0 ? .34 : .62, fall = !p.on && p.vy > 120 ? Math.min(60, (p.vy - 120) * .14) : 0; let x = p.x + PW / 2 - v.vw * ahead, y = Math.min(522 - v.vh, p.y + PH - v.vh * .72 + fall);
+    aim: (world, v) => { const p = world.p, ahead = p.face > 0 ? .34 : .62, fall = !p.on && p.vy > 120 ? Math.min(60, (p.vy - 120) * .14) : 0; let x = p.x + PW / 2 - v.vw * ahead, y = Math.min(522 - v.vh, p.y + PH - v.vh * .73 + fall);
       /* vừa thắp đèn: lia sang hải đăng một lúc; đến gần tháp thì nâng khung để thấy cả đỉnh */
       if (world.lamp.placed === 3) { const tower = p.x > 5980; if (tower || v.winT < 2.8) { y = Math.min(y, 18); if (!tower) x = 6335 - v.vw / 2; } }
       return [Math.max(0, Math.min(D.width - v.vw, x)), y]; },
